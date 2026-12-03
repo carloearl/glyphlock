@@ -45,6 +45,41 @@ const numberIn = (value: unknown, min: number, max: number, fallback = 0) => {
 };
 const emailOk = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
+async function sendContactNotification(base44: any, contactEmail: string, contactName: string, subject: string, message: string) {
+  const inbox = 'sales@glyphlock.io';
+  const notificationSubject = 'Contact Form: ' + subject.replace(/[\r\n]+/g, ' ');
+  const details = 'Name: ' + contactName + '\nEmail: ' + contactEmail + '\n\nMessage:\n' + message;
+  const apiKey = Deno.env.get('SENDGRID_API_KEY');
+  const fromEmail = Deno.env.get('SENDGRID_FROM_EMAIL');
+  // Use one plain mailbox in Reply-To. Keep unusual addresses in the body instead.
+  const singleMailbox = /^[A-Za-z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+  if (apiKey && fromEmail && singleMailbox.test(contactEmail)) {
+    try {
+      const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({
+          personalizations: [{ to: [{ email: inbox }] }],
+          from: { email: fromEmail, name: 'GlyphLock' },
+          reply_to: { email: contactEmail },
+          subject: notificationSubject,
+          content: [{ type: 'text/plain', value: details }],
+        }),
+      });
+      if (response.ok) return;
+    } catch {
+      // Retain the existing inbox delivery path when SendGrid is unavailable.
+    }
+  }
+  const escapedDetails = details.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  await base44.integrations.Core.SendEmail({
+    to: inbox,
+    subject: notificationSubject,
+    body: '<p>Do not reply to this notification. Compose a new email to the address listed below.</p><pre>' + escapedDetails + '</pre>',
+  });
+}
+
 function stable(value: any): any {
   if (Array.isArray(value)) return value.map(stable);
   if (value && typeof value === 'object') {
@@ -430,7 +465,7 @@ Deno.serve(async (req) => {
       const contact = await E.ContactEvent.create({ contact_email: contactEmail, contact_name: contactName, subject, message, status: 'pending', ip_address: anonymousRef });
       let deliveryStatus = 'sent'; let errorMessage = '';
       try {
-        await base44.integrations.Core.SendEmail({ to: 'sales@glyphlock.io', subject: `Contact Form: ${subject}`, body: `Name: ${contactName}\nEmail: ${contactEmail}\n\nMessage:\n${message}` });
+        await sendContactNotification(base44, contactEmail, contactName, subject, message);
       } catch (error) { deliveryStatus = 'failed'; errorMessage = text(error?.message || 'Send failed', 500); }
       const after = await E.ContactEvent.update(contact.id, { status: deliveryStatus });
       await E.EmailDeliveryLog.create({ source: 'contact_form', recipient: 'sales@glyphlock.io', subject: `Contact Form: ${subject}`, reference: contact.id, organization: '', contact_email: contactEmail, status: deliveryStatus, error_message: errorMessage, attempted_at: new Date().toISOString() }).catch(() => null);
