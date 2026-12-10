@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { ChevronDown, User, LogOut, Terminal, Menu, X, Sparkles, Zap } from "lucide-react";
+import { ChevronDown, User, LogOut, Terminal, Menu, X, Sparkles, Zap, Gamepad2 } from "lucide-react";
+
+// Project Eclipse (separate Base44 app with its own player sign-in)
+const ECLIPSE_URL = "https://project-eclipse-9e79bd99.base44.app";
 import { base44 } from "@/api/base44Client";
 import {
   DropdownMenu,
@@ -410,6 +413,18 @@ export default function Navbar({ user, onLogin, onLogout }) {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-4">
+          {/* Play Eclipse — opens the game in a new tab */}
+          <a
+            href={ECLIPSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Play Project Eclipse (opens in a new tab)"
+            className="group flex items-center gap-2 h-10 px-4 rounded-full border border-violet-400/40 bg-violet-500/10 text-[13px] font-bold uppercase tracking-wide text-violet-200 hover:text-white hover:border-violet-300/70 hover:bg-violet-500/20 transition-all whitespace-nowrap shadow-[0_0_15px_rgba(139,92,246,0.25)]"
+          >
+            <Gamepad2 size={15} className="group-hover:animate-pulse" />
+            Play Eclipse
+          </a>
+
           {/* CTA Button with futuristic design */}
           <Link to={createPageUrl("Consultation")}>
             <MagneticButton>
@@ -612,6 +627,18 @@ export default function Navbar({ user, onLogin, onLogout }) {
                 transition={{ delay: 0.4 }}
                 className="pt-6 border-t border-white/10 space-y-3"
               >
+                <a
+                  href={ECLIPSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Play Project Eclipse (opens in a new tab)"
+                  style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
+                  className="w-full h-14 flex items-center justify-center gap-2 rounded-md border-2 border-violet-400/50 bg-violet-500/15 text-white font-black text-base shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:bg-violet-500/25 active:scale-95 transition-all"
+                >
+                  <Gamepad2 className="w-5 h-5" />
+                  PLAY ECLIPSE
+                </a>
                 {user ? (
                   <>
                     <Link to={createPageUrl("CommandCenter")} onClick={() => setMobileMenuOpen(false)}>
