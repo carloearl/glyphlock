@@ -419,10 +419,12 @@ export default function Navbar({ user, onLogin, onLogout }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Play Project Eclipse (opens in a new tab)"
-            className="group flex items-center gap-2 h-10 px-4 rounded-full border border-violet-400/40 bg-violet-500/10 text-[13px] font-bold uppercase tracking-wide text-violet-200 hover:text-white hover:border-violet-300/70 hover:bg-violet-500/20 transition-all whitespace-nowrap shadow-[0_0_15px_rgba(139,92,246,0.25)]"
+            title="Play Eclipse"
+            className="group flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-full border border-violet-400/40 bg-violet-500/10 text-[13px] font-bold uppercase tracking-wide text-violet-200 hover:text-white hover:border-violet-300/70 hover:bg-violet-500/20 transition-all whitespace-nowrap shadow-[0_0_15px_rgba(139,92,246,0.25)]"
           >
             <Gamepad2 size={15} className="group-hover:animate-pulse" />
-            Play Eclipse
+            {/* Label only on wide screens; the desktop nav row is tight below 1536px */}
+            <span className="hidden 2xl:inline">Play Eclipse</span>
           </a>
 
           {/* CTA Button with futuristic design */}
