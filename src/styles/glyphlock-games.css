@@ -21,3 +21,5 @@
 .gg-carriage-log { max-width: 72ch; margin-top: 1.5rem; }
 .gg-carriage-log h3 { margin-bottom: .5rem; }
 .gg-carriage-log small { display: block; margin-top: .5rem; color: var(--amber); }
+/* Keep transformed card labels in the same hit-testing plane as the artwork. */
+.gg-prime-art .gbx-tilt { transform-style: flat; }
