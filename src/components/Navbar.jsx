@@ -2,9 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { ChevronDown, User, LogOut, Terminal, Menu, X, Sparkles, Zap, Gamepad2 } from "lucide-react";
-
-// Project Eclipse (separate Base44 app with its own player sign-in)
-const ECLIPSE_URL = "https://project-eclipse-9e79bd99.base44.app";
 import { base44 } from "@/api/base44Client";
 import {
   DropdownMenu,
@@ -22,6 +19,9 @@ const NAV = filterUiArtifacts(NAV_SECTIONS).map((section) => ({
   ...section,
   items: filterUiArtifacts(section.items || [])
 }));
+
+// Project Eclipse (separate Base44 app with its own player sign-in)
+const ECLIPSE_URL = "https://project-eclipse-9e79bd99.base44.app";
 
 // Magnetic button effect
 function MagneticButton({ children, className, ...props }) {
