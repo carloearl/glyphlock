@@ -35,6 +35,32 @@ export const GLOBAL_FALLBACK_KEYWORDS = [
 
 export const SEO_DATA = {
   // ─────────────────────────── CORE PAGES ───────────────────────────
+  "Games": {
+    title: "Games | GlyphLock",
+    description: "Discover original GlyphLock games. Explore Project Eclipse, its first-person campaign, tactical crew encounters, world artwork and captured gameplay.",
+    keywords: ["GlyphLock Games", "Project Eclipse", "first-person RPG"],
+    h1: "Games",
+    url: "/games",
+    ogTitle: "Games | GlyphLock",
+    ogDescription: "Discover original GlyphLock games. Explore Project Eclipse, its first-person campaign, tactical crew encounters, world artwork and captured gameplay.",
+    schemaType: "CollectionPage",
+    priority: 0.8,
+    changefreq: "weekly",
+    internalLinks: ["/games", "/games/project-eclipse", "/GlyphBotForge"],
+  },
+  "ProjectEclipse": {
+    title: "Project Eclipse | GlyphLock Games",
+    description: "Enter the world of Project Eclipse. Meet the Corona Watch crew, investigate the missing ninth carriage, and watch real mobile campaign gameplay.",
+    keywords: ["GlyphLock Games", "Project Eclipse", "first-person RPG"],
+    h1: "Project Eclipse",
+    url: "/games/project-eclipse",
+    ogTitle: "Project Eclipse | GlyphLock Games",
+    ogDescription: "Enter the world of Project Eclipse. Meet the Corona Watch crew, investigate the missing ninth carriage, and watch real mobile campaign gameplay.",
+    schemaType: "VideoGame",
+    priority: 0.8,
+    changefreq: "weekly",
+    internalLinks: ["/games", "/games/project-eclipse", "/GlyphBotForge"],
+  },
   "Home": {
     title: "GlyphLock | Evidence Infrastructure for Identity & Proof",
     description: "Evidence infrastructure for identity, operations, and proof. Secure QR, verified access, and financial accountability in one auditable system.",
