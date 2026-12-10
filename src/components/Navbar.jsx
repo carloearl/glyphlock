@@ -20,8 +20,7 @@ const NAV = filterUiArtifacts(NAV_SECTIONS).map((section) => ({
   items: filterUiArtifacts(section.items || [])
 }));
 
-// Project Eclipse (separate Base44 app with its own player sign-in)
-const ECLIPSE_URL = "https://project-eclipse-9e79bd99.base44.app";
+const GAMES_URL = "/games";
 
 // Magnetic button effect
 function MagneticButton({ children, className, ...props }) {
@@ -413,19 +412,17 @@ export default function Navbar({ user, onLogin, onLogout }) {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-4">
-          {/* Play Eclipse — opens the game in a new tab */}
-          <a
-            href={ECLIPSE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Play Project Eclipse (opens in a new tab)"
-            title="Play Eclipse"
+          {/* Public games sector */}
+          <Link
+            to={GAMES_URL}
+            aria-label="GlyphLock Games"
+            title="Games"
             className="group flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-full border border-violet-400/40 bg-violet-500/10 text-[13px] font-bold uppercase tracking-wide text-violet-200 hover:text-white hover:border-violet-300/70 hover:bg-violet-500/20 transition-all whitespace-nowrap shadow-[0_0_15px_rgba(139,92,246,0.25)]"
           >
             <Gamepad2 size={15} className="group-hover:animate-pulse" />
             {/* Label only on wide screens; the desktop nav row is tight below 1536px */}
-            <span className="hidden 2xl:inline">Play Eclipse</span>
-          </a>
+            <span className="inline">Games</span>
+          </Link>
 
           {/* CTA Button with futuristic design */}
           <Link to={createPageUrl("Consultation")}>
@@ -629,18 +626,16 @@ export default function Navbar({ user, onLogin, onLogout }) {
                 transition={{ delay: 0.4 }}
                 className="pt-6 border-t border-white/10 space-y-3"
               >
-                <a
-                  href={ECLIPSE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={GAMES_URL}
                   onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Play Project Eclipse (opens in a new tab)"
+                  aria-label="GlyphLock Games"
                   style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                   className="w-full h-14 flex items-center justify-center gap-2 rounded-md border-2 border-violet-400/50 bg-violet-500/15 text-white font-black text-base shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:bg-violet-500/25 active:scale-95 transition-all"
                 >
                   <Gamepad2 className="w-5 h-5" />
-                  PLAY ECLIPSE
-                </a>
+                  Games
+                </Link>
                 {user ? (
                   <>
                     <Link to={createPageUrl("CommandCenter")} onClick={() => setMobileMenuOpen(false)}>

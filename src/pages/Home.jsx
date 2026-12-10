@@ -24,6 +24,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import SEOHead from '@/components/SEOHead';
+import '@/styles/glyphlock-games.css';
 import { createPageUrl } from '@/utils';
 import HeroSection from '@/components/home/HeroSection';
 import DreamTeamBallButton from '@/components/home/DreamTeamBallButton';
@@ -642,6 +643,12 @@ export default function Home() {
           <DeferredRender minHeight={100}><TechnologyMarquee /></DeferredRender>
         </section>
 
+        <section className="gg-home" aria-labelledby="home-games-title">
+          <small>GlyphLock Games</small>
+          <h2 id="home-games-title">Project Eclipse</h2>
+          <p>At 12:04, the sun stopped. The trains didn’t.</p>
+          <Link className="gg-home-link" to="/games/project-eclipse">Explore Project Eclipse <ArrowRight size={16} aria-hidden="true" /></Link>
+        </section>
         <CommandCTA />
         <section className="pb-16 md:pb-24">
           <DeferredRender minHeight={520}><CTASection /></DeferredRender>

@@ -86,7 +86,8 @@ const AuthenticatedApp = () => {
   const nupsPublicPaths = ['/nupslanding', '/nupsgateway', '/nupssandbox', '/nupstraining', '/nupslogin', '/nupspaymentreturn', '/unauthorized', '/entertainercheckin', '/demo/', '/v/', '/offlineverify', '/nupskiosk', '/vipsale', '/managerconsole'];
   const isNupsPublicRoute = nupsPublicPaths.some(p => currentPathLower.startsWith(p));
 
-  if (authError && !isNupsPublicRoute) {
+  const isGamesPage = ["/games", "/games/project-eclipse"].includes(currentPathLower.replace(/\/$/, ""));
+  if (authError && !isNupsPublicRoute && !isGamesPage) {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
@@ -312,6 +313,9 @@ const AuthenticatedApp = () => {
       <GlobalBackButton />
       <Routes>
         <Route path="/" element={<MainPage />} />
+        <Route path="/games" element={<Pages.Games />} />
+        <Route path="/games/project-eclipse" element={<Pages.ProjectEclipse />} />
+        <Route path="/ProjectEclipse" element={<Navigate to="/games/project-eclipse" replace />} />
         <Route path="/SecureQRStudio" element={<SecureQRStudio />} />
         <Route path="/DCE" element={<DCE />} />
         <Route path="/dce" element={<DCE />} />

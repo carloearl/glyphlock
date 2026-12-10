@@ -414,8 +414,11 @@ if (seoData) {
     const value = (field) => block.match(new RegExp(`^    ${field}:\\s*"([^"]+)"`, 'm'))?.[1] || '';
     return { key: match[1], title: value('title'), description: value('description'), url: value('url'), ogTitle: value('ogTitle'), ogDescription: value('ogDescription') };
   });
-  if (entries.length !== 42) fail(`SEO_DATA must contain 42 approved public routes including DCE and the Oracle OHIP evidence page (found ${entries.length})`);
+  if (entries.length !== 44) fail(`SEO_DATA must contain 44 approved public routes including Games and Project Eclipse (found ${entries.length})`);
   if (!entries.some(entry => entry.key === "DCE" && entry.url === "/DCE")) fail("DCE public route metadata must be present");
+  for (const [key, url] of [["Games", "/games"], ["ProjectEclipse", "/games/project-eclipse"]]) {
+    if (!entries.some(entry => entry.key === key && entry.url === url)) fail(`Missing games route metadata: ${url}`);
+  }
   const descriptions = entries.map((entry) => entry.description);
   if (new Set(descriptions).size !== descriptions.length) fail('Every public route description must be distinct');
   for (const entry of entries) {
