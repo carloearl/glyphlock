@@ -205,8 +205,7 @@
       "id": "https://glyphlock.io/#djmixer",
       "name": "DJ Pro Mixer",
       "aliases": [
-        "GlyphBot Mixer",
-        "Fable visualizer"
+        "GlyphBot Mixer"
       ],
       "kind": "workspace",
       "description": "A DJ workspace connecting mixer controls, playlists, and the Fable visualizer for creator and venue use.",
@@ -358,7 +357,7 @@
     {
       "id": "https://glyphlock.io/SystemMap#webpage",
       "title": "How Everything Connects | GlyphLock System Map",
-      "description": "Explore GlyphLock products, NUPS and DCE workflows, and the records that connect people, visits, agreements, payments, and evidence.",
+      "description": "Explore GlyphLock products, NUPS and DCE workflows, and the links between guest visits, agreements, payments, DJ activity, and reviewable evidence.",
       "url": "https://glyphlock.io/SystemMap",
       "about": "https://glyphlock.io/#platform"
     },
@@ -372,7 +371,7 @@
     {
       "id": "https://glyphlock.io/DCE#webpage",
       "title": "DCE | Evidence-Backed Venue Operations by GlyphLock",
-      "description": "NUPS DCE connects door and ID activity, VIP agreements, sales, staff attendance, entertainer check-in, DJ rotations and playlists, shift closeout, and evidence exports.",
+      "description": "NUPS DCE links door and ID activity, VIP agreements, sales, staff and entertainer check-in, DJ rotations, playlists, shift closeout, and evidence.",
       "url": "https://glyphlock.io/DCE",
       "about": "https://glyphlock.io/#dce"
     },
@@ -388,7 +387,7 @@
       "title": "Carlo René Earl | GlyphLock Founder & NUPS Creator",
       "description": "Meet Carlo René Earl, founder of GlyphLock and creator of NUPS, and trace how venue operations shaped its identity, agreement, and audit workflows.",
       "url": "https://glyphlock.io/AboutCarlo",
-      "about": "https://glyphlock.io/#organization"
+      "about": "https://glyphlock.io/#carloearl"
     },
     {
       "id": "https://glyphlock.io/Pricing#webpage",

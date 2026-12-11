@@ -465,8 +465,7 @@
       ],
       "name": "DJ Pro Mixer",
       "alternateName": [
-        "GlyphBot Mixer",
-        "Fable visualizer"
+        "GlyphBot Mixer"
       ],
       "url": "https://glyphlock.io/GlyphBotMixer",
       "description": "A DJ workspace connecting mixer controls, playlists, and the Fable visualizer for creator and venue use.",
@@ -857,7 +856,7 @@
       "@id": "https://glyphlock.io/ontology#Agreement",
       "@type": "rdfs:Class",
       "rdfs:label": "Agreement",
-      "rdfs:comment": "Terms offered and accepted for a specific transaction or service."
+      "rdfs:comment": "The record of terms for a specific transaction or service, with acceptance established separately by assent and execution state."
     },
     {
       "@id": "https://glyphlock.io/ontology#TermsVersion",
@@ -1440,7 +1439,7 @@
       "@id": "https://glyphlock.io/SystemMap#webpage",
       "url": "https://glyphlock.io/SystemMap",
       "name": "How Everything Connects | GlyphLock System Map",
-      "description": "Explore GlyphLock products, NUPS and DCE workflows, and the records that connect people, visits, agreements, payments, and evidence.",
+      "description": "Explore GlyphLock products, NUPS and DCE workflows, and the links between guest visits, agreements, payments, DJ activity, and reviewable evidence.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://glyphlock.io/#website"
@@ -1474,7 +1473,7 @@
       "@id": "https://glyphlock.io/DCE#webpage",
       "url": "https://glyphlock.io/DCE",
       "name": "DCE | Evidence-Backed Venue Operations by GlyphLock",
-      "description": "NUPS DCE connects door and ID activity, VIP agreements, sales, staff attendance, entertainer check-in, DJ rotations and playlists, shift closeout, and evidence exports.",
+      "description": "NUPS DCE links door and ID activity, VIP agreements, sales, staff and entertainer check-in, DJ rotations, playlists, shift closeout, and evidence.",
       "inLanguage": "en-US",
       "isPartOf": {
         "@id": "https://glyphlock.io/#website"
@@ -1517,7 +1516,7 @@
         "@id": "https://glyphlock.io/#organization"
       },
       "about": {
-        "@id": "https://glyphlock.io/#organization"
+        "@id": "https://glyphlock.io/#carloearl"
       }
     },
     {
