@@ -20,159 +20,405 @@
     <link rel="canonical" href="https://glyphlock.io/" />
     <!-- Canonical identity graph. Keep Base44-generated JSON-LD disabled in SEO & GEO settings. -->
     <script type="application/ld+json" id="identity-schema">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "https://glyphlock.io/#organization",
-            "name": "GlyphLock",
-            "legalName": "GlyphLock LLC",
-            "alternateName": [
-              "GlyphLock LLC",
-              "Glyphlock"
-            ],
-            "url": "https://glyphlock.io/",
-            "logo": {
-              "@type": "ImageObject",
-              "@id": "https://glyphlock.io/#logo",
-              "url": "https://glyphlock.io/glyphlock-logo.png",
-              "caption": "GlyphLock"
-            },
-            "image": {
-              "@id": "https://glyphlock.io/#logo"
-            },
-            "description": "Evidence infrastructure for identity, operations, and proof. GlyphLock builds custom software, NUPS venue operations, secure QR and image verification, AI-assisted workflows, and documented governance controls.",
-            "foundingDate": "2025-05-24",
-            "founder": {
-              "@type": "Person",
-              "@id": "https://glyphlock.io/#carloearl",
-              "name": "Carlo Earl",
-              "jobTitle": "Chief Executive Officer",
-              "worksFor": {
-                "@id": "https://glyphlock.io/#organization"
-              }
-            },
-            "areaServed": "US",
-            "knowsAbout": [
-              "Evidence infrastructure",
-              "Secure QR verification",
-              "Identity and permission workflows",
-              "Venue operations software",
-              "Digital contract and evidence capture",
-              "AI governance"
-            ],
-            "sameAs": [
-              "https://github.com/carloearl/glyphlock",
-              "https://www.bbb.org/us/az/el-mirage/profile/computer-system-designers/glyphlock-llc-1126-1000169606"
-            ]
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://glyphlock.io/#website",
-            "url": "https://glyphlock.io/",
-            "name": "GlyphLock",
-            "description": "Evidence infrastructure for identity, operations, and proof.",
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "inLanguage": "en-US"
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://glyphlock.io/#dce",
-            "name": "DCE",
-            "applicationCategory": "BusinessApplication",
-            "operatingSystem": "Web",
-            "url": "https://glyphlock.io/DCE",
-            "description": "Evidence-backed venue operations connecting door and ID activity, sales, VIP agreements, staff actions, driver payouts, shift reconciliation, audit history, and dispute evidence.",
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "isPartOf": {
-              "@id": "https://glyphlock.io/#website"
-            }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://glyphlock.io/#nups",
-            "name": "NUPS",
-            "applicationCategory": "BusinessApplication",
-            "operatingSystem": "Web",
-            "url": "https://glyphlock.io/NUPSLanding",
-            "description": "Venue operations across front door, register, contracts, staff, payouts, reporting, and audit trails.",
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "isPartOf": {
-              "@id": "https://glyphlock.io/#website"
-            }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://glyphlock.io/#qrstudio",
-            "name": "GlyphLock QR Studio",
-            "applicationCategory": "SecurityApplication",
-            "operatingSystem": "Web",
-            "url": "https://glyphlock.io/SecureQRStudio",
-            "description": "Custom QR payloads, branded codes, scan logging, signing options, verification, and vault workflows.",
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "isPartOf": {
-              "@id": "https://glyphlock.io/#website"
-            }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://glyphlock.io/#glyphbot",
-            "name": "GlyphBot",
-            "applicationCategory": "BusinessApplication",
-            "operatingSystem": "Web",
-            "url": "https://glyphlock.io/GlyphBot",
-            "description": "AI-assisted workflows grounded in GlyphLock documentation, permissions, and evidence records.",
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "isPartOf": {
-              "@id": "https://glyphlock.io/#website"
-            }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://glyphlock.io/#imagelab",
-            "name": "GlyphLock Image Lab",
-            "applicationCategory": "MultimediaApplication",
-            "operatingSystem": "Web",
-            "url": "https://glyphlock.io/ImageLab",
-            "description": "Interactive image carriers for verified content, permissions, and evidence-linked experiences.",
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "isPartOf": {
-              "@id": "https://glyphlock.io/#website"
-            }
-          },
-          {
-            "@type": "TechArticle",
-            "@id": "https://glyphlock.io/#sdkdocs",
-            "name": "GlyphLock SDK Documentation",
-            "headline": "GlyphLock SDK Documentation",
-            "url": "https://glyphlock.io/SDKDocs",
-            "description": "Authentication, QR generation and verification, webhooks, error handling, and integration guidance.",
-            "author": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "publisher": {
-              "@id": "https://glyphlock.io/#organization"
-            },
-            "isPartOf": {
-              "@id": "https://glyphlock.io/#website"
-            },
-            "inLanguage": "en-US"
-          }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://glyphlock.io/#organization",
+      "name": "GlyphLock",
+      "legalName": "GlyphLock LLC",
+      "alternateName": [
+        "GlyphLock LLC",
+        "Glyphlock"
+      ],
+      "url": "https://glyphlock.io/",
+      "description": "Custom software, venue operations, verification, creative tools, AI assistance, and governance workflows.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://glyphlock.io/#logo",
+        "url": "https://glyphlock.io/glyphlock-logo.png",
+        "caption": "GlyphLock"
+      },
+      "foundingDate": "2025-05-24",
+      "founder": {
+        "@type": "Person",
+        "@id": "https://glyphlock.io/#carloearl",
+        "name": "Carlo Earl",
+        "jobTitle": "Chief Executive Officer",
+        "worksFor": {
+          "@id": "https://glyphlock.io/#organization"
+        }
+      },
+      "areaServed": "US",
+      "sameAs": [
+        "https://github.com/carloearl/glyphlock",
+        "https://www.bbb.org/us/az/el-mirage/profile/computer-system-designers/glyphlock-llc-1126-1000169606"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://glyphlock.io/#website",
+      "name": "GlyphLock",
+      "url": "https://glyphlock.io/",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "Collection",
+      "@id": "https://glyphlock.io/#platform",
+      "name": "GlyphLock platform",
+      "description": "The GlyphLock ecosystem of software, creative workspaces, documentation, and governance.",
+      "url": "https://glyphlock.io/SystemMap",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "hasPart": [
+        {
+          "@id": "https://glyphlock.io/#nups"
+        },
+        {
+          "@id": "https://glyphlock.io/#dce"
+        },
+        {
+          "@id": "https://glyphlock.io/#qrstudio"
+        },
+        {
+          "@id": "https://glyphlock.io/#imagelab"
+        },
+        {
+          "@id": "https://glyphlock.io/#glyphbot"
+        },
+        {
+          "@id": "https://glyphlock.io/#financial"
+        },
+        {
+          "@id": "https://glyphlock.io/#djmixer"
+        },
+        {
+          "@id": "https://glyphlock.io/#security"
+        },
+        {
+          "@id": "https://glyphlock.io/#governance"
+        },
+        {
+          "@id": "https://glyphlock.io/#sdkdocs"
+        },
+        {
+          "@id": "https://glyphlock.io/#media"
+        },
+        {
+          "@id": "https://glyphlock.io/#securitytools"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#nups",
+      "@type": "SoftwareApplication",
+      "name": "NUPS",
+      "alternateName": [
+        "Nexus Unified Portal System"
+      ],
+      "url": "https://glyphlock.io/NUPSLanding",
+      "description": "GlyphLock’s venue operations suite for guest entry, registers, VIP agreements, staff and entertainer workflows, DJ tools, stored-value records, and reconciliation.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Door admissions and guest visits",
+        "Register and sales records",
+        "VIP agreements and assent",
+        "Staff attendance",
+        "Entertainer check-in",
+        "DJ mixer and playlist workspace",
+        "Fable visualizer",
+        "GlyphBucks issuance and redemption records",
+        "Shift closeout and reconciliation",
+        "Attributed audit history"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#dce",
+      "@type": "SoftwareApplication",
+      "name": "NUPS DCE",
+      "alternateName": [
+        "DCE",
+        "GlyphLock DCE",
+        "DCE Evidence"
+      ],
+      "url": "https://glyphlock.io/DCE",
+      "description": "A dedicated venue operations and evidence application connecting door and ID activity, VIP agreements, bar sales, staff attendance, entertainer check-in, DJ rotations and playlists, shift closeout, and evidence exports.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Door admissions and guest visits",
+        "Operator-confirmed ID assistance",
+        "VIP agreements and assent",
+        "Register and sales records",
+        "Staff attendance",
+        "Entertainer check-in",
+        "DJ rotations",
+        "Entertainer playlist submission",
+        "Shift closeout and reconciliation",
+        "PDF and JSON evidence exports",
+        "Attributed audit history"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#qrstudio",
+      "@type": "SoftwareApplication",
+      "name": "GlyphLock QR Studio",
+      "alternateName": [
+        "QR Studio",
+        "Secure QR Studio",
+        "QR Verification"
+      ],
+      "url": "https://glyphlock.io/SecureQRStudio",
+      "description": "Create structured QR payloads and work with branded codes, scan history, signing options, and verification.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Structured QR payloads",
+        "QR signing and verification workflows",
+        "Scan history"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#imagelab",
+      "@type": "SoftwareApplication",
+      "name": "GlyphLock Image Lab",
+      "alternateName": [
+        "Image Lab",
+        "Image Processing"
+      ],
+      "url": "https://glyphlock.io/ImageLab",
+      "description": "Generate and analyze images, create interactive hotspots, and retain context for visual media workflows.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Image generation",
+        "Image analysis",
+        "Interactive image hotspots"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#glyphbot",
+      "@type": "SoftwareApplication",
+      "name": "GlyphBot",
+      "alternateName": [
+        "GlyphBot Intelligence"
+      ],
+      "url": "https://glyphlock.io/GlyphBot",
+      "description": "AI assistance for research, code analysis, site audits, support, and workflow drafting under human control.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "AI-assisted research and drafting",
+        "Site analysis and finding review"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#financial",
+      "@type": "SoftwareApplication",
+      "name": "GlyphLock Financial",
+      "alternateName": [
+        "Financial workflows"
+      ],
+      "url": "https://glyphlock.io/GlyphLockFinancial",
+      "description": "Financial workflows for ledgers, settlements, payout records, reconciliation, and operational reporting.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Ledgers and settlement records",
+        "Payout records",
+        "Shift closeout and reconciliation"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#djmixer",
+      "@type": "SoftwareApplication",
+      "name": "DJ Pro Mixer",
+      "alternateName": [
+        "GlyphBot Mixer"
+      ],
+      "url": "https://glyphlock.io/GlyphBotMixer",
+      "description": "A DJ workspace connecting mixer controls, playlists, and the Fable visualizer for creator and venue use.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "DJ mixer and playlist workspace",
+        "Fable visualizer"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#security",
+      "@type": "SoftwareApplication",
+      "name": "Security Operations",
+      "alternateName": [
+        "Security Operations Center"
+      ],
+      "url": "https://glyphlock.io/SecurityOperationsCenter",
+      "description": "Review security activity, access visibility, and audit events within the platform’s existing permission boundaries.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Security activity visibility",
+        "Attributed audit history"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#governance",
+      "@type": "CreativeWork",
+      "name": "Governance Hub",
+      "alternateName": [
+        "Master Covenant governance"
+      ],
+      "url": "https://glyphlock.io/GovernanceHub",
+      "description": "Governance documentation covering responsibilities, review methodology, evidence discipline, and the Master Covenant framework.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
       }
+    },
+    {
+      "@id": "https://glyphlock.io/#sdkdocs",
+      "@type": "TechArticle",
+      "name": "GlyphLock SDK Documentation",
+      "alternateName": [
+        "SDK Documentation",
+        "GlyphLock SDK",
+        "API documentation"
+      ],
+      "url": "https://glyphlock.io/SDKDocs",
+      "description": "Technical guidance for authentication, QR generation and verification, webhooks, error handling, and integrations.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "headline": "GlyphLock SDK Documentation",
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@id": "https://glyphlock.io/#services",
+      "@type": "Service",
+      "name": "Software and integration services",
+      "alternateName": [
+        "Custom software",
+        "Integration Layer",
+        "AI engineering"
+      ],
+      "url": "https://glyphlock.io/Services",
+      "description": "Custom software, systems integration, AI-assisted workflows, and deployment support built around the customer’s operation.",
+      "provider": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "serviceType": [
+        "Custom software development",
+        "Systems integration services",
+        "API and SDK guidance"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#media",
+      "@type": "SoftwareApplication",
+      "name": "Media Upload Hub",
+      "alternateName": [
+        "Media Processing Hub"
+      ],
+      "url": "https://glyphlock.io/VideoUpload",
+      "description": "Upload supported media, obtain shareable URLs, and create QR codes for approved media workflows.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Media upload and sharing",
+        "Structured QR payloads"
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#securitytools",
+      "@type": "SoftwareApplication",
+      "name": "Security Tools",
+      "alternateName": [
+        "Verification tools"
+      ],
+      "url": "https://glyphlock.io/SecurityTools",
+      "description": "Tools for hashes, verification, and provenance-related inspection.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Hash and provenance tools"
+      ]
+    }
+  ]
+}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#020617" />

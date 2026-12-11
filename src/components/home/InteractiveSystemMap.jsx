@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Activity, MousePointerClick } from 'lucide-react';
 import { layers, modules } from '@/components/home/systemMapData';
@@ -46,16 +47,17 @@ export default function InteractiveSystemMap() {
       <div className="pointer-events-none absolute inset-x-[8%] top-[20%] h-80 rounded-full bg-cyan-500/[.07] blur-[130px]" />
 
       <div className="relative mb-10 text-center">
-        <div className="font-mono text-[10px] tracking-[.28em] text-cyan-300 md:text-xs">// LIVE ARCHITECTURE EXPLORER</div>
+        <div className="font-mono text-[10px] tracking-[.28em] text-cyan-300 md:text-xs">// GLYPHLOCK SYSTEM EXPLORER</div>
+        <Link to="/SystemMap" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-cyan-300/30 px-4 text-sm text-cyan-200 hover:bg-cyan-300/10">Explore the full system map</Link>
         <h2 className="mt-4 text-4xl font-black leading-[.92] text-white md:text-6xl lg:text-7xl">
           SEVEN LAYERS.<br />
-          <span className="bg-gradient-to-r from-cyan-200 via-blue-400 to-violet-400 bg-clip-text text-transparent">ONE RUNNING SYSTEM.</span>
+          <span className="bg-gradient-to-r from-cyan-200 via-blue-400 to-violet-400 bg-clip-text text-transparent">ONE SHARED MAP.</span>
         </h2>
         <p className="mx-auto mt-5 max-w-3xl text-slate-300 md:text-lg">
-          The tour is already moving. Take control of any layer to see what it runs, what it connects to, and the evidence behind every claim.
+          Explore each purpose to find its products, supported capabilities, and related workflows.
         </p>
         <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/[.06] px-3.5 py-1.5 font-mono text-[9px] tracking-[.16em] text-cyan-100">
-          <MousePointerClick className="h-3.5 w-3.5" /> CLICK A LAYER TO TAKE OVER
+          <MousePointerClick className="h-3.5 w-3.5" /> CHOOSE A PURPOSE TO EXPLORE
         </div>
       </div>
 
@@ -96,7 +98,7 @@ export default function InteractiveSystemMap() {
                     <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">{active.summary}</p>
                   </div>
                   <div className="flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/[.06] px-3 py-2 font-mono text-[9px] tracking-[.15em] text-emerald-200">
-                    <Activity className="h-3.5 w-3.5 animate-pulse" /> SYSTEM PATH ACTIVE
+                    <Activity className="h-3.5 w-3.5 animate-pulse" /> PRODUCT RELATIONSHIPS
                   </div>
                 </div>
 

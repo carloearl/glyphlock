@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, FileSignature, ShieldCheck, ScanLine, Receipt, Users, FileDown, DoorOpen, CreditCard, Car, BadgeDollarSign, BarChart3, Clock3 } from 'lucide-react';
+import { ArrowRight, FileSignature, ShieldCheck, ScanLine, Receipt, Users, FileDown, DoorOpen, CreditCard, Car, BadgeDollarSign, BarChart3, Clock3, Music2 } from 'lucide-react';
 import SEOHead from '@/components/SEOHead';
+import { getProduct } from '@/lib/ontology/catalog';
 
 const DCE_LOGO = 'https://media.base44.com/images/public/697a087fb354faebb72df54b/f609c57bf_09966cca-7be7-406f-9a2c-788f3a24ec5a.png';
 const DCE_URL = 'https://dce.glyphlock.io';
 const DCE_CONCEPT_VIDEO = 'https://base44.app/api/apps/697a087fb354faebb72df54b/files/mp/public/697a087fb354faebb72df54b/8851687fd_image.mp4';
 
 const features = [
+  { icon: Music2, title: 'DJ ROTATIONS + PLAYLISTS', text: 'Coordinate performer rotations and submitted songs or playlist links with the venue’s DJ workflow.', accent: '#a78bfa' },
   {
     icon: DoorOpen,
     title: 'DOOR + ID OPERATIONS',
@@ -142,9 +144,7 @@ export default function DCE() {
               transition={{ delay: 0.22, duration: 0.8 }}
               className="mx-auto mt-7 max-w-3xl text-base leading-relaxed text-white/95 drop-shadow-[0_3px_12px_rgba(0,0,0,.92)] md:text-xl"
             >
-              DCE is GlyphLock's evidence-backed venue operations layer. Door entry, identity, sales, VIP agreements,
-              staff actions, driver activity, payouts and shift closeout move through one connected operational record,
-              preserving the timestamps and evidence needed to explain what happened and where the money went.
+              {getProduct('dce').description}
             </motion.p>
 
             <motion.div

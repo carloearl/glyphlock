@@ -1,0 +1,2375 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "gl": "https://glyphlock.io/ontology#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "prov": "http://www.w3.org/ns/prov#"
+  },
+  "@graph": [
+    {
+      "@type": [
+        "Organization",
+        "gl:Organization"
+      ],
+      "@id": "https://glyphlock.io/#organization",
+      "name": "GlyphLock",
+      "legalName": "GlyphLock LLC",
+      "alternateName": [
+        "GlyphLock LLC",
+        "Glyphlock"
+      ],
+      "url": "https://glyphlock.io/",
+      "description": "Custom software, venue operations, verification, creative tools, AI assistance, and governance workflows.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://glyphlock.io/#logo",
+        "url": "https://glyphlock.io/glyphlock-logo.png",
+        "caption": "GlyphLock"
+      },
+      "foundingDate": "2025-05-24",
+      "founder": {
+        "@type": "Person",
+        "@id": "https://glyphlock.io/#carloearl",
+        "name": "Carlo Earl",
+        "jobTitle": "Chief Executive Officer",
+        "worksFor": {
+          "@id": "https://glyphlock.io/#organization"
+        }
+      },
+      "areaServed": "US",
+      "sameAs": [
+        "https://github.com/carloearl/glyphlock",
+        "https://www.bbb.org/us/az/el-mirage/profile/computer-system-designers/glyphlock-llc-1126-1000169606"
+      ],
+      "gl:provides": [
+        {
+          "@id": "https://glyphlock.io/#nups"
+        },
+        {
+          "@id": "https://glyphlock.io/#dce"
+        },
+        {
+          "@id": "https://glyphlock.io/#qrstudio"
+        },
+        {
+          "@id": "https://glyphlock.io/#imagelab"
+        },
+        {
+          "@id": "https://glyphlock.io/#glyphbot"
+        },
+        {
+          "@id": "https://glyphlock.io/#financial"
+        },
+        {
+          "@id": "https://glyphlock.io/#djmixer"
+        },
+        {
+          "@id": "https://glyphlock.io/#security"
+        },
+        {
+          "@id": "https://glyphlock.io/#media"
+        },
+        {
+          "@id": "https://glyphlock.io/#securitytools"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://glyphlock.io/#website",
+      "name": "GlyphLock",
+      "url": "https://glyphlock.io/",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": [
+        "Collection",
+        "gl:Platform"
+      ],
+      "@id": "https://glyphlock.io/#platform",
+      "name": "GlyphLock platform",
+      "description": "The GlyphLock ecosystem of software, creative workspaces, documentation, and governance.",
+      "url": "https://glyphlock.io/SystemMap",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "hasPart": [
+        {
+          "@id": "https://glyphlock.io/#nups"
+        },
+        {
+          "@id": "https://glyphlock.io/#dce"
+        },
+        {
+          "@id": "https://glyphlock.io/#qrstudio"
+        },
+        {
+          "@id": "https://glyphlock.io/#imagelab"
+        },
+        {
+          "@id": "https://glyphlock.io/#glyphbot"
+        },
+        {
+          "@id": "https://glyphlock.io/#financial"
+        },
+        {
+          "@id": "https://glyphlock.io/#djmixer"
+        },
+        {
+          "@id": "https://glyphlock.io/#security"
+        },
+        {
+          "@id": "https://glyphlock.io/#governance"
+        },
+        {
+          "@id": "https://glyphlock.io/#sdkdocs"
+        },
+        {
+          "@id": "https://glyphlock.io/#media"
+        },
+        {
+          "@id": "https://glyphlock.io/#securitytools"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#nups",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Product"
+      ],
+      "name": "NUPS",
+      "alternateName": [
+        "Nexus Unified Portal System"
+      ],
+      "url": "https://glyphlock.io/NUPSLanding",
+      "description": "GlyphLock’s venue operations suite for guest entry, registers, VIP agreements, staff and entertainer workflows, DJ tools, stored-value records, and reconciliation.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Door admissions and guest visits",
+        "Register and sales records",
+        "VIP agreements and assent",
+        "Staff attendance",
+        "Entertainer check-in",
+        "DJ mixer and playlist workspace",
+        "Fable visualizer",
+        "GlyphBucks issuance and redemption records",
+        "Shift closeout and reconciliation",
+        "Attributed audit history"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-operate"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-admissions"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-register"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-vip-agreements"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-attendance"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-entertainer-check-in"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-dj-mixer"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-visualizer"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-stored-value"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-closeout"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-audit-history"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#dce",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Product"
+      ],
+      "name": "NUPS DCE",
+      "alternateName": [
+        "DCE",
+        "GlyphLock DCE",
+        "DCE Evidence"
+      ],
+      "url": "https://glyphlock.io/DCE",
+      "description": "A dedicated venue operations and evidence application connecting door and ID activity, VIP agreements, bar sales, staff attendance, entertainer check-in, DJ rotations and playlists, shift closeout, and evidence exports.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Door admissions and guest visits",
+        "Operator-confirmed ID assistance",
+        "VIP agreements and assent",
+        "Register and sales records",
+        "Staff attendance",
+        "Entertainer check-in",
+        "DJ rotations",
+        "Entertainer playlist submission",
+        "Shift closeout and reconciliation",
+        "PDF and JSON evidence exports",
+        "Attributed audit history"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-operate"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-admissions"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-identity-assist"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-vip-agreements"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-register"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-attendance"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-entertainer-check-in"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-dj-rotation"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-playlist-submission"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-closeout"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-evidence-export"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-audit-history"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#qrstudio",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Module"
+      ],
+      "name": "GlyphLock QR Studio",
+      "alternateName": [
+        "QR Studio",
+        "Secure QR Studio",
+        "QR Verification"
+      ],
+      "url": "https://glyphlock.io/SecureQRStudio",
+      "description": "Create structured QR payloads and work with branded codes, scan history, signing options, and verification.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Structured QR payloads",
+        "QR signing and verification workflows",
+        "Scan history"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-verify"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-qr-payload"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-qr-verification"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-scan-history"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#imagelab",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Module"
+      ],
+      "name": "GlyphLock Image Lab",
+      "alternateName": [
+        "Image Lab",
+        "Image Processing"
+      ],
+      "url": "https://glyphlock.io/ImageLab",
+      "description": "Generate and analyze images, create interactive hotspots, and retain context for visual media workflows.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Image generation",
+        "Image analysis",
+        "Interactive image hotspots"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-create"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-image-generation"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-image-analysis"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-image-hotspots"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#glyphbot",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Product"
+      ],
+      "name": "GlyphBot",
+      "alternateName": [
+        "GlyphBot Intelligence"
+      ],
+      "url": "https://glyphlock.io/GlyphBot",
+      "description": "AI assistance for research, code analysis, site audits, support, and workflow drafting under human control.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "AI-assisted research and drafting",
+        "Site analysis and finding review"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-intelligence"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-assistant"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-site-audit"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#financial",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Product"
+      ],
+      "name": "GlyphLock Financial",
+      "alternateName": [
+        "Financial workflows"
+      ],
+      "url": "https://glyphlock.io/GlyphLockFinancial",
+      "description": "Financial workflows for ledgers, settlements, payout records, reconciliation, and operational reporting.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Ledgers and settlement records",
+        "Payout records",
+        "Shift closeout and reconciliation"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-operate"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-ledger"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-payouts"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-closeout"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#djmixer",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Product"
+      ],
+      "name": "DJ Pro Mixer",
+      "alternateName": [
+        "GlyphBot Mixer"
+      ],
+      "url": "https://glyphlock.io/GlyphBotMixer",
+      "description": "A DJ workspace connecting mixer controls, playlists, and the Fable visualizer for creator and venue use.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "DJ mixer and playlist workspace",
+        "Fable visualizer"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-create"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-dj-mixer"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-visualizer"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#security",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Product"
+      ],
+      "name": "Security Operations",
+      "alternateName": [
+        "Security Operations Center"
+      ],
+      "url": "https://glyphlock.io/SecurityOperationsCenter",
+      "description": "Review security activity, access visibility, and audit events within the platform’s existing permission boundaries.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Security activity visibility",
+        "Attributed audit history"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-protect"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-security-visibility"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-audit-history"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#governance",
+      "@type": [
+        "CreativeWork",
+        "gl:Framework"
+      ],
+      "name": "Governance Hub",
+      "alternateName": [
+        "Master Covenant governance"
+      ],
+      "url": "https://glyphlock.io/GovernanceHub",
+      "description": "Governance documentation covering responsibilities, review methodology, evidence discipline, and the Master Covenant framework.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-govern"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/#sdkdocs",
+      "@type": [
+        "TechArticle",
+        "gl:Documentation"
+      ],
+      "name": "GlyphLock SDK Documentation",
+      "alternateName": [
+        "SDK Documentation",
+        "GlyphLock SDK",
+        "API documentation"
+      ],
+      "url": "https://glyphlock.io/SDKDocs",
+      "description": "Technical guidance for authentication, QR generation and verification, webhooks, error handling, and integrations.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "headline": "GlyphLock SDK Documentation",
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "inLanguage": "en-US",
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-connect"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/#services",
+      "@type": [
+        "Service",
+        "gl:Service"
+      ],
+      "name": "Software and integration services",
+      "alternateName": [
+        "Custom software",
+        "Integration Layer",
+        "AI engineering"
+      ],
+      "url": "https://glyphlock.io/Services",
+      "description": "Custom software, systems integration, AI-assisted workflows, and deployment support built around the customer’s operation.",
+      "provider": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "serviceType": [
+        "Custom software development",
+        "Systems integration services",
+        "API and SDK guidance"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-connect"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/#media",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Module"
+      ],
+      "name": "Media Upload Hub",
+      "alternateName": [
+        "Media Processing Hub"
+      ],
+      "url": "https://glyphlock.io/VideoUpload",
+      "description": "Upload supported media, obtain shareable URLs, and create QR codes for approved media workflows.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Media upload and sharing",
+        "Structured QR payloads"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-create"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-media-upload"
+        },
+        {
+          "@id": "https://glyphlock.io/ontology#capability-qr-payload"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/#securitytools",
+      "@type": [
+        "SoftwareApplication",
+        "gl:Module"
+      ],
+      "name": "Security Tools",
+      "alternateName": [
+        "Verification tools"
+      ],
+      "url": "https://glyphlock.io/SecurityTools",
+      "description": "Tools for hashes, verification, and provenance-related inspection.",
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "featureList": [
+        "Hash and provenance tools"
+      ],
+      "gl:layer": {
+        "@id": "https://glyphlock.io/ontology#layer-verify"
+      },
+      "gl:partOfPlatform": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "gl:supportsCapability": [
+        {
+          "@id": "https://glyphlock.io/ontology#capability-hash-verification"
+        }
+      ]
+    },
+    {
+      "@id": "https://glyphlock.io/ontology",
+      "@type": "owl:Ontology",
+      "owl:versionInfo": "1.0.0",
+      "rdfs:label": "GlyphLock domain ontology",
+      "rdfs:comment": "Public vocabulary and product graph. Operational records remain in their authorized applications."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Organization",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Organization",
+      "rdfs:comment": "The legal organization responsible for a product or service."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Platform",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Platform",
+      "rdfs:comment": "The ecosystem that organizes products, modules, services, and shared conventions."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Product",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Product",
+      "rdfs:comment": "A named software offering with a defined purpose and scope."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Module",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Module",
+      "rdfs:comment": "A functional part of a product or platform.",
+      "rdfs:subClassOf": {
+        "@id": "https://glyphlock.io/ontology#Product"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Service",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Service",
+      "rdfs:comment": "Work performed for a customer, such as software development or systems integration."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Framework",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Framework",
+      "rdfs:comment": "Documented principles, responsibilities, and review methods."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Documentation",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Documentation",
+      "rdfs:comment": "Instructions and explanations about a product, interface, or process."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Capability",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Capability",
+      "rdfs:comment": "A specific behavior a product supports, such as check-in or evidence export."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Venue",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Venue",
+      "rdfs:comment": "The operating location and scope to which venue records belong."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#BusinessDay",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Business day",
+      "rdfs:comment": "The venue-defined reporting date. An overnight shift can continue after midnight on the same business day."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Shift",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Shift",
+      "rdfs:comment": "An operating period with its own business date and opening and closing activity."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Person",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Person",
+      "rdfs:comment": "An individual, kept separate from their visits, account, or roles."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#GuestProfile",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Guest profile",
+      "rdfs:comment": "A minimized identity record used within a venue’s authorized guest workflows."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#GuestProjection",
+      "@type": "rdfs:Class",
+      "rdfs:label": "VIP guest record",
+      "rdfs:comment": "The venue or VIP view of a guest profile used by an operational workflow."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Visit",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Guest visit",
+      "rdfs:comment": "One attendance or entry occasion. A returning guest can have many visits."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Entertainer",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Entertainer profile",
+      "rdfs:comment": "A contractor profile, distinct from attendance and show activity."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Participation",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Shift participation",
+      "rdfs:comment": "A person’s attendance or check-in during a particular shift."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#RoleAssignment",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Role assignment",
+      "rdfs:comment": "A role granted to an actor within a defined scope. Permissions remain enforced by the application."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Transaction",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Sale transaction",
+      "rdfs:comment": "The record of a sale or purchased service, distinct from the payment that funds it."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Payment",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Payment record",
+      "rdfs:comment": "A payment or payment reference associated with a transaction and its source system."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Tip",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Tip",
+      "rdfs:comment": "A separately recorded gratuity with its own accounting meaning."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Fee",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Fee",
+      "rdfs:comment": "A separately defined charge associated with a transaction or payment."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#SalesBatch",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Sales batch",
+      "rdfs:comment": "A group of register activity; grouping does not itself prove processor settlement."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#RegisterCloseout",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Register closeout",
+      "rdfs:comment": "A snapshot or report used to close and review register activity."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#LedgerEntry",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Ledger entry",
+      "rdfs:comment": "An accounting record of debits and credits linked to source activity."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Reconciliation",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Reconciliation",
+      "rdfs:comment": "The comparison of expected, recorded, and observed amounts and the handling of differences."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Agreement",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Agreement",
+      "rdfs:comment": "The record of terms for a specific transaction or service, with acceptance established separately by assent and execution state."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#TermsVersion",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Terms version",
+      "rdfs:comment": "The specific terms used for an agreement, kept distinct from later revisions."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Assent",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Assent record",
+      "rdfs:comment": "The recorded acceptance action associated with an agreement and its terms."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#EvidenceAsset",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Evidence asset",
+      "rdfs:comment": "A document, receipt, image, or other supporting artifact with controlled access."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#EvidencePackage",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Evidence package",
+      "rdfs:comment": "A reviewable export that gathers record references and supporting evidence."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#AuditEvent",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Audit event",
+      "rdfs:comment": "A recorded event describing an action, actor, time, and scope."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Playlist",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Playlist",
+      "rdfs:comment": "An ordered selection of music or a submitted playlist reference."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#DJRotation",
+      "@type": "rdfs:Class",
+      "rdfs:label": "DJ rotation",
+      "rdfs:comment": "An ordered sequence of performers or sets for a venue session."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Claim",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Claim",
+      "rdfs:comment": "A statement about a capability or result that needs identified supporting evidence."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Release",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Release",
+      "rdfs:comment": "A specified version and scope assessed against acceptance criteria."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#Deployment",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Deployment",
+      "rdfs:comment": "A release made available in an identified environment and audience."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#VerificationRecord",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Verification record",
+      "rdfs:comment": "The result and scope of a performed check, with its date and evidence."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#provides",
+      "@type": "rdf:Property",
+      "rdfs:label": "provides",
+      "rdfs:comment": "The company provides a product.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Organization"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Product"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#partOfPlatform",
+      "@type": "rdf:Property",
+      "rdfs:label": "belongs to",
+      "rdfs:comment": "Product membership describes the ecosystem, not shared storage.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Product"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Platform"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#supportsCapability",
+      "@type": "rdf:Property",
+      "rdfs:label": "supports",
+      "rdfs:comment": "A product has an explicitly described capability.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Product"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Capability"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#heldAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "runs at",
+      "rdfs:comment": "A shift belongs to a particular venue.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Shift"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Venue"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#businessDay",
+      "@type": "rdf:Property",
+      "rdfs:label": "reports under",
+      "rdfs:comment": "An overnight shift retains its assigned business date.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Shift"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#BusinessDay"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#visitAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "takes place at",
+      "rdfs:comment": "A visit has an operating venue.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Visit"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Venue"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#guestForVisit",
+      "@type": "rdf:Property",
+      "rdfs:label": "may reference",
+      "rdfs:comment": "A visit may link to a guest profile where an explicit, authorized identifier exists.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Visit"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#GuestProfile"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#projectsProfile",
+      "@type": "rdf:Property",
+      "rdfs:label": "references",
+      "rdfs:comment": "The VIP guest record is an operational projection of the minimized profile.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#GuestProjection"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#GuestProfile"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#participatesIn",
+      "@type": "rdf:Property",
+      "rdfs:label": "belongs to",
+      "rdfs:comment": "Attendance is recorded for a particular shift.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Participation"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Shift"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#hasPayment",
+      "@type": "rdf:Property",
+      "rdfs:label": "is funded by",
+      "rdfs:comment": "Payment and sale records remain distinct; a sale can have multiple payment parts.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Transaction"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Payment"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#hasTip",
+      "@type": "rdf:Property",
+      "rdfs:label": "records separately",
+      "rdfs:comment": "Tips remain distinguishable from sale amounts.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Transaction"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Tip"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#hasFee",
+      "@type": "rdf:Property",
+      "rdfs:label": "itemizes",
+      "rdfs:comment": "A fee keeps its explicit accounting definition.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Transaction"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Fee"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#governedByAgreement",
+      "@type": "rdf:Property",
+      "rdfs:label": "may be covered by",
+      "rdfs:comment": "An applicable transaction references its own agreement.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Transaction"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Agreement"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#usesTerms",
+      "@type": "rdf:Property",
+      "rdfs:label": "uses",
+      "rdfs:comment": "The agreement refers to the terms presented for acceptance.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Agreement"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#TermsVersion"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#hasAssent",
+      "@type": "rdf:Property",
+      "rdfs:label": "records acceptance through",
+      "rdfs:comment": "Assent records remain connected to the agreement.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Agreement"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Assent"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#supportedBy",
+      "@type": "rdf:Property",
+      "rdfs:label": "has supporting evidence",
+      "rdfs:comment": "Supporting artifacts are retained with their access controls.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Agreement"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#EvidenceAsset"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#packagesAgreement",
+      "@type": "rdf:Property",
+      "rdfs:label": "documents",
+      "rdfs:comment": "An export documents an agreement without replacing the original record.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#EvidencePackage"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Agreement"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#containsEvidence",
+      "@type": "rdf:Property",
+      "rdfs:label": "includes",
+      "rdfs:comment": "A package identifies the artifacts it contains or references.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#EvidencePackage"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#EvidenceAsset"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#recordsAgreementActivity",
+      "@type": "rdf:Property",
+      "rdfs:label": "records activity for",
+      "rdfs:comment": "Attributed events document agreement activity.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#AuditEvent"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Agreement"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#rotationPlaylist",
+      "@type": "rdf:Property",
+      "rdfs:label": "can use",
+      "rdfs:comment": "A rotation can use submitted music selections without conflating the performer order with the playlist.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#DJRotation"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Playlist"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#checksCloseout",
+      "@type": "rdf:Property",
+      "rdfs:label": "compares",
+      "rdfs:comment": "Reconciliation evaluates the register record and observed amounts.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Reconciliation"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#RegisterCloseout"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#claimEvidence",
+      "@type": "rdf:Property",
+      "rdfs:label": "is supported by",
+      "rdfs:comment": "A claim is scoped to its supporting check and evidence.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Claim"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#VerificationRecord"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#deploysRelease",
+      "@type": "rdf:Property",
+      "rdfs:label": "makes available",
+      "rdfs:comment": "A deployment identifies the release, environment, and audience.",
+      "rdfs:domain": {
+        "@id": "https://glyphlock.io/ontology#Deployment"
+      },
+      "rdfs:range": {
+        "@id": "https://glyphlock.io/ontology#Release"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer",
+      "@type": "rdf:Property",
+      "rdfs:label": "functional layer",
+      "rdfs:comment": "A taxonomy concept used to organize products and services."
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layers",
+      "@type": "skos:ConceptScheme",
+      "rdfs:label": "GlyphLock functional layers"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-create",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Create",
+      "skos:definition": "Make images, music, media, and interactive experiences.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-intelligence",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Intelligence",
+      "skos:definition": "Research, analyze, and draft with human review.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-verify",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Verify",
+      "skos:definition": "Inspect identifiers, payloads, signatures, and evidence references.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-operate",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Operate",
+      "skos:definition": "Run venue workflows and record what happened.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-protect",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Protect",
+      "skos:definition": "Apply access boundaries and review security activity.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-govern",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Govern",
+      "skos:definition": "Define responsibilities, policies, and evidence standards.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#layer-connect",
+      "@type": "skos:Concept",
+      "skos:prefLabel": "Connect",
+      "skos:definition": "Plan and implement connections to external systems.",
+      "skos:inScheme": {
+        "@id": "https://glyphlock.io/ontology#layers"
+      }
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-admissions",
+      "@type": "gl:Capability",
+      "name": "Door admissions and guest visits"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-identity-assist",
+      "@type": "gl:Capability",
+      "name": "Operator-confirmed ID assistance"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-register",
+      "@type": "gl:Capability",
+      "name": "Register and sales records"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-vip-agreements",
+      "@type": "gl:Capability",
+      "name": "VIP agreements and assent"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-attendance",
+      "@type": "gl:Capability",
+      "name": "Staff attendance"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-entertainer-check-in",
+      "@type": "gl:Capability",
+      "name": "Entertainer check-in"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-dj-rotation",
+      "@type": "gl:Capability",
+      "name": "DJ rotations"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-playlist-submission",
+      "@type": "gl:Capability",
+      "name": "Entertainer playlist submission"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-closeout",
+      "@type": "gl:Capability",
+      "name": "Shift closeout and reconciliation"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-evidence-export",
+      "@type": "gl:Capability",
+      "name": "PDF and JSON evidence exports"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-audit-history",
+      "@type": "gl:Capability",
+      "name": "Attributed audit history"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-payouts",
+      "@type": "gl:Capability",
+      "name": "Payout records"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-stored-value",
+      "@type": "gl:Capability",
+      "name": "GlyphBucks issuance and redemption records"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-ledger",
+      "@type": "gl:Capability",
+      "name": "Ledgers and settlement records"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-qr-payload",
+      "@type": "gl:Capability",
+      "name": "Structured QR payloads"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-qr-verification",
+      "@type": "gl:Capability",
+      "name": "QR signing and verification workflows"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-scan-history",
+      "@type": "gl:Capability",
+      "name": "Scan history"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-image-generation",
+      "@type": "gl:Capability",
+      "name": "Image generation"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-image-analysis",
+      "@type": "gl:Capability",
+      "name": "Image analysis"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-image-hotspots",
+      "@type": "gl:Capability",
+      "name": "Interactive image hotspots"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-assistant",
+      "@type": "gl:Capability",
+      "name": "AI-assisted research and drafting"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-site-audit",
+      "@type": "gl:Capability",
+      "name": "Site analysis and finding review"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-dj-mixer",
+      "@type": "gl:Capability",
+      "name": "DJ mixer and playlist workspace"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-visualizer",
+      "@type": "gl:Capability",
+      "name": "Fable visualizer"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-security-visibility",
+      "@type": "gl:Capability",
+      "name": "Security activity visibility"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-governance",
+      "@type": "gl:Capability",
+      "name": "Governance documentation"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-evidence-methods",
+      "@type": "gl:Capability",
+      "name": "Evidence review methodology"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-api-guidance",
+      "@type": "gl:Capability",
+      "name": "API and SDK guidance"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-system-integration",
+      "@type": "gl:Capability",
+      "name": "Systems integration services"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-custom-software",
+      "@type": "gl:Capability",
+      "name": "Custom software development"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-media-upload",
+      "@type": "gl:Capability",
+      "name": "Media upload and sharing"
+    },
+    {
+      "@id": "https://glyphlock.io/ontology#capability-hash-verification",
+      "@type": "gl:Capability",
+      "name": "Hash and provenance tools"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://glyphlock.io/SystemMap#webpage",
+      "url": "https://glyphlock.io/SystemMap",
+      "name": "How Everything Connects | GlyphLock System Map",
+      "description": "Explore GlyphLock products, NUPS and DCE workflows, and the links between guest visits, agreements, payments, DJ activity, and reviewable evidence.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/#webpage",
+      "url": "https://glyphlock.io/",
+      "name": "GlyphLock | Evidence Infrastructure for Identity & Proof",
+      "description": "Evidence infrastructure for identity, operations, and proof. Secure QR, verified access, and financial accountability in one auditable system.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/DCE#webpage",
+      "url": "https://glyphlock.io/DCE",
+      "name": "DCE | Evidence-Backed Venue Operations by GlyphLock",
+      "description": "NUPS DCE links door and ID activity, VIP agreements, sales, staff and entertainer check-in, DJ rotations, playlists, shift closeout, and evidence.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#dce"
+      }
+    },
+    {
+      "@type": "AboutPage",
+      "@id": "https://glyphlock.io/About#webpage",
+      "url": "https://glyphlock.io/About",
+      "name": "About GlyphLock | Technology, NUPS & Evidence Architecture",
+      "description": "GlyphLock builds evidence infrastructure connecting identity, permissions, and financial accountability. Founded 2025 in El Mirage, Arizona.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://glyphlock.io/AboutCarlo#webpage",
+      "url": "https://glyphlock.io/AboutCarlo",
+      "name": "Carlo René Earl | GlyphLock Founder & NUPS Creator",
+      "description": "Meet Carlo René Earl, founder of GlyphLock and creator of NUPS, and trace how venue operations shaped its identity, agreement, and audit workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#carloearl"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Pricing#webpage",
+      "url": "https://glyphlock.io/Pricing",
+      "name": "GlyphLock Plans | Evidence Infrastructure & NUPS",
+      "description": "GlyphLock pricing for Secure QR, NUPS venue operations, and API access. Plans for single venues through multi-site operators.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "ContactPage",
+      "@id": "https://glyphlock.io/Contact#webpage",
+      "url": "https://glyphlock.io/Contact",
+      "name": "Contact GlyphLock | Product & Deployment Consultation",
+      "description": "Contact GlyphLock LLC in El Mirage, Arizona for demos, partnerships, and integration questions.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Consultation#webpage",
+      "url": "https://glyphlock.io/Consultation",
+      "name": "GlyphLock Architecture Consultation | Plan a Deployment",
+      "description": "Map a GlyphLock deployment across image carriers, Secure QR, GlyphBot, NUPS, identity and contract workflows, ledgers, SDKs, APIs, and integrations.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#services"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Services#webpage",
+      "url": "https://glyphlock.io/Services",
+      "name": "GlyphLock Services | Software & Systems Integration",
+      "description": "GlyphLock services span custom software, system integration, AI engineering, operations software, and deployment support for connected evidence workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#services"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Solutions#webpage",
+      "url": "https://glyphlock.io/Solutions",
+      "name": "GlyphLock Solutions | Identity, Operations & Proof",
+      "description": "Identity and permission workflows, secure QR carriers, venue operations, and API integration — built on a single evidence architecture.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/SecureQRStudio#webpage",
+      "url": "https://glyphlock.io/SecureQRStudio",
+      "name": "Secure QR Studio | Structured Payloads & QR Workflows",
+      "description": "Generate and manage verifiable secure QR codes with permission binding and offline verification.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#qrstudio"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/ImageLab#webpage",
+      "url": "https://glyphlock.io/ImageLab",
+      "name": "GlyphLock Image Lab | Carriers, Hotspots & QR Workflows",
+      "description": "Create images, test permitted LSB carriers, add responsive typed hotspots, connect Secure QR payloads, and retain provenance context in one workspace.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#imagelab"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/InteractiveImageStudio#webpage",
+      "url": "https://glyphlock.io/InteractiveImageStudio",
+      "name": "Interactive Image Studio | Responsive Hotspots & Actions",
+      "description": "Add normalized hotspot regions to images, attach typed links or text actions, preserve placement across screen sizes, and retain shareable image context.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#imagelab"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/ImageGenerator#webpage",
+      "url": "https://glyphlock.io/ImageGenerator",
+      "name": "AI Image Generator | GlyphLock",
+      "description": "Generate visual assets, retain prompt and creation context, and route approved images into GlyphLock carrier, hotspot, QR, and record workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#imagelab"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/GlyphBot#webpage",
+      "url": "https://glyphlock.io/GlyphBot",
+      "name": "GlyphBot | Governed AI Assistant for Connected Workflows",
+      "description": "Use GlyphBot to build, inspect, explain, and audit connected GlyphLock workflows with explicit user direction, recorded context, and human review.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#glyphbot"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/GlyphBotMixer#webpage",
+      "url": "https://glyphlock.io/GlyphBotMixer",
+      "name": "DJ Pro Mixer & Fable Visual Engine | GlyphLock",
+      "description": "Automated DJ workflows and the Fable visual engine connected to GlyphLock operations, with audio analysis, playlist assistance, and synced visualization.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#djmixer"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/SecurityTools#webpage",
+      "url": "https://glyphlock.io/SecurityTools",
+      "name": "Security Tools | QR, Hash & Record Verification | GlyphLock",
+      "description": "GlyphLock security tools for QR verification, hash generation, record anchoring references, and provenance context within supported workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#securitytools"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/SecurityOperationsCenter#webpage",
+      "url": "https://glyphlock.io/SecurityOperationsCenter",
+      "name": "Security Operations | Access, Activity & Audit Visibility",
+      "description": "Review access controls, activity visibility, audit events, alerting, and security-operations surfaces implemented across GlyphLock workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#security"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Blockchain#webpage",
+      "url": "https://glyphlock.io/Blockchain",
+      "name": "Record Anchoring & Provenance References | GlyphLock",
+      "description": "Create record references for digital assets, identity events, and documents using hashes, timestamps, source context, and supported anchoring workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/NUPSLanding#webpage",
+      "url": "https://glyphlock.io/NUPSLanding",
+      "name": "NUPS | Nexus Unified Portal System for Venue Operations",
+      "description": "NUPS: venue operations software for check-in, floor status, VIP contracts, register operations, and nightly settlement.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/GlyphLockFinancial#webpage",
+      "url": "https://glyphlock.io/GlyphLockFinancial",
+      "name": "GlyphLock Financial | Settlement, Payout & Record Workflows",
+      "description": "Connect authorized payment references, split rules, payout destinations, settlement status, reconciliation, and audit records across venue operations.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#financial"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/SecurityDocs#webpage",
+      "url": "https://glyphlock.io/SecurityDocs",
+      "name": "GlyphLock Documentation | SDK, API & Integration Guides",
+      "description": "Read technical guidance for GlyphLock SDKs, APIs, QR and image workflows, NUPS integration, authentication, records, and deployment boundaries.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#sdkdocs"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/SecurityDocs#article"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://glyphlock.io/SecurityDocs#article",
+      "headline": "GlyphLock SDK, API and Integration Documentation",
+      "description": "Read technical guidance for GlyphLock SDKs, APIs, QR and image workflows, NUPS integration, authentication, records, and deployment boundaries.",
+      "url": "https://glyphlock.io/SecurityDocs",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/SecurityDocs#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#sdkdocs"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/SDKDocs#webpage",
+      "url": "https://glyphlock.io/SDKDocs",
+      "name": "SDK Documentation | GlyphLock Integration SDKs",
+      "description": "GlyphLock SDK documentation: authentication, QR generation and verification, webhooks, and error handling.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#sdkdocs"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/SDKDocs#article"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://glyphlock.io/SDKDocs#article",
+      "headline": "GlyphLock SDK Documentation",
+      "description": "GlyphLock SDK documentation: authentication, QR generation and verification, webhooks, and error handling.",
+      "url": "https://glyphlock.io/SDKDocs",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/SDKDocs#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#sdkdocs"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Roadmap#webpage",
+      "url": "https://glyphlock.io/Roadmap",
+      "name": "Product Roadmap | GlyphLock LLC",
+      "description": "See shipped, active, hardening, and planned GlyphLock work across NUPS, QR, AI, image, governance, financial, integration, and security modules.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "AboutPage",
+      "@id": "https://glyphlock.io/Partners#webpage",
+      "url": "https://glyphlock.io/Partners",
+      "name": "Partnerships | NUPS, APIs & Evidence | GlyphLock",
+      "description": "Evidence-led GlyphLock partnerships across NUPS, Oracle OHIP, Cloud Marketplace enrollment, Simphony intake, secure QR, APIs, hardware and more.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "AboutPage",
+      "@id": "https://glyphlock.io/DreamTeam#webpage",
+      "url": "https://glyphlock.io/DreamTeam",
+      "name": "GlyphLock Leadership | Carlo, Jacub & Collin",
+      "description": "Meet Carlo Rene Earl in product and venue operations, Jacub Lough in finance and strategy, and Collin Vanderginst in engineering and systems.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/FAQ#webpage",
+      "url": "https://glyphlock.io/FAQ",
+      "name": "FAQ | GlyphLock Help & Common Questions",
+      "description": "Find answers about GlyphLock secure QR, image workflows, GlyphBot, NUPS venue operations, integrations, account access, and deployment planning.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/GovernanceHub#webpage",
+      "url": "https://glyphlock.io/GovernanceHub",
+      "name": "Governance Hub | Master Covenant | GlyphLock",
+      "description": "GlyphLock governance hub: the Master Covenant framework, review methodology, documentation, and public-claims boundaries for AI-assisted workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/MasterCovenant#webpage",
+      "url": "https://glyphlock.io/MasterCovenant",
+      "name": "Master Covenant | Governance Framework | GlyphLock",
+      "description": "GlyphLock’s internal AI governance and drafting framework. External enforceability depends on applicable law, actual assent, and conventional agreements.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/MasterCovenant#article"
+      }
+    },
+    {
+      "@type": "Article",
+      "@id": "https://glyphlock.io/MasterCovenant#article",
+      "headline": "The Master Covenant — AI Governance Framework",
+      "description": "GlyphLock’s internal AI governance and drafting framework. External enforceability depends on applicable law, actual assent, and conventional agreements.",
+      "url": "https://glyphlock.io/MasterCovenant",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/MasterCovenant#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/TrustSecurity#webpage",
+      "url": "https://glyphlock.io/TrustSecurity",
+      "name": "Trust & Security | GlyphLock LLC",
+      "description": "How GlyphLock approaches trust and security across access, identity, records, audit, and deployment boundaries for connected evidence workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/NISTChallenge#webpage",
+      "url": "https://glyphlock.io/NISTChallenge",
+      "name": "NIST Research Archive | GlyphLock Technical Record",
+      "description": "Review an archived GlyphLock technical research page kept for context. Current capabilities and claims appear on active product and architecture pages.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/NISTChallenge#article"
+      }
+    },
+    {
+      "@type": "Article",
+      "@id": "https://glyphlock.io/NISTChallenge#article",
+      "headline": "GlyphLock NIST Research Archive",
+      "description": "Review an archived GlyphLock technical research page kept for context. Current capabilities and claims appear on active product and architecture pages.",
+      "url": "https://glyphlock.io/NISTChallenge",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/NISTChallenge#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://glyphlock.io/TechnicalEvidence#webpage",
+      "url": "https://glyphlock.io/TechnicalEvidence",
+      "name": "Technical Evidence | GlyphLock LLC",
+      "description": "AI Business features GlyphLock’s evidence-first venue technology and human-controlled AI boundaries, followed by its public technical evidence library.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/CaseStudyOracleOHIP#webpage",
+      "url": "https://glyphlock.io/CaseStudyOracleOHIP",
+      "name": "NUPS Oracle OHIP Integration Evidence | GlyphLock",
+      "description": "Review NUPS Oracle OHIP sandbox evidence, Cloud Marketplace program approval, and formal Simphony integration intake with production boundaries explicit.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/CaseStudyOracleOHIP#article"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://glyphlock.io/CaseStudyOracleOHIP#article",
+      "headline": "NUPS Oracle OHIP Partner Sandbox Evidence",
+      "description": "Review NUPS Oracle OHIP sandbox evidence, Cloud Marketplace program approval, and formal Simphony integration intake with production boundaries explicit.",
+      "url": "https://glyphlock.io/CaseStudyOracleOHIP",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/CaseStudyOracleOHIP#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "datePublished": "2026-08-24",
+      "dateModified": "2026-08-25"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/OracleOHIPMilestone#webpage",
+      "url": "https://glyphlock.io/OracleOHIPMilestone",
+      "name": "Oracle OHIP, Marketplace & Simphony Progress | GlyphLock",
+      "description": "GlyphLock NUPS validated Oracle OHIP sandbox response, activated Cloud Marketplace enrollment, and submitted Simphony integration intake for Oracle review.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/OracleOHIPMilestone#article"
+      }
+    },
+    {
+      "@type": "NewsArticle",
+      "@id": "https://glyphlock.io/OracleOHIPMilestone#article",
+      "headline": "GlyphLock Advances NUPS Across Oracle OHIP, Marketplace and Simphony Tracks",
+      "description": "GlyphLock NUPS validated Oracle OHIP sandbox response, activated Cloud Marketplace enrollment, and submitted Simphony integration intake for Oracle review.",
+      "url": "https://glyphlock.io/OracleOHIPMilestone",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/OracleOHIPMilestone#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/CaseStudyNUPS#webpage",
+      "url": "https://glyphlock.io/CaseStudyNUPS",
+      "name": "NUPS Product Category and Positioning | GlyphLock",
+      "description": "How the Nexus Unified Portal System differs from payment platforms through integrations and evidence packaging, with explicit biometric-data boundaries.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/CaseStudyNUPS#article"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://glyphlock.io/CaseStudyNUPS#article",
+      "headline": "NUPS Product Category and Positioning",
+      "description": "How the Nexus Unified Portal System differs from payment platforms through integrations and evidence packaging, with explicit biometric-data boundaries.",
+      "url": "https://glyphlock.io/CaseStudyNUPS",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/CaseStudyNUPS#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#nups"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "datePublished": "2026-08-25",
+      "dateModified": "2026-08-25"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/ProvenanceMethodology#webpage",
+      "url": "https://glyphlock.io/ProvenanceMethodology",
+      "name": "Evidence-Preservation Methodology | GlyphLock",
+      "description": "A provider-neutral, reproducible method for capturing model outputs, hashing, timestamping, and cross-referencing evidence records across systems.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/ProvenanceMethodology#article"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://glyphlock.io/ProvenanceMethodology#article",
+      "headline": "Provenance and Evidence-Preservation Methodology",
+      "description": "A provider-neutral, reproducible method for capturing model outputs, hashing, timestamping, and cross-referencing evidence records across systems.",
+      "url": "https://glyphlock.io/ProvenanceMethodology",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/ProvenanceMethodology#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "datePublished": "2026-08-25",
+      "dateModified": "2026-08-25"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/CaseStudyCovenantVictory#webpage",
+      "url": "https://glyphlock.io/CaseStudyCovenantVictory",
+      "name": "Internal Enforceability Review: Master Covenant | GlyphLock",
+      "description": "Internal analysis of Master Covenant incorporation, liability, governance, and IP-notice theories. No litigation occurred; counsel has not reviewed it.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      },
+      "mainEntity": {
+        "@id": "https://glyphlock.io/CaseStudyCovenantVictory#article"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://glyphlock.io/CaseStudyCovenantVictory#article",
+      "headline": "Internal Enforceability Review: Master Covenant",
+      "description": "Internal analysis of Master Covenant incorporation, liability, governance, and IP-notice theories. No litigation occurred; counsel has not reviewed it.",
+      "url": "https://glyphlock.io/CaseStudyCovenantVictory",
+      "mainEntityOfPage": {
+        "@id": "https://glyphlock.io/CaseStudyCovenantVictory#webpage"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      },
+      "author": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "datePublished": "2026-08-25",
+      "dateModified": "2026-08-25"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/VideoUpload#webpage",
+      "url": "https://glyphlock.io/VideoUpload",
+      "name": "Media Upload & QR Codes | GlyphLock",
+      "description": "Upload supported video, audio, and image files, receive shareable URLs, and create QR codes for approved media workflows within GlyphLock projects.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#media"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Privacy#webpage",
+      "url": "https://glyphlock.io/Privacy",
+      "name": "Privacy Policy | Data Protection Standards | GlyphLock LLC",
+      "description": "Read how GlyphLock handles data collection, use, storage, sharing, retention, user choices, and privacy contacts across its services and workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Terms#webpage",
+      "url": "https://glyphlock.io/Terms",
+      "name": "Terms of Service | GlyphLock LLC",
+      "description": "Review the terms governing access to GlyphLock software, services, accounts, acceptable use, intellectual property, and related user responsibilities.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Cookies#webpage",
+      "url": "https://glyphlock.io/Cookies",
+      "name": "Cookie Policy | GlyphLock LLC",
+      "description": "Learn how GlyphLock uses cookies and similar technologies, what they support, and what choices may be available when using its websites and services.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/Accessibility#webpage",
+      "url": "https://glyphlock.io/Accessibility",
+      "name": "Accessibility | GlyphLock LLC",
+      "description": "Read GlyphLock’s accessibility statement, supported accommodations, known limitations, and contact options for help using its websites and services.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#platform"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glyphlock.io/CodeOfEthics#webpage",
+      "url": "https://glyphlock.io/CodeOfEthics",
+      "name": "Code of Ethics | GlyphLock LLC",
+      "description": "Review GlyphLock’s expectations for lawful conduct, accountability, evidence handling, human oversight, and responsible use of connected workflows.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://glyphlock.io/#website"
+      },
+      "publisher": {
+        "@id": "https://glyphlock.io/#organization"
+      },
+      "about": {
+        "@id": "https://glyphlock.io/#governance"
+      }
+    }
+  ]
+}
