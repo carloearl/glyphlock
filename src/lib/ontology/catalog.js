@@ -52,12 +52,12 @@ const rows = [
     sources: ['src/pages/DCE.jsx', 'NUPS DCE: src/lib/dceOntology.js'],
   },
   {
-    key: 'qrstudio', name: 'QR Studio', aliases: ['Secure QR Studio', 'QR Verification'], kind: 'module', layer: 'VERIFY', route: '/SecureQRStudio',
+    key: 'qrstudio', name: 'GlyphLock QR Studio', aliases: ['QR Studio', 'Secure QR Studio', 'QR Verification'], kind: 'module', layer: 'VERIFY', route: '/SecureQRStudio',
     description: 'Create structured QR payloads and work with branded codes, scan history, signing options, and verification.',
     capabilityIds: ['qr-payload', 'qr-verification', 'scan-history'], related: ['imagelab', 'nups', 'sdkdocs'], scopeNote: 'Verification results describe the specific payload and checks performed.', sources: ['src/pages/SecureQRStudio.jsx'],
   },
   {
-    key: 'imagelab', name: 'Image Lab', aliases: ['GlyphLock Image Lab', 'Image Processing'], kind: 'module', layer: 'CREATE', route: '/ImageLab',
+    key: 'imagelab', name: 'GlyphLock Image Lab', aliases: ['Image Lab', 'Image Processing'], kind: 'module', layer: 'CREATE', route: '/ImageLab',
     description: 'Generate and analyze images, create interactive hotspots, and retain context for visual media workflows.',
     capabilityIds: ['image-generation', 'image-analysis', 'image-hotspots'], related: ['qrstudio', 'glyphbot', 'media'], scopeNote: 'Generated media and analysis remain distinct from source evidence.', sources: ['src/pages/ImageLab.jsx'],
   },
@@ -87,7 +87,7 @@ const rows = [
     capabilityIds: ['governance', 'evidence-methods'], related: ['nups', 'dce', 'security', 'sdkdocs'], scopeNote: 'A framework and its documentation have a different role from software enforcement or third-party certification.', sources: ['src/pages/GovernanceHub.jsx'],
   },
   {
-    key: 'sdkdocs', name: 'SDK Documentation', aliases: ['GlyphLock SDK', 'API documentation'], kind: 'documentation', layer: 'CONNECT', route: '/SDKDocs',
+    key: 'sdkdocs', name: 'GlyphLock SDK Documentation', aliases: ['SDK Documentation', 'GlyphLock SDK', 'API documentation'], kind: 'documentation', layer: 'CONNECT', route: '/SDKDocs',
     description: 'Technical guidance for authentication, QR generation and verification, webhooks, error handling, and integrations.',
     capabilityIds: ['api-guidance'], related: ['qrstudio', 'services', 'nups'], scopeNote: 'A documented interface and a configured, tested external connection are separate states.', sources: ['src/pages/SDKDocs.jsx'],
   },
