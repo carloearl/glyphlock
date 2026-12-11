@@ -5,6 +5,8 @@
  * NO base44.app references permitted
  */
 
+import { getProduct } from '@/lib/ontology/catalog';
+
 export const NAV = [
   { label: "Home", href: "/", visibility: "public" },
   { label: "Solutions", href: "/Solutions", visibility: "public" },
@@ -29,10 +31,10 @@ export const NAV_SECTIONS = [
     label: "Modules",
     visibility: "public",
     items: [
-      { label: "QR Verification", page: "SecureQRStudio", visibility: "public" },
-      { label: "Image Processing", page: "ImageLab", visibility: "public" },
+      { label: getProduct('qrstudio').name, page: "SecureQRStudio", visibility: "public" },
+      { label: getProduct('imagelab').name, page: "ImageLab", visibility: "public" },
       { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
-      { label: "GlyphBot Intelligence", page: "GlyphBot", visibility: "public" },
+      { label: getProduct('glyphbot').name, page: "GlyphBot", visibility: "public" },
       { label: "GlyphBot Prime UI Forge", page: "GlyphBotForge", visibility: "public" },
       { label: "Site Builder", page: "SiteBuilder", visibility: "admin" },
       { label: "Security Operations", page: "SecurityOperationsCenter", visibility: "public" },
@@ -40,7 +42,7 @@ export const NAV_SECTIONS = [
       { label: "SDK Documentation", page: "SDKDocs", visibility: "public" },
       { label: "Site Intelligence", page: "Sie", visibility: "admin" },
       { label: "System Audit", page: "GlyphLockAudit", visibility: "admin" },
-      { label: "DJ Pro Mixer", page: "GlyphBotMixer", visibility: "public" }
+      { label: getProduct('djmixer').name, page: "GlyphBotMixer", visibility: "public" }
     ]
   },
   {
@@ -61,7 +63,7 @@ export const NAV_SECTIONS = [
     visibility: "public",
     items: [
       { label: "Open NUPS Portal", page: "NUPSLanding", visibility: "public" },
-      { label: "DCE Evidence", page: "DCE", visibility: "public" },
+      { label: getProduct('dce').name, page: "DCE", visibility: "public" },
       { label: "Oracle OHIP Integration", page: "NUPSLanding#nups-integrations", visibility: "public" },
     ]
   },
@@ -80,6 +82,7 @@ export const NAV_SECTIONS = [
     label: "Resources",
     visibility: "public",
     items: [
+      { label: "System Map", page: "SystemMap", visibility: "public" },
       { label: "Documentation", page: "SecurityDocs", visibility: "public" },
       { label: "Dream Team", page: "DreamTeam", visibility: "public" },
       { label: "FAQ", page: "FAQ", visibility: "public" },
@@ -106,16 +109,16 @@ export const FOOTER_LINKS = {
     { label: "Accessibility", page: "Accessibility", visibility: "public" }
   ],
   modules: [
-    { label: "QR Verification", page: "SecureQRStudio", visibility: "public" },
-    { label: "Image Processing", page: "ImageLab", visibility: "public" },
+    { label: getProduct('qrstudio').name, page: "SecureQRStudio", visibility: "public" },
+    { label: getProduct('imagelab').name, page: "ImageLab", visibility: "public" },
     { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
-    { label: "GlyphBot Intelligence", page: "GlyphBot", visibility: "public" },
+    { label: getProduct('glyphbot').name, page: "GlyphBot", visibility: "public" },
     { label: "Security Operations", page: "SecurityOperationsCenter", visibility: "public" },
     { label: "Media Processing Hub", page: "VideoUpload", visibility: "public" },
     { label: "Security Tools", page: "SecurityTools", visibility: "public" },
     { label: "SDK Documentation", page: "SDKDocs", visibility: "public" },
-    { label: "DJ Pro Mixer", page: "GlyphBotMixer", visibility: "public" },
-    { label: "DCE Evidence", page: "DCE", visibility: "public" }
+    { label: getProduct('djmixer').name, page: "GlyphBotMixer", visibility: "public" },
+    { label: getProduct('dce').name, page: "DCE", visibility: "public" }
   ],
   financial: [
     { label: "GlyphLock Financial", page: "GlyphLockFinancial", visibility: "public" },
@@ -127,7 +130,7 @@ export const FOOTER_LINKS = {
     // Receipts, Driver Payouts, Front Door, Tonight, Accounting,
     // Contracts) lives inside the NUPS sidebar after authentication.
     { label: "Open NUPS Portal", page: "NUPSLanding", visibility: "public" },
-    { label: "DCE Evidence", page: "DCE", visibility: "public" },
+    { label: getProduct('dce').name, page: "DCE", visibility: "public" },
     { label: "Oracle OHIP Integration", page: "NUPSLanding#nups-integrations", visibility: "public" },
   ],
   protocols: [
@@ -138,7 +141,8 @@ export const FOOTER_LINKS = {
     { label: "Technical Evidence", page: "TechnicalEvidence", visibility: "public" }
   ],
   resources: [
-    { label: "Documentation", page: "SecurityDocs", visibility: "public" },
+    { label: "System Map", page: "SystemMap", visibility: "public" },
+      { label: "Documentation", page: "SecurityDocs", visibility: "public" },
     { label: "Dream Team", page: "DreamTeam", visibility: "public" },
     { label: "FAQ", page: "FAQ", visibility: "public" },
     { label: "Roadmap", page: "Roadmap", visibility: "public" }

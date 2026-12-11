@@ -60,3 +60,11 @@ Every material change requires a task branch, pull request, green required CI, e
 3. Add the npm script name to `.base44/ci-checks.json`.
 4. Run `npm run ci:base44`, lint, typecheck, and build.
 5. Do not edit `.github/workflows/nups-ci.yml` from Base44.
+
+## Shared product and domain meanings
+
+- Read `docs/GLYPHLOCK-ONTOLOGY.md` when changing product descriptions, public discovery, capabilities, or record terminology.
+- Reuse `src/lib/ontology/catalog.js` and `src/lib/ontology/domain.js`; preserve canonical IDs and distinguish products, capabilities, pages, and operational records.
+- Run `npm run generate:ontology` after catalog or public SEO changes. `npm run test:ontology` checks references, public projection, and generated-file consistency.
+- Semantic mappings do not confer permissions, migrate data, change financial definitions, or establish production readiness.
+

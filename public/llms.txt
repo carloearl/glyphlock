@@ -2,9 +2,17 @@
 
 GlyphLock LLC is an Arizona limited liability company founded on May 24, 2025, in El Mirage, Arizona. GlyphLock develops evidence infrastructure for identity, permission, secure QR, venue operations, financial accountability, APIs, hardware-assisted workflows, and governance.
 
+## Shared product vocabulary
+
+System map: https://glyphlock.io/SystemMap
+Public knowledge: https://glyphlock.io/knowledge.json
+Ontology (JSON-LD): https://glyphlock.io/ontology.jsonld
+
+GlyphLock LLC is the organization; GlyphLock is the platform. NUPS is the venue operations suite within the main application, and NUPS DCE is a separate application. Product membership, shared terminology, and related capabilities do not imply shared records or an active integration. Use the versioned public vocabulary for canonical product IDs and relationships.
+
 ## DCE
 
-DCE is GlyphLock's evidence-backed venue operations application. It connects door and ID operations, transaction-level agreements, VIP evidence, card and service-fee accounting, staff and entertainer actions, driver identity and payouts, receipts and processor references, shift reconciliation, operational analytics, append-oriented audit history, and PDF/JSON evidence exports. DCE is designed to preserve a reviewable chain from venue entry through final closeout and dispute review.
+DCE is GlyphLock's evidence-backed venue operations application. It connects door and ID operations, transaction-level agreements, VIP evidence, card and service-fee accounting, staff attendance, entertainer check-in, DJ rotations and submitted songs or playlist links, driver identity and payouts, receipts and processor references, shift reconciliation, operational analytics, append-oriented audit history, and PDF/JSON evidence exports. DCE is designed to preserve a reviewable chain from venue entry through final closeout and dispute review.
 
 Public DCE page: https://glyphlock.io/DCE
 Application: https://dce.glyphlock.io

@@ -5,6 +5,8 @@
 // The bot answers GlyphLock questions from THIS source only and says
 // "I don't have that detail" rather than inventing.
 
+import { PRODUCTS } from '@/lib/ontology/catalog';
+
 export const KNOWLEDGE_BASE_STATUS = 'DRAFT_PENDING_DACO_APPROVAL';
 
 export const GLYPHLOCK_KNOWLEDGE = {
@@ -12,24 +14,7 @@ export const GLYPHLOCK_KNOWLEDGE = {
     name: 'GlyphLock LLC',
     identity: 'GlyphLock LLC is a security technology company. GlyphBot is its AI assistant product, built and operated by GlyphLock.',
   },
-  products: [
-    {
-      name: 'GlyphLock Platform',
-      summary: 'Web platform offering secure QR code generation and verification (QR Studio), AI image generation with interactive hotspots (Image Lab), blockchain-based data verification and hashing tools, security audits, and the GlyphBot AI assistant.',
-    },
-    {
-      name: 'GlyphBot',
-      summary: 'GlyphLock\'s AI assistant. GlyphBot main offers security-focused personas including audits, debugging, and analysis. Glyph (the orb in the bottom-right corner of every page) is the site-wide assistant for questions about GlyphLock features, navigation, and troubleshooting.',
-    },
-    {
-      name: 'NUPS',
-      summary: 'A venue operating system for hospitality and entertainment businesses — front-of-house registers, staff and entertainer check-in, VIP room management, driver and guest tracking, and settlement/compliance reporting. Public-level overview only.',
-    },
-    {
-      name: 'GlyphBucks',
-      summary: 'A secure venue currency concept: cryptographically signed club scrip issued and redeemed inside NUPS venues, with tamper-evident QR verification. Public-level overview only.',
-    },
-  ],
+  products: PRODUCTS.map(product => ({ name: product.name, summary: product.description })),
   services: [
     'Website and business security audits (via GlyphBot Auditor mode)',
     'Secure QR code generation, tracking, and revocation',
@@ -54,7 +39,7 @@ export function renderKnowledgeContext() {
   return [
     '[GLYPHLOCK PRODUCT KNOWLEDGE — the ONLY approved source for facts about GlyphLock]',
     `Company: ${kb.company.identity}`,
-    'Products:',
+    'Products, workspaces, and resources:',
     ...kb.products.map((p) => `- ${p.name}: ${p.summary}`),
     'Services offered:',
     ...kb.services.map((s) => `- ${s}`),

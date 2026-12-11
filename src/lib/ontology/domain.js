@@ -1,0 +1,95 @@
+import { VOCAB } from './catalog.js';
+
+const definitions = [
+  ['Organization', 'Organization', 'The legal organization responsible for a product or service.', 'Business'],
+  ['Platform', 'Platform', 'The ecosystem that organizes products, modules, services, and shared conventions.', 'Business'],
+  ['Product', 'Product', 'A named software offering with a defined purpose and scope.', 'Business'],
+  ['Module', 'Module', 'A functional part of a product or platform.', 'Business'],
+  ['Service', 'Service', 'Work performed for a customer, such as software development or systems integration.', 'Business'],
+  ['Framework', 'Framework', 'Documented principles, responsibilities, and review methods.', 'Business'],
+  ['Documentation', 'Documentation', 'Instructions and explanations about a product, interface, or process.', 'Business'],
+  ['Capability', 'Capability', 'A specific behavior a product supports, such as check-in or evidence export.', 'Business'],
+  ['Venue', 'Venue', 'The operating location and scope to which venue records belong.', 'Operations'],
+  ['BusinessDay', 'Business day', 'The venue-defined reporting date. An overnight shift can continue after midnight on the same business day.', 'Operations'],
+  ['Shift', 'Shift', 'An operating period with its own business date and opening and closing activity.', 'Operations'],
+  ['Person', 'Person', 'An individual, kept separate from their visits, account, or roles.', 'People'],
+  ['GuestProfile', 'Guest profile', 'A minimized identity record used within a venue’s authorized guest workflows.', 'People'],
+  ['GuestProjection', 'VIP guest record', 'The venue or VIP view of a guest profile used by an operational workflow.', 'People'],
+  ['Visit', 'Guest visit', 'One attendance or entry occasion. A returning guest can have many visits.', 'Operations'],
+  ['Entertainer', 'Entertainer profile', 'A contractor profile, distinct from attendance and show activity.', 'People'],
+  ['Participation', 'Shift participation', 'A person’s attendance or check-in during a particular shift.', 'Operations'],
+  ['RoleAssignment', 'Role assignment', 'A role granted to an actor within a defined scope. Permissions remain enforced by the application.', 'People'],
+  ['Transaction', 'Sale transaction', 'The record of a sale or purchased service, distinct from the payment that funds it.', 'Money'],
+  ['Payment', 'Payment record', 'A payment or payment reference associated with a transaction and its source system.', 'Money'],
+  ['Tip', 'Tip', 'A separately recorded gratuity with its own accounting meaning.', 'Money'],
+  ['Fee', 'Fee', 'A separately defined charge associated with a transaction or payment.', 'Money'],
+  ['SalesBatch', 'Sales batch', 'A group of register activity; grouping does not itself prove processor settlement.', 'Money'],
+  ['RegisterCloseout', 'Register closeout', 'A snapshot or report used to close and review register activity.', 'Money'],
+  ['LedgerEntry', 'Ledger entry', 'An accounting record of debits and credits linked to source activity.', 'Money'],
+  ['Reconciliation', 'Reconciliation', 'The comparison of expected, recorded, and observed amounts and the handling of differences.', 'Money'],
+  ['Agreement', 'Agreement', 'The record of terms for a specific transaction or service, with acceptance established separately by assent and execution state.', 'Evidence'],
+  ['TermsVersion', 'Terms version', 'The specific terms used for an agreement, kept distinct from later revisions.', 'Evidence'],
+  ['Assent', 'Assent record', 'The recorded acceptance action associated with an agreement and its terms.', 'Evidence'],
+  ['EvidenceAsset', 'Evidence asset', 'A document, receipt, image, or other supporting artifact with controlled access.', 'Evidence'],
+  ['EvidencePackage', 'Evidence package', 'A reviewable export that gathers record references and supporting evidence.', 'Evidence'],
+  ['AuditEvent', 'Audit event', 'A recorded event describing an action, actor, time, and scope.', 'Evidence'],
+  ['Playlist', 'Playlist', 'An ordered selection of music or a submitted playlist reference.', 'Entertainment'],
+  ['DJRotation', 'DJ rotation', 'An ordered sequence of performers or sets for a venue session.', 'Entertainment'],
+  ['Claim', 'Claim', 'A statement about a capability or result that needs identified supporting evidence.', 'Delivery'],
+  ['Release', 'Release', 'A specified version and scope assessed against acceptance criteria.', 'Delivery'],
+  ['Deployment', 'Deployment', 'A release made available in an identified environment and audience.', 'Delivery'],
+  ['VerificationRecord', 'Verification record', 'The result and scope of a performed check, with its date and evidence.', 'Delivery'],
+];
+
+export const CONCEPTS = definitions.map(([key, name, description, category]) => ({ id: `${VOCAB}${key}`, key, name, description, category }));
+export const RELATIONSHIPS = [
+  ['provides', 'Organization', 'Product', 'provides', 'The company provides a product.'],
+  ['partOfPlatform', 'Product', 'Platform', 'belongs to', 'Product membership describes the ecosystem, not shared storage.'],
+  ['supportsCapability', 'Product', 'Capability', 'supports', 'A product has an explicitly described capability.'],
+  ['heldAt', 'Shift', 'Venue', 'runs at', 'A shift belongs to a particular venue.'],
+  ['businessDay', 'Shift', 'BusinessDay', 'reports under', 'An overnight shift retains its assigned business date.'],
+  ['visitAt', 'Visit', 'Venue', 'takes place at', 'A visit has an operating venue.'],
+  ['guestForVisit', 'Visit', 'GuestProfile', 'may reference', 'A visit may link to a guest profile where an explicit, authorized identifier exists.'],
+  ['projectsProfile', 'GuestProjection', 'GuestProfile', 'references', 'The VIP guest record is an operational projection of the minimized profile.'],
+  ['participatesIn', 'Participation', 'Shift', 'belongs to', 'Attendance is recorded for a particular shift.'],
+  ['hasPayment', 'Transaction', 'Payment', 'is funded by', 'Payment and sale records remain distinct; a sale can have multiple payment parts.'],
+  ['hasTip', 'Transaction', 'Tip', 'records separately', 'Tips remain distinguishable from sale amounts.'],
+  ['hasFee', 'Transaction', 'Fee', 'itemizes', 'A fee keeps its explicit accounting definition.'],
+  ['governedByAgreement', 'Transaction', 'Agreement', 'may be covered by', 'An applicable transaction references its own agreement.'],
+  ['usesTerms', 'Agreement', 'TermsVersion', 'uses', 'The agreement refers to the terms presented for acceptance.'],
+  ['hasAssent', 'Agreement', 'Assent', 'records acceptance through', 'Assent records remain connected to the agreement.'],
+  ['supportedBy', 'Agreement', 'EvidenceAsset', 'has supporting evidence', 'Supporting artifacts are retained with their access controls.'],
+  ['packagesAgreement', 'EvidencePackage', 'Agreement', 'documents', 'An export documents an agreement without replacing the original record.'],
+  ['containsEvidence', 'EvidencePackage', 'EvidenceAsset', 'includes', 'A package identifies the artifacts it contains or references.'],
+  ['recordsAgreementActivity', 'AuditEvent', 'Agreement', 'records activity for', 'Attributed events document agreement activity.'],
+  ['rotationPlaylist', 'DJRotation', 'Playlist', 'can use', 'A rotation can use submitted music selections without conflating the performer order with the playlist.'],
+  ['checksCloseout', 'Reconciliation', 'RegisterCloseout', 'compares', 'Reconciliation evaluates the register record and observed amounts.'],
+  ['claimEvidence', 'Claim', 'VerificationRecord', 'is supported by', 'A claim is scoped to its supporting check and evidence.'],
+  ['deploysRelease', 'Deployment', 'Release', 'makes available', 'A deployment identifies the release, environment, and audience.'],
+].map(([key, from, to, label, description]) => ({ key, id: `${VOCAB}${key}`, from, to, label, description }));
+
+export const READINESS_STATES = [
+  { key: 'built', name: 'Built', description: 'The implementation exists for the stated scope.' },
+  { key: 'complete', name: 'Complete', description: 'The agreed acceptance criteria have been checked for that version and scope.' },
+  { key: 'live', name: 'Live', description: 'The identified version is deployed to its intended environment and its production checks are recorded.' },
+];
+
+/** Documentation mappings only. Existing entities, records, and write gateways stay authoritative. */
+export const NUPS_ENTITY_MAPPINGS = [
+  ['GuestProfile', 'GuestProfile'], ['VIPGuest', 'GuestProjection'], ['Entertainer', 'Entertainer'],
+  ['EntertainerShift', 'Participation'], ['Venue', 'Venue'], ['UserRoleAssignment', 'RoleAssignment'],
+  ['POSTransaction', 'Transaction'], ['PaymentRecord', 'Payment'], ['POSBatch', 'SalesBatch'],
+  ['POSZReport', 'RegisterCloseout'], ['JournalEntry', 'LedgerEntry'], ['ReconciliationRecord', 'Reconciliation'],
+  ['VIPContract', 'Agreement'], ['VIPShowContract', 'Agreement'], ['ProtectedEvidence', 'EvidenceAsset'],
+  ['AuditEvent', 'AuditEvent'], ['Playlist', 'Playlist'],
+].map(([entity, concept]) => ({ entity, concept, source: `base44/entities/${entity}.jsonc` }));
+
+export const DOMAIN_RULES = [
+  { key: 'identity', text: 'Link records with explicit scoped identifiers. Similar names do not establish the same person.', source: 'ARCHITECTURE.md#7-identity-architecture' },
+  { key: 'scope', text: 'Venue, actor, business date, and REAL/DEMO/SANDBOX context remain part of operational meaning.', source: 'ARCHITECTURE.md' },
+  { key: 'money', text: 'Keep cash, card, fees, tips, VIP revenue, stored value, and payouts distinct. Use each application’s existing calculation definitions.', source: 'ARCHITECTURE.md#9-financial-architecture' },
+  { key: 'stored-value', text: 'GlyphBucks issuance represents stored-value liability and remains outside NUPS total_sales.', source: 'ARCHITECTURE.md#10-glyphbucks-architecture' },
+  { key: 'evidence', text: 'An agreement, assent, receipt, supporting asset, and exported package are different records with linked provenance.', source: 'ARCHITECTURE.md#11-vip--contract-architecture' },
+  { key: 'authority', text: 'Semantic relationships describe meaning; existing server authorization and accounting controls govern actions.', source: 'AGENTS.md' },
+  { key: 'status', text: 'Built, Complete, and Live describe a specified release and scope. Product membership does not transfer readiness or certification.', source: 'AGENTS.md#verified-releases' },
+];

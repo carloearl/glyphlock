@@ -67,9 +67,10 @@ export default function SystemModuleCard({ module: m, color, index }) {
 
       <button
         onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
         className="relative mt-5 flex w-full items-center justify-between rounded-xl border border-white/[.07] bg-black/25 px-3 py-2.5 text-left transition-colors hover:border-white/20"
       >
-        <span className="font-mono text-[8px] tracking-[.15em] text-white/45">CONNECTIONS + EVIDENCE</span>
+        <span className="font-mono text-[8px] tracking-[.15em] text-white/45">RELATIONSHIPS + SCOPE</span>
         <ChevronDown className={`h-3.5 w-3.5 text-white/50 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -84,11 +85,11 @@ export default function SystemModuleCard({ module: m, color, index }) {
           >
             <div className="mt-3 space-y-3">
               <div className="rounded-xl border border-white/[.07] bg-black/20 p-3">
-                <div className="font-mono text-[8px] tracking-[.15em] text-white/40">CONNECTED SYSTEMS</div>
+                <div className="font-mono text-[8px] tracking-[.15em] text-white/40">RELATED PRODUCTS</div>
                 <p className="mt-2 text-[11px] leading-relaxed text-slate-400">{m.connects.join(' · ')}</p>
               </div>
               <div className="rounded-xl border border-white/[.07] bg-black/20 p-3">
-                <div className="font-mono text-[8px] tracking-[.15em] text-white/40">EVIDENCE</div>
+                <div className="font-mono text-[8px] tracking-[.15em] text-white/40">SCOPE</div>
                 <p className="mt-2 text-[11px] leading-relaxed text-slate-400">{m.evidence}</p>
               </div>
             </div>

@@ -34,6 +34,19 @@ export const GLOBAL_FALLBACK_KEYWORDS = [
 ];
 
 export const SEO_DATA = {
+  "SystemMap": {
+    title: "How Everything Connects | GlyphLock System Map",
+    description: "Explore GlyphLock products, NUPS and DCE workflows, and the links between guest visits, agreements, payments, DJ activity, and reviewable evidence.",
+    keywords: ["GlyphLock system map", "NUPS", "DCE", "venue workflows", "ontology", "evidence records"],
+    h1: "How everything connects",
+    url: "/SystemMap",
+    ogTitle: "How Everything Connects | GlyphLock System Map",
+    ogDescription: "Explore GlyphLock products, NUPS and DCE workflows, and the links between guest visits, agreements, payments, DJ activity, and reviewable evidence.",
+    schemaType: "CollectionPage",
+    priority: 0.8,
+    changefreq: "monthly",
+    internalLinks: ["/DCE", "/NUPSLanding", "/GlyphBotMixer", "/SDKDocs"],
+  },
   // ─────────────────────────── CORE PAGES ───────────────────────────
   "Home": {
     title: "GlyphLock | Evidence Infrastructure for Identity & Proof",
@@ -51,12 +64,12 @@ export const SEO_DATA = {
   },
   "DCE": {
     title: "DCE | Evidence-Backed Venue Operations by GlyphLock",
-    description: "DCE connects identity, door operations, sales, VIP agreements, staff actions, driver payouts, shift reconciliation, audit history, and dispute evidence.",
+    description: "NUPS DCE links door and ID activity, VIP agreements, sales, staff and entertainer check-in, DJ rotations, playlists, shift closeout, and evidence.",
     keywords: ["DCE", "GlyphLock DCE", "venue operations software", "nightclub operations software", "adult venue operations", "VIP agreement software", "ID scanning", "door management", "driver payouts", "shift reconciliation", "chargeback evidence", "transaction evidence", "audit trail", "PDF evidence export", "JSON evidence export", "Arizona venue technology"],
     h1: "One Shift. One System. Every Dollar. Every Action. Evidenced.",
     url: "/DCE",
     ogTitle: "DCE | Evidence-Backed Venue Operations by GlyphLock",
-    ogDescription: "DCE connects identity, door operations, sales, VIP agreements, staff actions, driver payouts, shift reconciliation, audit history, and dispute evidence.",
+    ogDescription: "NUPS DCE links door and ID activity, VIP agreements, sales, staff and entertainer check-in, DJ rotations, playlists, shift closeout, and evidence.",
     schemaType: "SoftwareApplication",
     priority: 0.95,
     changefreq: "weekly",
