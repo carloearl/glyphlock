@@ -27,7 +27,7 @@ const definitions = [
   ['RegisterCloseout', 'Register closeout', 'A snapshot or report used to close and review register activity.', 'Money'],
   ['LedgerEntry', 'Ledger entry', 'An accounting record of debits and credits linked to source activity.', 'Money'],
   ['Reconciliation', 'Reconciliation', 'The comparison of expected, recorded, and observed amounts and the handling of differences.', 'Money'],
-  ['Agreement', 'Agreement', 'Terms offered and accepted for a specific transaction or service.', 'Evidence'],
+  ['Agreement', 'Agreement', 'The record of terms for a specific transaction or service, with acceptance established separately by assent and execution state.', 'Evidence'],
   ['TermsVersion', 'Terms version', 'The specific terms used for an agreement, kept distinct from later revisions.', 'Evidence'],
   ['Assent', 'Assent record', 'The recorded acceptance action associated with an agreement and its terms.', 'Evidence'],
   ['EvidenceAsset', 'Evidence asset', 'A document, receipt, image, or other supporting artifact with controlled access.', 'Evidence'],
