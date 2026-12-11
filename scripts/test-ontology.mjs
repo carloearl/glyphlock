@@ -54,6 +54,7 @@ test('NUPS mappings point to existing schemas and declared meanings', () => {
     assert.ok(CONCEPTS.some(c => c.key === mapping.concept), mapping.entity);
     assert.ok(fs.existsSync(new URL(mapping.source, root)), mapping.source);
   }
+  assert.match(CONCEPTS.find(c => c.key === 'Agreement').description, /acceptance established separately/);
   assert.equal(NUPS_ENTITY_MAPPINGS.find(m => m.entity === 'VIPGuest').concept, 'GuestProjection');
   assert.equal(NUPS_ENTITY_MAPPINGS.find(m => m.entity === 'POSBatch').concept, 'SalesBatch');
   assert.equal(NUPS_ENTITY_MAPPINGS.find(m => m.entity === 'EntertainerShift').concept, 'Participation');
@@ -65,6 +66,7 @@ test('pages describe canonical subjects rather than creating duplicate products'
   assert.equal(graph[0].about['@id'], getProduct('dce').id);
   assert.notEqual(graph[0]['@id'], graph[0].about['@id']);
   assert.equal(graph.filter(n => n['@type'] === 'SoftwareApplication').length, 0);
+  assert.equal(buildPageGraph('AboutCarlo', SEO_DATA.AboutCarlo)['@graph'][0].about['@id'], IDS.founder);
   assert.throws(() => buildPageGraph('DCE', { url: '//example.com/private' }));
 });
 
@@ -106,6 +108,7 @@ test('DCE includes verified DJ and entertainer workflows while visualizer belong
   for (const key of ['dj-rotation', 'playlist-submission', 'entertainer-check-in', 'closeout']) assert.ok(dce.capabilityIds.includes(key));
   assert.ok(!dce.capabilityIds.includes('visualizer'));
   assert.ok(getProduct('djmixer').capabilityIds.includes('visualizer'));
+  assert.ok(!getProduct('djmixer').aliases.includes('Fable visualizer'));
   assert.ok(searchProducts('Nexus Unified').some(p => p.key === 'nups'));
   assert.ok(searchProducts('DJ rotations').some(p => p.key === 'dce'));
   assert.ok(searchProducts('zzzz-no-result').length === 0);
