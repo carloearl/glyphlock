@@ -24,6 +24,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import SEOHead from '@/components/SEOHead';
+import { getProduct } from '@/lib/ontology/catalog';
 import { createPageUrl } from '@/utils';
 import HeroSection from '@/components/home/HeroSection';
 import DreamTeamBallButton from '@/components/home/DreamTeamBallButton';
@@ -41,96 +42,12 @@ const CTASection = lazy(() => import('@/components/home/CTASection'));
 const InteractiveSystemMap = lazy(() => import('@/components/home/InteractiveSystemMap'));
 const WordOfTheDay = lazy(() => import('@/components/home/WordOfTheDay'));
 
-const platformModules = [
-  {
-    icon: Building2,
-    title: 'NUPS',
-    status: 'FLAGSHIP · CONTROLLED EVALUATION',
-    layer: 'OPERATE',
-    evidence: 'Working venue workflows, contracts, Register, reporting and integration surfaces.',
-    cta: 'ENTER NUPS',
-    text: 'Venue operations across front door, Register, contracts, staff, payouts, reporting and audit trails.',
-    link: 'NUPSLanding',
-    accent: '#22d3ee',
-  },
-  {
-    icon: QrCode,
-    title: 'QR Studio',
-    status: 'CORE · IMPLEMENTED',
-    layer: 'VERIFY',
-    evidence: 'Generator, payload, scan, signing and verification workflows available in-product.',
-    cta: 'CREATE A GLYPH',
-    text: 'Custom payloads, branded codes, scan logging, signing options, verification and vault workflows.',
-    link: 'SecureQRStudio',
-    accent: '#38bdf8',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Governance Hub',
-    status: 'CORE · IMPLEMENTED',
-    layer: 'GOVERN',
-    evidence: 'Published framework, review methodology, documentation and public-claims boundaries.',
-    cta: 'EXPLORE GOVERNANCE',
-    text: 'Master Covenant governance, operating standards, documentation and accountability architecture.',
-    link: 'GovernanceHub',
-    accent: '#8b5cf6',
-  },
-  {
-    icon: Bot,
-    title: 'GlyphBot',
-    status: 'INTELLIGENCE · IMPLEMENTED',
-    layer: 'INTELLIGENCE',
-    evidence: 'Interactive assistant plus research, code-analysis and site-audit workflows.',
-    cta: 'ASK GLYPHBOT',
-    text: 'Multi-provider AI assistance for research, code analysis, site audits, support and workflows.',
-    link: 'GlyphBot',
-    accent: '#818cf8',
-  },
-  {
-    icon: Image,
-    title: 'Image Lab',
-    status: 'CREATIVE · IMPLEMENTED',
-    layer: 'CREATE',
-    evidence: 'Image generation, analysis and interactive image tooling available in the platform.',
-    cta: 'OPEN IMAGE LAB',
-    text: 'AI image generation, visual analysis, interactive hotspots and product-ready media tooling.',
-    link: 'ImageLab',
-    accent: '#d946ef',
-  },
-  {
-    icon: DollarSign,
-    title: 'GlyphLock Financial',
-    status: 'OPERATIONS · IMPLEMENTED',
-    layer: 'OPERATE',
-    evidence: 'Ledger, settlement, payout, reconciliation and reporting surfaces implemented.',
-    cta: 'VIEW FINANCIAL',
-    text: 'Ledgers, settlements, payout workflows, reconciliation and operational reporting surfaces.',
-    link: 'GlyphLockFinancial',
-    accent: '#10b981',
-  },
-  {
-    icon: Radio,
-    title: 'Security Operations',
-    status: 'PROTECT · IMPLEMENTED',
-    layer: 'PROTECT',
-    evidence: 'Access, activity, audit and security-operations surfaces implemented; hardening continues.',
-    cta: 'INSPECT SECURITY',
-    text: 'Access controls, activity visibility, audit events, alerting and security operations tooling.',
-    link: 'SecurityOperationsCenter',
-    accent: '#f43f5e',
-  },
-  {
-    icon: Music2,
-    title: 'DJ Pro Mixer',
-    status: 'CREATOR · IMPLEMENTED',
-    layer: 'CREATE',
-    evidence: 'Interactive DJ/audio tooling implemented as a creator and venue-facing surface.',
-    cta: 'OPEN THE MIXER',
-    text: 'Creative audio and DJ workflows connected to the wider GlyphLock operating ecosystem.',
-    link: 'GlyphBotMixer',
-    accent: '#f59e0b',
-  },
-];
+const platformIcons = { nups: Building2, dce: FileSignature, qrstudio: QrCode, governance: ShieldCheck, glyphbot: Bot, imagelab: Image, financial: DollarSign, security: Radio, djmixer: Music2 };
+const platformColors = { nups: '#22d3ee', dce: '#ec4899', qrstudio: '#38bdf8', governance: '#8b5cf6', glyphbot: '#818cf8', imagelab: '#d946ef', financial: '#10b981', security: '#f43f5e', djmixer: '#f59e0b' };
+const platformModules = Object.keys(platformIcons).map(key => {
+  const product = getProduct(key);
+  return { icon: platformIcons[key], title: product.name, status: product.kind.toUpperCase(), layer: product.layer, evidence: product.scopeNote, cta: 'EXPLORE ' + product.name.toUpperCase(), text: product.description, link: product.route.slice(1), accent: platformColors[key] };
+});
 
 const capabilityCards = [
   {
@@ -438,9 +355,9 @@ function EvidenceBoundaryShowcase() {
 
         <article className="rounded-[24px] border border-cyan-300/30 bg-cyan-400/[.05] p-6 md:p-8 shadow-[0_0_38px_rgba(34,211,238,.10)]">
           <div className="font-mono text-[9px] tracking-[.2em] text-cyan-300">DCE · CONTROLLED VENUE USE</div>
-          <h3 className="mt-5 text-2xl font-black text-white">One swipe. One contract. One reviewable evidence chain.</h3>
+          <h3 className="mt-5 text-2xl font-black text-white">From guest entry to shift closeout.</h3>
           <p className="mt-4 text-sm leading-relaxed text-slate-300">
-            NUPS DCE is the separate digital-contract and evidence application. It captures a fresh agreement for each card transaction, clickwrap assent, receipt and processor references, role-scoped staff actions, manager review, and linked PDF/JSON evidence exports. PDF417 ID assist can auto-fill fields, but the operator confirms the record.
+            {getProduct('dce').description}
           </p>
           <p className="mt-4 text-sm leading-relaxed text-slate-300">
             DCE is proof of the boundary: a model may help summarize the package, but it cannot create assent, sign for anyone, change the amount, shorten the purchased service window, or rewrite the audit history.
