@@ -69,7 +69,7 @@ const rows = [
   {
     key: 'financial', name: 'GlyphLock Financial', aliases: ['Financial workflows'], kind: 'workspace', layer: 'OPERATE', route: '/GlyphLockFinancial',
     description: 'Financial workflows for ledgers, settlements, payout records, reconciliation, and operational reporting.',
-    capabilityIds: ['ledger', 'payouts', 'closeout'], related: ['nups', 'dce', 'governance'], scopeNote: 'This entry describes the software workspace. It does not identify a separate legal entity or imply a banking license.', sources: ['ARCHITECTURE.md', 'src/pages/GlyphLockFinancial.jsx'],
+    capabilityIds: ['ledger', 'payouts', 'closeout'], related: ['nups', 'dce', 'governance'], scopeNote: 'The financial software workspace connects venue records to accounting and reconciliation workflows.', sources: ['ARCHITECTURE.md', 'src/pages/GlyphLockFinancial.jsx'],
   },
   {
     key: 'djmixer', name: 'DJ Pro Mixer', aliases: ['GlyphBot Mixer', 'Fable visualizer'], kind: 'workspace', layer: 'CREATE', route: '/GlyphBotMixer',
