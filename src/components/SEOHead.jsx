@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getSeoData, SEO_DATA } from '@/components/seo/seoData';
+import { buildPageGraph } from '@/lib/ontology/publicGraph';
 
 export default function SEOHead({ 
   title,
@@ -239,48 +240,21 @@ export default function SEOHead({
     document.querySelector('script[type="application/ld+json"]#org-schema')?.remove();
     document.querySelector('script[type="application/ld+json"]#website-schema')?.remove();
 
-    // Page Specific Schema (if not Organization or WebSite)
-    if (resolvedSchemaType !== "Organization" && resolvedSchemaType !== "WebSite") {
-        let pageScript = document.querySelector('script[type="application/ld+json"]#page-schema');
-        if (!pageScript) {
-          pageScript = document.createElement('script');
-          pageScript.setAttribute('type', 'application/ld+json');
-          pageScript.setAttribute('id', 'page-schema');
-          document.head.appendChild(pageScript);
-        }
-        pageScript.textContent = JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": resolvedSchemaType,
-            "name": resolvedTitle,
-            "description": resolvedDescription,
-            "url": fullUrl,
-            "mainEntityOfPage": fullUrl,
-            ...(resolvedSchemaType === "TechArticle" ? {
-              "datePublished": autoData.datePublished,
-              "dateModified": autoData.dateModified || autoData.datePublished,
-              "author": {
-                "@type": "Organization",
-                "name": "GlyphLock LLC",
-                "url": siteUrl
-              },
-              "publisher": {
-                "@type": "Organization",
-                "name": "GlyphLock LLC",
-                "url": siteUrl,
-                "logo": { "@type": "ImageObject", "url": image }
-              }
-            } : {}),
-            "provider": {
-              "@type": "Organization",
-              "name": "GlyphLock LLC"
-            }
-        });
-    } else {
-      // Remove page-specific schema if it exists and is no longer needed
-      let pageScript = document.querySelector('script[type="application/ld+json"]#page-schema');
-      if (pageScript) {
-        pageScript.remove();
+    // A page describes a subject; it is not a second product identity.
+    // Only the exact public-route allowlist can emit a page graph.
+    let pageScript = document.querySelector('script[type="application/ld+json"]#page-schema');
+    if (isCanonicalPublicPath) {
+      if (!pageScript) {
+        pageScript = document.createElement('script');
+        pageScript.type = 'application/ld+json';
+        pageScript.id = 'page-schema';
+        document.head.appendChild(pageScript);
       }
+      pageScript.textContent = JSON.stringify(buildPageGraph(key, {
+        ...autoData, title: resolvedTitle, description: resolvedDescription,
+      }));
+    } else {
+      pageScript?.remove();
     }
 
   }, [resolvedTitle, resolvedDescription, resolvedOgTitle, resolvedOgDescription, resolvedKeywords, image, ogImage, fullUrl, type, resolvedSchemaType, path]);
