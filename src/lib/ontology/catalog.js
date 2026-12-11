@@ -49,7 +49,7 @@ const rows = [
     description: 'A dedicated venue operations and evidence application connecting door and ID activity, VIP agreements, bar sales, staff attendance, entertainer check-in, DJ rotations and playlists, shift closeout, and evidence exports.',
     capabilityIds: ['admissions', 'identity-assist', 'vip-agreements', 'register', 'attendance', 'entertainer-check-in', 'dj-rotation', 'playlist-submission', 'closeout', 'evidence-export', 'audit-history'],
     related: ['nups', 'financial', 'djmixer'], scopeNote: 'A separate application at dce.glyphlock.io. Shared terminology does not imply shared records or automatic synchronization with NUPS.',
-    sources: ['src/pages/DCE.jsx', 'NUPS DCE: src/lib/dceOntology.js'],
+    sources: ['src/pages/DCE.jsx', 'NUPS DCE: src/pages/Door.jsx', 'NUPS DCE: src/pages/VipAgreementIntake.jsx', 'NUPS DCE: src/pages/DjBoard.jsx', 'NUPS DCE: src/pages/DjSongRequest.jsx', 'NUPS DCE: src/components/dce/entertainers/EntertainerSignInPanel.jsx', 'NUPS DCE: src/pages/DailyClose.jsx', 'NUPS DCE: base44/functions/dceEvidence/entry.ts'],
   },
   {
     key: 'qrstudio', name: 'GlyphLock QR Studio', aliases: ['QR Studio', 'Secure QR Studio', 'QR Verification'], kind: 'module', layer: 'VERIFY', route: '/SecureQRStudio',
