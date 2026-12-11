@@ -213,7 +213,7 @@ function PlatformUniverse() {
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-fuchsia-400 to-cyan-300">PROVE IT. PROTECT IT. GOVERN IT.</span>
           </h2>
-          <p className="mt-5 max-w-3xl text-base md:text-lg text-slate-300 leading-relaxed">Every module has a job, a layer, a maturity signal, and evidence. The system becomes powerful when those modules exchange trusted records instead of operating as isolated tools.</p>
+          <p className="mt-5 max-w-3xl text-base md:text-lg text-slate-300 leading-relaxed">Each product has a clear purpose, supported capabilities, and related workflows. Explore how the parts of GlyphLock fit together.</p>
         </div>
         <Link
           to={createPageUrl('NUPSLanding')}
@@ -253,7 +253,7 @@ function PlatformUniverse() {
                   <h3 className="mt-2 text-xl font-black text-white transition-colors group-hover:text-cyan-100">{module.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-slate-300">{module.text}</p>
                   <div className="mt-5 rounded-xl border border-white/[.07] bg-black/20 p-3">
-                    <div className="font-mono text-[8px] tracking-[.16em] text-white/35">EVIDENCE</div>
+                    <div className="font-mono text-[8px] tracking-[.16em] text-white/35">SCOPE</div>
                     <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{module.evidence}</p>
                   </div>
                   <div className="mt-5 inline-flex items-center gap-2 font-mono text-[9px] font-bold tracking-[.14em]" style={{color:module.accent}}>{module.cta}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></div>
