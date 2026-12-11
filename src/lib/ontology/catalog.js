@@ -3,7 +3,7 @@ export const ONTOLOGY_VERSION = '1.0.0';
 export const REVIEWED_AT = '2026-12-11';
 export const ORIGIN = 'https://glyphlock.io';
 export const VOCAB = `${ORIGIN}/ontology#`;
-export const IDS = Object.freeze({ organization: `${ORIGIN}/#organization`, website: `${ORIGIN}/#website`, platform: `${ORIGIN}/#platform` });
+export const IDS = Object.freeze({ organization: `${ORIGIN}/#organization`, website: `${ORIGIN}/#website`, platform: `${ORIGIN}/#platform`, founder: `${ORIGIN}/#carloearl` });
 
 export const LAYERS = [
   { id: 'CREATE', name: 'Create', description: 'Make images, music, media, and interactive experiences.' },
@@ -72,7 +72,7 @@ const rows = [
     capabilityIds: ['ledger', 'payouts', 'closeout'], related: ['nups', 'dce', 'governance'], scopeNote: 'The financial software workspace connects venue records to accounting and reconciliation workflows.', sources: ['ARCHITECTURE.md', 'src/pages/GlyphLockFinancial.jsx'],
   },
   {
-    key: 'djmixer', name: 'DJ Pro Mixer', aliases: ['GlyphBot Mixer', 'Fable visualizer'], kind: 'workspace', layer: 'CREATE', route: '/GlyphBotMixer',
+    key: 'djmixer', name: 'DJ Pro Mixer', aliases: ['GlyphBot Mixer'], kind: 'workspace', layer: 'CREATE', route: '/GlyphBotMixer',
     description: 'A DJ workspace connecting mixer controls, playlists, and the Fable visualizer for creator and venue use.',
     capabilityIds: ['dj-mixer', 'visualizer'], related: ['nups', 'dce', 'glyphbot'], scopeNote: 'The Fable visualizer belongs to this GlyphLock workspace; DCE’s DJ rotation and playlist tools are separate features.', sources: ['src/pages/GlyphBotMixer.jsx', 'ARCHITECTURE.md'],
   },
@@ -113,7 +113,7 @@ export const getProduct = key => PRODUCTS.find(p => p.key === key);
 
 /** Explicit public-page subject mappings. Other public pages describe the ecosystem. */
 export const PAGE_SUBJECTS = Object.freeze({
-  Home: 'platform', About: 'organization', AboutCarlo: 'organization', Contact: 'organization', Partners: 'organization', DreamTeam: 'organization',
+  Home: 'platform', About: 'organization', AboutCarlo: 'founder', Contact: 'organization', Partners: 'organization', DreamTeam: 'organization',
   DCE: 'dce', NUPSLanding: 'nups', CaseStudyNUPS: 'nups', CaseStudyOracleOHIP: 'nups', OracleOHIPMilestone: 'nups',
   SecureQRStudio: 'qrstudio', ImageLab: 'imagelab', ImageGenerator: 'imagelab', InteractiveImageStudio: 'imagelab',
   GlyphBot: 'glyphbot', GlyphBotMixer: 'djmixer', GlyphLockFinancial: 'financial', SecurityOperationsCenter: 'security', SecurityTools: 'securitytools',
