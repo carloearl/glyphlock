@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Activity, MousePointerClick } from 'lucide-react';
 import { layers, modules } from '@/components/home/systemMapData';
@@ -47,6 +48,7 @@ export default function InteractiveSystemMap() {
 
       <div className="relative mb-10 text-center">
         <div className="font-mono text-[10px] tracking-[.28em] text-cyan-300 md:text-xs">// GLYPHLOCK SYSTEM EXPLORER</div>
+        <Link to="/SystemMap" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-cyan-300/30 px-4 text-sm text-cyan-200 hover:bg-cyan-300/10">Explore the full system map</Link>
         <h2 className="mt-4 text-4xl font-black leading-[.92] text-white md:text-6xl lg:text-7xl">
           SEVEN LAYERS.<br />
           <span className="bg-gradient-to-r from-cyan-200 via-blue-400 to-violet-400 bg-clip-text text-transparent">ONE SHARED MAP.</span>
