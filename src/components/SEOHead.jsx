@@ -232,7 +232,7 @@ export default function SEOHead({
       llmIndexLink.setAttribute('type', 'application/json');
       document.head.appendChild(llmIndexLink);
     }
-    llmIndexLink.setAttribute('href', `${siteUrl}/glyphlock-llm-index.json`);
+    llmIndexLink.setAttribute('href', `${siteUrl}/knowledge.json`);
 
     // The canonical Organization/WebSite/product identity graph is emitted
     // statically in index.html so crawlers receive it in the raw response.
