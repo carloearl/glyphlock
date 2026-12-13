@@ -29,6 +29,7 @@ export const NAV_SECTIONS = [
     label: "Modules",
     visibility: "public",
     items: [
+      { label: "GlyphLock Sign", page: "GlyphLockSign", visibility: "public" },
       { label: "QR Verification", page: "SecureQRStudio", visibility: "public" },
       { label: "Image Processing", page: "ImageLab", visibility: "public" },
       { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
@@ -106,6 +107,7 @@ export const FOOTER_LINKS = {
     { label: "Accessibility", page: "Accessibility", visibility: "public" }
   ],
   modules: [
+    { label: "GlyphLock Sign", page: "GlyphLockSign", visibility: "public" },
     { label: "QR Verification", page: "SecureQRStudio", visibility: "public" },
     { label: "Image Processing", page: "ImageLab", visibility: "public" },
     { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
