@@ -23,8 +23,8 @@ jobs:
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
         with:
           script: |
-            const pull = context.payload.pull_request;
-            if (!pull || pull.base.ref !== 'main') {
+            const eventPull = context.payload.pull_request;
+            if (!eventPull || eventPull.base.ref !== 'main') {
               core.notice('Not a main-bound pull request.');
               return;
             }
@@ -34,11 +34,11 @@ jobs:
             const setStatus = (state, description) => github.rest.repos.createCommitStatus({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              sha: pull.head.sha,
+              sha: eventPull.head.sha,
               state,
               context: statusContext,
               description,
-              target_url: pull.html_url,
+              target_url: eventPull.html_url,
             });
             await setStatus('pending', 'Evaluating protected-control changes');
             const protectedPaths = [
@@ -55,13 +55,27 @@ jobs:
               /^INVARIANTS\.md$/,
               /^docs\/engineering\/REPOSITORY_GOVERNANCE\.md$/,
             ];
-            const files = await github.paginate(github.rest.pulls.listFiles, {
+            const request = {
               owner: context.repo.owner,
               repo: context.repo.repo,
-              pull_number: pull.number,
-              per_page: 100,
-            });
-            if (files.length !== pull.changed_files) {
+              pull_number: eventPull.number,
+            };
+            // Review events omit changed_files. Confirm the inventory against the
+            // live PR after pagination, without moving the status to a newer head.
+            let files, pull;
+            try {
+              files = await github.paginate(github.rest.pulls.listFiles, { ...request, per_page: 100 });
+              pull = (await github.rest.pulls.get(request)).data;
+            } catch (error) {
+              await setStatus('failure', 'Could not verify changed-file inventory');
+              throw error;
+            }
+            if (pull.head.sha !== eventPull.head.sha || pull.base.ref !== eventPull.base.ref) {
+              await setStatus('failure', 'Pull request changed during validation');
+              core.setFailed('Head or target branch changed; validate the current revision.');
+              return;
+            }
+            if (!Number.isInteger(pull.changed_files) || files.length !== pull.changed_files) {
               await setStatus('failure', 'Changed-file inventory is incomplete');
               core.setFailed(`Expected ${pull.changed_files} changed files but GitHub returned ${files.length}.`);
               return;
