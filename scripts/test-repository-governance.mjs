@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
 const checker = join(repositoryRoot, 'scripts/check-repository-governance.mjs');
@@ -43,6 +44,53 @@ const runFixture = (mutateWorkflow = (workflow) => workflow, prepareFixture = ()
 test('accepts the canonical workflow', () => {
   const result = runFixture();
   assert.equal(result.status, 0, result.stderr);
+});
+
+// Exercise the inline action with a review payload, which omits changed_files.
+async function runReviewGate({ count = 3, head = 'reviewed', files, reviews = [] } = {}) {
+  const workflow = readFileSync(join(repositoryRoot, '.github/workflows/repository-governance.yml'), 'utf8');
+  const script = workflow.match(/^          script: \|\r?\n((?: {12}[^\n]*\n|\r?\n)+)/m)?.[1];
+  assert.ok(script, 'Expected an inline governance action');
+  const eventPull = { number: 49, head: { sha: 'reviewed' }, base: { ref: 'main' }, user: { login: 'contributor' } };
+  const statuses = [];
+  const failures = [];
+  const pulls = {
+    get: async ({ pull_number }) => {
+      assert.equal(pull_number, eventPull.number);
+      return { data: { ...eventPull, head: { sha: head }, changed_files: count } };
+    },
+    listFiles: () => files ?? ['public/usedaw.html', 'public/usedaw-studio.html', 'src/components/Navbar.jsx']
+      .map((filename) => ({ filename })),
+    listReviews: () => reviews,
+  };
+  const github = {
+    rest: { pulls, repos: { createCommitStatus: ({ sha, state }) => statuses.push([sha, state]) } },
+    paginate: async (method, args) => method(args),
+  };
+  const context = { repo: { owner: 'carloearl', repo: 'glyphlock' }, payload: { pull_request: eventPull } };
+  const core = { notice() {}, setFailed: (message) => failures.push(message) };
+  await runInNewContext(`(async () => {\n${script}\n})()`, { github, context, core });
+  assert.deepEqual(statuses, [['reviewed', 'pending'], ['reviewed', failures.length ? 'failure' : 'success']]);
+  return failures;
+}
+
+test('review events use the API count for an unprotected three-file change', async () => {
+  assert.deepEqual(await runReviewGate(), []);
+});
+
+test('review events fail closed for incomplete inventory, missing counts and stale heads', async () => {
+  for (const options of [{ count: 4 }, { count: null }, { head: 'newer' }]) {
+    assert.equal((await runReviewGate(options)).length, 1);
+  }
+});
+
+test('renamed protected files still require owner authority on the reviewed head', async () => {
+  const files = [{ filename: 'public/old.txt', previous_filename: 'scripts/check.mjs' }];
+  const review = { user: { login: 'carloearl' }, state: 'APPROVED' };
+  for (const commit_id of ['older', 'reviewed']) {
+    const failures = await runReviewGate({ files, count: 1, reviews: [{ ...review, commit_id }] });
+    assert.equal(failures.length, commit_id === 'reviewed' ? 0 : 1);
+  }
 });
 
 test('requires protected commands inside the verify job', () => {
