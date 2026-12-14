@@ -417,8 +417,8 @@ export default function Navbar({ user, onLogin, onLogout }) {
             href="/usedaw.html"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open UseDAW Studio 4 in a new tab"
-            title="UseDAW Studio 4"
+            aria-label="Open UseDAW Studio in a new tab"
+            title="UseDAW Studio"
             className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-teal-300/40 bg-teal-400/10 px-2.5 text-[13px] font-bold text-teal-200 transition-colors hover:border-teal-300/70 hover:bg-teal-400/20 hover:text-white"
           >
             <Music2 size={15} className="hidden xl:block" aria-hidden="true" />
@@ -645,11 +645,11 @@ export default function Navbar({ user, onLogin, onLogout }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Open UseDAW Studio 4 in a new tab"
+                  aria-label="Open UseDAW Studio in a new tab"
                   className="flex h-14 w-full items-center justify-center gap-2 rounded-md border-2 border-teal-300/40 bg-teal-400/10 text-base font-black text-teal-100 hover:bg-teal-400/20"
                 >
                   <Music2 size={18} aria-hidden="true" />
-                  UseDAW Studio 4
+                  UseDAW Studio
                 </a>
                 <a
                   href={ECLIPSE_URL}
