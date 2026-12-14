@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GlyphLock · UseDAW Studio 4.1</title>
+<title>GlyphLock · UseDAW Studio 4.2</title>
 <style>
   :root{
     --bg:#08090d; --bg2:#0c0e14; --panel:#12151d; --panel2:#171b25; --panel3:#1d222e;
@@ -862,6 +862,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #pCreate .nx .cap .chips button.alsAction{background:#433325;color:#ffda95}
 #pCreate .nx .cap .chips button.alsAction:hover{background:#634727}
 @media(max-width:760px){#pCreate .nx .cap{align-items:flex-start;gap:6px}#pCreate .nx .cap .chips button{font-size:12px;padding:7px 9px}}
+</style><style>#pLive .nx{max-width:1730px}
+.nx .sess42{background:#17181e;gap:12px;padding:16px;border-radius:10px}
+.nx #liveGrid{gap:4px;align-items:stretch;padding-bottom:10px;scrollbar-color:#525362 #181920}
+#liveGrid .sideLive{position:sticky;left:0;z-index:3;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#liveGrid .rowGo:not(.on,.queue){background:#2a2c34}
+#liveGrid .rowGo{font-size:12px;font-weight:600;padding:0 8px;border-radius:4px;min-height:42px}
+#liveGrid .gridTitle,#liveGrid .trackTitle{padding:9px;font:600 12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#liveGrid .trackTitle{background:var(--ch);color:#14141c;border-radius:4px 4px 0 0}
+#liveGrid .gridTitle{color:#989aaa;letter-spacing:1px;background:#17181e;font-size:10px}
+#liveGrid .liveCell{position:relative;display:flex;align-items:center;background:color-mix(in srgb,var(--ch) 20%,#13141b);min-width:0;border-radius:4px;box-shadow:inset 3px 0 var(--ch)}
+#liveGrid .cellGo,#liveGrid .liveCell select{background:transparent;border:none;box-shadow:none;padding:0 4px;color:var(--ch);font-size:12px;min-width:0;height:100%}
+#liveGrid .cellGo{flex:0 0 33px;min-height:40px}
+#liveGrid .cellGo:hover{background:#ffffff18}
+#liveGrid .liveCell select{cursor:pointer;font-weight:600;flex:1}
+#liveGrid .liveCell option{background:#22232a;color:#f9f9ff}
+#liveGrid .isEmpty{--ch:#868896!important;background:#202128;box-shadow:none}
+#liveGrid .isPlaying{box-shadow:inset 0 0 0 1.5px #77ebbb;background:color-mix(in srgb,var(--ch) 28%,#13141b)}
+#liveGrid .isPlaying:after{content:"";position:absolute;bottom:0;left:0;width:var(--pos,0%);height:3px;background:#82efc1;pointer-events:none}
+#liveGrid .isPlaying .cellGo{color:#86ffbe}
+#liveGrid .willStop,#liveGrid .willPlay{box-shadow:inset 0 0 0 2px #ffbd65}
+#liveGrid .willPlay .cellGo{color:#ffbd65}
+#liveGrid .strip42{padding:10px 9px;background:#21232b;border-radius:0 0 5px 5px;display:grid;gap:8px;min-width:0}
+#liveGrid .switch42{display:flex;gap:4px}
+#liveGrid .switch42 button{flex:1;min-width:0;padding:5px;border-radius:4px;font-size:11px;font-weight:bold;background:#343742}
+#liveGrid .switch42 button.swOn{background:#ffc487;color:#17191e}
+#liveGrid .switch42 button[data-control=solo].swOn{background:#89bfff}
+#liveGrid .peak42{background:#101116;height:4px;border-radius:7px;overflow:hidden}
+#liveGrid .peakIn{display:block;width:0;height:100%;background:#6ae5b4}
+#liveGrid .strip42 label{display:flex;flex-direction:row;gap:5px;align-items:center}
+#liveGrid .strip42 label span{flex:0 0 50px;font:10px var(--mono);color:#d0d1e1}
+#liveGrid .strip42 input{min-width:0;flex:1;width:65px;padding:0;accent-color:var(--ch)}
+#liveState{font:11px var(--mono);color:#90eace}
+#jamRec{color:#ff969c}#jamRec.recOn{color:#181921;background:#ff9494}
+.more42{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.nx .more42 details{border:1px solid #31333d;background:#18191f;border-radius:7px;padding:14px}
+.nx .more42 summary{color:#e2e3f0;font-weight:600;cursor:pointer}
+.nx .more42 details[open] .spread{margin:12px 0}
+#prepInfo{font-size:12px;color:#8eefd1;line-height:1.5}
+@media(max-width:700px){.nx .sess42{padding:9px}.more42{grid-template-columns:1fr}.sess42 .chips{gap:4px}.nx .sess42 button{font-size:11px;padding:7px}}
 </style></head>
 <body>
 <div class="app">
@@ -922,7 +961,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     <!-- ===== TRACKS ===== -->
     <div class="pane next" id="pCreate"><div class="nx">
- <div class="cap"><div><small>GLYPHLOCK &nbsp; / &nbsp; USEDAW 4.1 WEB</small><h1>AI song generator</h1></div><div class="chips"><button id="webDownload">Windows setup</button><button data-go="pLive" class="alsAction"><i data-i="scene"></i> Ableton Live</button><button data-go="pVoice"><i data-i="wave"></i> Voice cloning</button></div></div>
+ <div class="cap"><div><small>GLYPHLOCK &nbsp; / &nbsp; USEDAW 4.2 WEB</small><h1>AI song generator</h1></div><div class="chips"><button id="webDownload">Windows setup</button><button data-go="pLive" class="alsAction"><i data-i="scene"></i> Ableton Live</button><button data-go="pVoice"><i data-i="wave"></i> Voice cloning</button></div></div>
  <div class="palettes" id="palettes"></div>
  <div class="duo">
   <section>
@@ -944,11 +983,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    </div>
    <div id="nxStruct"><div class="spread"><b>Arrangement</b><span id="nxTime"></span></div><div id="nxParts"></div><div class="spread"><label>Variation<input id="nxSeed" type="number" min="1" max="999999" value="142"></label><button id="nxRandom">Shuffle seed</button></div></div>
    <div id="seedControl" class="spread"><label>Take seed<input id="aiSeedN" type="number" value="3142" min="1" max="99999999"></label><button id="aiSeed">New variation</button></div>
-   <a hidden id="runtimeHelp" href="https://aka.ms/vc14/vc_redist.x64.exe" rel="noopener" target="_blank">Microsoft x64 runtime ↗</a><p id="nxExplain"></p><div id="hookSelect" hidden><button id="nxRef">Load voice reference</button><p id="hookState"></p></div>
+   <a hidden id="runtimeHelp" href="https://aka.ms/vc14/vc_redist.x64.exe" rel="noopener" target="_blank">Microsoft x64 runtime ↗</a><p id="nxExplain"></p><div id="prepInfo" role="status" hidden></div><div id="hookSelect" hidden><button id="nxRef">Load voice reference</button><p id="hookState"></p></div>
    <label hidden id="nxBilling"><input type="checkbox" id="nxCharge"> Send this brief and lyrics to fal and charge my account for this render.</label>
    <button class="primary nxGo" id="nxMake"></button>
    <div id="jobProgress" class="spread" hidden><progress max="1" id="jobMeter"></progress><button id="nxCancel">Cancel</button></div><p id="nxNote" role="status"></p><div id="nxSongResult"></div>
-   <details><summary>Engine options</summary><p>Studio composer generates instrumental tracks in the browser. Connect the Windows 4.1 launcher on this PC for full songs with vocals or a cloned hook. First use downloads 2.57–3.28 GB of music models. Use Export for WAV or an Ableton Live Set.</p><button id="nxCheck">Check local engines</button></details>
+   <details><summary>Engine options</summary><p>Studio composer generates instrumental tracks in the browser. Connect the Windows 4.2 launcher on this PC for full songs with vocals or a cloned hook. First use downloads 2.57–3.28 GB of music models. Use Export for WAV or an Ableton Live Set.</p><button id="nxCheck">Check local engines</button></details>
   </section>
  </div>
 </div></div>
@@ -992,14 +1031,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </div>
 </div></div>
 <div class="pane next" id="pLive"><div class="nx">
- <div class="cap"><div><small>USEDAW 4 &nbsp; / &nbsp; SESSION</small><h1>Ableton Live</h1></div><button id="liveToStems" class="alsAction">Export Live Set (.als)</button></div>
- <section id="alsBox"><div class="spread"><h2>Live 12 project</h2><span id="alsSummary"></span></div><p>Export the current timeline with one WAV per audible lane. Unzip the project and open the .als file in Ableton Live 12.4.3 or later. The set includes Arrangement and Session clips. Your mixer effects are printed into the audio.</p><div class="spread"><button id="alsDirect" class="primary">Build Ableton project ZIP</button><button data-go="pArr">Edit arrangement</button></div></section>
- <section><div class="spread"><h2 id="liveState">Launch a scene</h2><div class="chips"><button id="liveStop">Stop</button><button id="liveReset">Reset grid</button><button id="livePlus">+ Scene</button></div></div>
-  <p>Each row is a scene. Choose a pattern and an audio region for each lane, then press play on the row. Changes queue for the next bar. Longer regions play through and repeat.</p>
+ <div class="cap"><div><small>USEDAW 4.2 &nbsp; / &nbsp; ABLETON WORKFLOW</small><h1>Session view</h1></div><div class="chips"><button class="primary" data-go="pCreate">✦ AI song</button><button data-go="pArr">Arrangement</button><button id="liveToStems" class="alsAction">Export Live Set (.als)</button></div></div>
+ <section class="sess42">
+  <div class="spread"><div class="chips"><button id="liveStop">■ Stop</button><button id="jamRec">● Capture</button><span id="liveState" role="status"></span></div><div class="chips"><button id="jamSnap">Save mix as scene</button><button id="livePlus">+ Scene</button><button id="liveReset">Reset grid</button></div></div>
   <div id="liveGrid"></div>
-  <div class="spread"><label>Bars per scene<select id="liveBars"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label><button id="liveWrite" class="primary">Write scenes to timeline</button></div>
-  <p>Write replaces the arrangement with these rows in order. Original track recordings stay available. Use Undo to restore the previous arrangement.</p>
+  <div class="spread"><p>Launch a row or a single clip. Changes start on the next bar.<br>Capture records clip launches. Send the take to append it to your timeline.</p><div class="chips"><button id="jamDrop">Discard</button><button id="jamPrint" class="primary">Send to arrangement</button></div></div>
  </section>
+ <div class="more42"><details><summary>Arrange all scenes in order</summary>
+  <div class="spread"><label>Bars per scene<select id="liveBars"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label><button id="liveWrite" class="primary">Write scenes to timeline</button></div>
+  <p>Replaces the timeline with these rows. Use Undo to restore your arrangement.</p></details>
+ <details id="alsBox"><summary>Ableton Live 12 export</summary><div class="spread"><span id="alsSummary"></span><button id="alsDirect">Build Ableton project ZIP</button></div><p>The set includes your timeline and Session clips with mixer effects rendered into each audible lane. Extract the ZIP and open the .als file in Live 12.4.3 or later.</p></details></div>
 </div></div>
 <div class="pane" id="pUpload">
       <div class="grid2">
@@ -1632,12 +1673,12 @@ SOFTWARE.
  -->
 <dialog id="connectBox">
 <div class="nx">
-<small>GLYPHLOCK &nbsp; / &nbsp; USEDAW STUDIO 4.1</small>
+<small>GLYPHLOCK &nbsp; / &nbsp; USEDAW STUDIO 4.2</small>
 <h2>Connect this PC</h2>
 <div id="pcWeb">
-<p>Studio composer, Ableton export, recording and mixing work in this tab. Use the Windows engine for sung tracks and cloned voices.</p>
+<p>Launch UseDAW Studio from the Windows shortcut to make songs directly. Pair only if you want to use the engine from this web tab.</p>
 <ol>
-<li><a href="https://media.base44.com/files/public/697a087fb354faebb72df54b/0156179593d5b2276196f77fe2c97b36_UseDAW-Studio-41-Setup.zip" download="UseDAW-Studio-4.1-Setup.zip">Download Windows setup</a> and extract the ZIP. Open <b>START-USEDAW.cmd</b> on this PC.</li>
+<li><a href="https://media.base44.com/files/public/697a087fb354faebb72df54b/d543b00a7fef7cb9b206360da83ba7f6_UseDAW-Studio-42-Setup.zip" download="UseDAW-Studio-4.2-Setup.zip">Download Windows setup</a> and extract the ZIP. Open <b>START-USEDAW.cmd</b> on this PC.</li>
 <li>In the local studio, select <b>Pair with GlyphLock</b> and copy the code.</li>
 <li>Paste it below. Allow local network access if your browser asks. Only the studio on this PC processes your audio.</li>
 </ol>
@@ -4485,7 +4526,7 @@ let toastTimer;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3100)}
 function show(id){all('dialog[open]').forEach(d=>d.close());$(id).showModal()}
 all('dialog').forEach(d=>{let b=document.createElement('button');b.className='close';b.title='Close';b.innerHTML=icon('close');b.onclick=()=>d.close();d.append(b);d.onclick=e=>{if(e.target===d && !d.matches(':hover'))d.close()}});
-const views=[['pCreate','star','Create'],['pLive','scene','Ableton'],['pArr','arr','Studio'],['pVoice','wave','Voice'],['pSounds','pads','Sounds'],['pUpload','wave','Editor'],['pSeq','grid','Beats'],['pSampler','pads','Pads'],['pSynth','synth','Synth'],['pRack','rack','Rack'],['pPlug','plug','Plugins'],['pLoop','lab','Loops'],['pMix','mix','Mixer']];
+const views=[['pCreate','star','AI song'],['pLive','scene','Ableton'],['pArr','arr','Arrange'],['pVoice','wave','Voice'],['pSounds','pads','Sounds'],['pUpload','wave','Editor'],['pSeq','grid','Beats'],['pSampler','pads','Pads'],['pSynth','synth','Synth'],['pRack','rack','Rack'],['pPlug','plug','Plugins'],['pLoop','lab','Loops'],['pMix','mix','Mixer']];
 const deck=qs('.panes'), desk=qs('.desk');
 $('nav').innerHTML=views.map(([id,i,name])=>'<button title="'+name+'" data-go="'+id+'">'+icon(i)+name+'</button>').join('')+'<button id="help" title="Shortcuts (?)">'+icon('help')+'Help</button>';
 function view(id){
@@ -5049,7 +5090,7 @@ function clearBuses(){
 }
 function displayProject(){
   $('edSelect').value=Math.max(0,selectedTrack);
-  $('projectName').textContent=title;document.title=title+' · GlyphLock · UseDAW Studio 4.1';
+  $('projectName').textContent=title;document.title=title+' · GlyphLock · UseDAW Studio 4.2';
   $('bpm').value=beat.bpm;$('sig').value=beat.sig.join('/');$('arrBars').value=arrBars;
   ED.track=Math.max(0,selectedTrack);ED.off=0;ED.zoom=1;ED.slices=[];
   clipSeq=Math.max(0,...clips.map(c=>+c.id||0))+1;fxTarget='master';
@@ -5399,16 +5440,16 @@ $('sAssign').onclick=runUI(async()=>{let s=sample,i=+val('sPad');assignPadFromBu
 const desktop=false;
 let wired=desktop, endpoint='', session=desktop?'':'';
 const unpaired=()=>!desktop&&!wired;
-$('webDownload').onclick=()=>{const a=el('a');a.href='https://media.base44.com/files/public/697a087fb354faebb72df54b/0156179593d5b2276196f77fe2c97b36_UseDAW-Studio-41-Setup.zip';a.download='UseDAW-Studio-4.1-Setup.zip';a.click()};
+$('webDownload').onclick=()=>{const a=el('a');a.href='https://media.base44.com/files/public/697a087fb354faebb72df54b/d543b00a7fef7cb9b206360da83ba7f6_UseDAW-Studio-42-Setup.zip';a.download='UseDAW-Studio-4.2-Setup.zip';a.click()};
 const pairButtons=all('[data-pc]');
 function peerButton(){
  for(const b of pairButtons)b.textContent=desktop?'Pair with GlyphLock':wired?'PC connected':'Connect PC';
  $('pcWeb').hidden=desktop||wired;$('pcLocal').hidden=!desktop;$('pcPaired').hidden=desktop||!wired;
  if(!desktop){
     for(const o of $('nxEngine').options){
-       o.disabled=o.value!=='studio'&&!wired
+       o.disabled=false
     }
-    if(!wired&&val('nxEngine')!=='studio')$('nxEngine').value='studio';
+    
  }
 }
 function promptPair(){peerButton();txt('pcNote','');show('connectBox')}
@@ -5423,7 +5464,7 @@ const relay=(path,init)=>{if(!wired)throw Error('Connect your PC first.');return
 $('pairSubmit').onclick=async()=>{
  if(modelBusy||vBusy){txt('pcNote','Finish the current render before connecting.');return}
  const pair=/^(\d{1,5})-([a-f0-9]{24})$/i.exec(val('pcCode').trim());
- if(!pair||+pair[1]<1024||+pair[1]>65535){txt('pcNote','Copy the entire code from UseDAW 4.1 on this PC.');return}
+ if(!pair||+pair[1]<1024||+pair[1]>65535){txt('pcNote','Copy the entire code from UseDAW 4.2 on this PC.');return}
  const base='http://127.0.0.1:'+Number(pair[1]);
  $('pairSubmit').disabled=true;txt('pcNote','Contacting the studio on this computer…');
  try{
@@ -5434,7 +5475,7 @@ $('pairSubmit').onclick=async()=>{
    const status=await pcFetch(base,'status',data.session,{signal:AbortSignal.timeout(7000)});
    if(!status.ok)throw Error('Cannot verify the local studio.');
    available=await status.json();session=data.session;endpoint=base;wired=true;
-   $('pcCode').value='';peerButton();$('nxEngine').value='native';
+   $('pcCode').value='';peerButton();setupWatch(available.native);if(val('nxEngine')!=='hook')$('nxEngine').value='native';
    options();txt('vNote','');voiceStatus();$('connectBox').close();toast('PC connected · local music and voice engines');
  }catch(e){txt('pcNote',e.name==='TypeError'||e.name==='TimeoutError'?'Could not reach the launcher. Keep it open and allow local network access for this site in Edge or Chrome. You can also work in the local studio.':e.message)}
  finally{$('pairSubmit').disabled=false}
@@ -5451,12 +5492,24 @@ $('pcFileTake').onclick=()=>{modeVoice('convert');$('srcChoose').click()};
 $('connectBox').addEventListener('close',()=>{$('pcCode').value='';$('viewPair').value='';$('viewPair').hidden=true});
 peerButton();
 let available={},vMode='speech',vBusy=false,modelBusy=false;
+let prepTimer=0;
+function setupWatch(s){
+ clearTimeout(prepTimer);
+ const prep=s?.prep;const info=$('prepInfo');
+ info.hidden=!prep?.detail;info.textContent=prep?.detail||'';
+ if(!prep?.busy)return;
+ prepTimer=setTimeout(async()=>{
+   try{const r=await relay('prep',{signal:AbortSignal.timeout(5500)});if(!r.ok)throw Error();
+   s.prep=await r.json();if(s.prep.busy){setupWatch(s);return}}catch{}
+   await check()
+ },1400)
+}
 async function check(){
   try{
     if(wired){const r=await relay('status',{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();available=await r.json()}
     else available={}
   }catch{available={};if(!desktop){wired=false;session='';endpoint=''}}
-  peerButton()
+  peerButton();setupWatch(available.native);
   options();voiceStatus()
 }
 async function post(path,data){
@@ -5600,16 +5653,21 @@ function nativeOptions(){
  $('vocalBox').hidden=$('seedControl').hidden=!active;
  $('nxLyrics').disabled=false;
  if(!active){txt('lyricsHint',val('nxEngine')==='studio'?'· saved as notes with this arrangement':'· optional for singing models');return}
- const bytes=s?.[mode==='auto'?'all':'core']||0,ready=s&&!s.problem;
- txt('nxStatus',!wired?'Windows app':!s?'Checking…':s.problem?'Check runtime':bytes?'First use':'●  Local AI');
+ const problem=(mode==='auto'&&s?.writerProblem)||s?.problem;
+ const bytes=s?.[mode==='auto'?'all':'core']||0,ready=s&&!problem;
+ txt('nxStatus',!wired?'Windows app':!s?'Check engine':problem?'Check runtime':s.prep?.busy?'Installing models':bytes?'First use':'●  Local AI');
  $('nxLyrics').disabled=mode==='instrumental';
  txt('lyricsHint',mode==='auto'?'· paste words here to switch to Sing my lyrics':mode==='instrumental'?'· vocals off':'· use [Verse] and [Chorus]');
  $('nxLyrics').placeholder=mode==='auto'?'Describe the story, style and singer above. AI will write a draft here.':mode==='instrumental'?'Instrumental mode skips these words.':'[Verse]\nYour words…\n\n[Chorus]';
- txt('nxExplain',!wired?'Open START-USEDAW.cmd from the extracted Windows folder. It opens this studio with the music engine running.':!s?'Connecting to your local engine…':s.problem||((bytes?'First use downloads '+(bytes/1e9).toFixed(2)+' GB from Hugging Face. ':'Models ready. ')+ 'Lyrics and music stay on this computer. A CPU render can take several minutes.'));
+ txt('nxExplain',!wired?'Open START-USEDAW.cmd from the extracted Windows folder. It opens this studio with the music engine running.':!s?'Keep the launcher open, then recheck the engine.':problem||((bytes?'First use downloads '+(bytes/1e9).toFixed(2)+' GB from Hugging Face. ':'Models ready. ')+ 'Lyrics and music stay on this computer. A CPU render can take several minutes.'));
  $('nxMake').disabled=!ready||modelBusy;
  txt('nxMake',modelBusy?'Rendering…':bytes?'Download & generate':'Generate full song');
  if(!modelBusy)txt('nxNote',ready?'Stereo song · 48 kHz · no account or API key':s?.problem?'See START-HERE.txt for setup.':'');
- $('runtimeHelp').hidden=!s?.problem
+ $('runtimeHelp').hidden=!problem;
+ if(!modelBusy&&wired){
+   if(!s||problem){$('nxMake').disabled=false;txt('nxMake','Recheck engine');txt('nxNote',problem||'Check the local launcher window.')}
+   else if(s.prep?.busy){$('nxMake').disabled=false;txt('nxMake','Check download progress');txt('nxExplain','Keep the launcher open. The button will change to Generate full song when the models are ready.');txt('nxNote','You can make an instrumental with Studio composer while the models download.')}
+ }
 }
 $('vocalMode').onchange=options;
 $('nxLyrics').addEventListener('input',()=>{
@@ -5638,7 +5696,10 @@ async function nativeJob(existing){
    await new Promise(r=>setTimeout(r,850));job=await nativeFetch('job');
    if(job.job!==nativeId)throw Error('Another local job was started.')
   }
-  if(job.stage!=='done')throw Error(job.detail||'Generation stopped.');
+  if(job.stage!=='done'){
+    if(job.lyrics&&mode==='auto'&&job.lyrics!=='[Instrumental]'){$('nxLyrics').value=job.lyrics;$('vocalMode').value='lyrics'}
+    throw Error(job.detail||'Generation stopped.')
+  }
   if(job.lyrics&&job.lyrics!=='[Instrumental]')$('nxLyrics').value=job.lyrics;
   if(mode==='auto')$('vocalMode').value='lyrics';
   const r=await relay('master',{headers:{...nativeHeaders,'X-Job':nativeId}});
@@ -5646,7 +5707,7 @@ async function nativeJob(existing){
   initAudio();const raw=await r.blob(),a=await AC.decodeAudioData(await raw.arrayBuffer());
   result('nxSongResult',a,name,true,job.bpm||tempo);
   const save=all('#nxSongResult button')[1];save.textContent='Save 48 kHz WAV';save.onclick=()=>download(raw,(slug(name)||'song')+'.wav');
-  const transfer=el('button','Open song in Ableton workspace');transfer.onclick=()=>{$('nxSongResult').querySelector('.primary').click();view('pLive')};$('nxSongResult').append(transfer);
+  const transfer=el('button','Open in Session view');transfer.onclick=()=>{$('nxSongResult').querySelector('.primary').click();view('pLive')};$('nxSongResult').append(transfer);
   note='Song ready · preview before adding it to your project.';finishedId=job.job;
   if($('pCreate').classList.contains('on'))$('nxSongResult').scrollIntoView({block:'nearest'});else toast('Song ready in Create')
  }catch(e){note=e.message==='Failed to fetch'?'Connection lost. Reopen the launcher and reload.':e.message}
@@ -5656,7 +5717,7 @@ $('myTest').onclick=()=>{
  $('nxTitle').value='Dial Tone';$('nxBrief').value='Southern hip hop blended with cinematic R&B. A close, low male baritone singing in English over a warm electric piano and half-time drums, punchy kicks, thick sub bass, spacious stereo strings. A short breath before the hook, then a heavy beat drop, a strong and clear soulful melody.';
  selectStyle(4);$('nxBpm').value='92';$('nxKey').value='5';$('nxSecs').value='42';$('aiSeedN').value='43219';
  $('nxLyrics').value='[Verse]\nLeft my jacket by the payphone\nLeft my number on the wall\nAll that distance in the rearview\nAnd you still picked up my call\n\n[Chorus]\nLeave the light on, I am almost home\nI drove all night on a dial tone\nLeave the light on, leave the light on\nI am almost home';
- $('vocalMode').value='lyrics';$('nxEngine').value=wired?'native':'studio';options();layout()
+ $('vocalMode').value='lyrics';$('nxEngine').value='native';options();layout()
 };
 
 function options(){
@@ -5666,7 +5727,12 @@ function options(){
   txt('nxStatus',hook&&!ready?'Launcher required':local?'●  Offline':ready?'●  Connected':'Setup needed');
   txt('nxExplain',hook?'Write a short English [Hook] in Lyrics. Pocket TTS makes a spoken take. A vocoder adds a pitched harmony in key. Both land on separate tracks at each drop.':local?'A small neural melody model, synths and sampled drums create editable tracks. Style, tempo, seed and sound tags steer the music. Lyrics stay in your brief.':paid?'Sends your text to fal for a paid stereo song. Leave lyrics blank for an instrumental.':'Render a stereo song with your own local ACE-Step installation. Empty lyrics request an instrumental.');
   txt('nxMake',local?'Generate new arrangement':'Generate full song');$('nxMake').disabled=!ready||modelBusy;
-  if(unpaired())txt('nxStatus','Browser');if(!modelBusy)txt('nxNote',hook&&!ready?'Open START-USEDAW.cmd from the extracted ZIP.':local?'Opens a new project. Undo returns to your previous arrangement.':!ready?(paid?'Start the launcher with FAL_KEY set.':'Start the launcher and the ACE-Step API, then check engines again.'):'Audio will appear here for review.');nativeOptions()
+  if(unpaired())txt('nxStatus','Browser');if(!modelBusy)txt('nxNote',hook&&!ready?'Open START-USEDAW.cmd from the extracted ZIP.':local?'Opens a new project. Undo returns to your previous arrangement.':!ready?(paid?'Start the launcher with FAL_KEY set.':'Start the launcher and the ACE-Step API, then check engines again.'):'Audio will appear here for review.');nativeOptions();
+  if(unpaired()&&m!=='studio'){
+    txt('nxStatus','Windows engine required');txt('nxExplain','For vocals, launch UseDAW Studio 4.2 from Windows. Generate directly in the local tab, or pair this tab to keep working here.');
+    txt('nxMake','Connect PC for vocals');$('nxMake').disabled=false;
+    txt('nxNote','Studio composer works in this browser without a connection.')
+  }
 }
 $('nxRef').onclick=()=>view('pVoice');
 $('nxEngine').onchange=()=>{$('nxCharge').checked=false;options()};$('nxCheck').onclick=check;
@@ -5790,6 +5856,10 @@ async function compose(hook){
 }
 $('nxMake').onclick=async()=>{
   const engine=val('nxEngine');let note='';
+  if(modelBusy)return;
+  if(unpaired()&&engine!=='studio'){promptPair();return}
+  const st=available.native;
+  if(engine==='native'&&(!st||st.problem||st.prep?.busy||(val('vocalMode')==='auto'&&st.writerProblem))){await check();return}
   try{
     if(engine==='native'){unlockAudio();await nativeJob();note=$('nxNote').textContent;return}
     if(engine==='fal'&&!$('nxCharge').checked)throw Error('Confirm the charge before rendering.');
@@ -5831,42 +5901,183 @@ function sequence(r,bar,count){
   }
   return seq
 }
+let playingCells=new Map(),cellQueue=new Map(),liveBars=0,performanceBars=[],capturing=false;
+const inSession=()=>!!live?.scene;
+const launchRows=(r,one)=>lanes().map(({i})=>[i,one!==undefined&&one!==i?-1:slot(r,i)?r:-1]);
+function rowsToClips(){
+  const perRow=new Map(),performance=[];
+  for(const [i,a] of playingCells){
+    if(a.r<0)continue;
+    const key=a.r+':'+a.age;
+    if(!perRow.has(key))perRow.set(key,sequence(a.r,a.age,1));
+    performance.push(...perRow.get(key).filter(c=>c.track===i));
+  }
+  return performance
+}
+function mixCell(i,r){
+  if(r<0||!slot(r,i)){playingCells.delete(i);return}
+  playingCells.set(i,{r,age:0})
+}
+function barNow(g,when){
+  const batch=rowsToClips();
+  if(capturing){
+    performanceBars.push(batch.map(c=>({...c})));
+    if(performanceBars.length>=256){capturing=false;toast('Captured 256 bars. Commit to keep this take.')}
+  }
+  plan(g,0,1,when,batch);markScene()
+}
 function markScene(){
-  all('#liveGrid button[data-r]').forEach(b=>{b.classList.toggle('on',activeScene===+b.dataset.r);b.classList.toggle('queue',queued===+b.dataset.r)});
-  txt('liveState',activeScene<0?'Launch a scene':'Scene '+(activeScene+1)+'  ·  Bar '+(sceneBar+1)+(queued>=0?'  →  Scene '+(queued+1):''))
+  const on=inSession(),cells=Array.from(playingCells.values()),pending=cellQueue.size;
+  for(const b of all('#liveGrid .cellGo')){
+    const i=+b.dataset.track,r=+b.dataset.row;
+    const playing=on&&playingCells.get(i)?.r===r,armed=on&&cellQueue.get(i)===r;
+    b.parentElement.classList.toggle('isPlaying',playing);
+    b.parentElement.classList.toggle('willPlay',armed);
+    b.parentElement.classList.toggle('willStop',playing&&cellQueue.get(i)===-1);
+    b.setAttribute('aria-pressed',String(playing));b.textContent=armed?'…':playing?'■':'▶';
+  }
+  for(const b of all('#liveGrid .rowGo')){
+    b.classList.toggle('on',on&&activeScene===+b.dataset.r);
+    b.classList.toggle('queue',on&&queued===+b.dataset.r);
+  }
+  txt('liveState',on?((activeScene>=0?'Scene '+(activeScene+1):'Live mix')+'   /   Bar '+(liveBars+1)+'   /   '+cells.length+' playing'+(pending?'   /   '+pending+' queued':'')):'Session view');
+  txt('jamRec',capturing?'● Recording '+performanceBars.length+' bars':'● Capture');
+  $('jamRec').classList.toggle('recOn',capturing);
+  $('jamPrint').disabled=!performanceBars.length||capturing;
+  $('jamDrop').disabled=!performanceBars.length||capturing;
+  $('jamSnap').disabled=!on||(!cells.length&&!pending);
+  txt('jamPrint','Send '+performanceBars.length+' bars to arrangement');
 }
-function finished(){activeScene=queued=-1;sceneBar=0;markScene()}
+function finished(){
+  if(live)live.scene=false;
+  if(capturing&&performanceBars.length)toast('Recording stopped. Send your take to the arrangement.');
+  capturing=false;activeScene=queued=-1;sceneBar=liveBars=0;playingCells.clear();cellQueue.clear();
+  for(const e of all('#liveGrid .peakIn'))e.style.width='0%';
+  for(const e of all('#liveGrid .isPlaying,#liveGrid .willPlay,#liveGrid .willStop'))e.classList.remove('isPlaying','willPlay','willStop');
+  markScene()
+}
 function advance(g,limit){
+  liveBars++;
   if(queued!==-1){activeScene=queued;queued=-1;sceneBar=0}else sceneBar++;
-  plan(g,0,1,g.end,sequence(activeScene,sceneBar,1));sendEvents(g,limit);markScene()
+  for(const a of playingCells.values())a.age++;
+  for(const [i,r] of cellQueue)mixCell(i,r);
+  cellQueue.clear();barNow(g,g.end);sendEvents(g,limit)
 }
-async function launch(r){
-  if(live?.scene){queued=r;markScene();return}
-  stopPlayback();unlockAudio();const ticket=++run;if(AC.state!=='running')await AC.resume();if(ticket!==run)return;
-  activeScene=r;sceneBar=0;queued=-1;live=graph(AC,false);live.scene=live.song=true;beat.playing=true;
-  plan(live,0,1,AC.currentTime+.05,sequence(r,0,1));$('btnPlay').classList.add('on');ico('btnPlay','pause');pump();animate();markScene()
+async function launch(r,one){
+  if(inSession()){
+    if(one===undefined){queued=r;cellQueue=new Map(launchRows(r))}
+    else{queued=activeScene=-1;if(cellQueue.has(one)&&cellQueue.get(one)===r)cellQueue.delete(one);
+    else cellQueue.set(one,playingCells.get(one)?.r===r?-1:r)}
+    markScene();return
+  }
+  if(!launchRows(r,one).some(([,v])=>v>=0))return toast('Choose a clip or pattern in this row first.');
+  const saveArm=capturing;stopPlayback();capturing=saveArm;unlockAudio();const ticket=++run;
+  if(AC.state!=='running')await AC.resume();if(ticket!==run)return;
+  activeScene=one===undefined?r:-1;sceneBar=liveBars=0;queued=-1;playingCells.clear();cellQueue.clear();
+  for(const [i,v] of launchRows(r,one))mixCell(i,v);
+  live=graph(AC,false);live.scene=live.song=true;beat.playing=true;
+  barNow(live,AC.currentTime+.055);$('btnPlay').classList.add('on');ico('btnPlay','pause');pump();animate()
 }
+function updateSwitches(){
+  for(const b of all('#liveGrid button[data-control]')){
+    const t=channel(+b.dataset.i);b.setAttribute('aria-pressed',String(!!t[b.dataset.control]));
+    b.classList.toggle('swOn',!!t[b.dataset.control])
+  }
+}
+let takeBuffers=[];
 function grid(){
-  const box=$('liveGrid');box.replaceChildren();box.style.gridTemplateColumns='102px repeat('+(tracks.length+1)+',minmax(132px,1fr))';
-  box.append(el('b','Scene'),...lanes().map(({t})=>el('b',t.name)));
+  if((capturing||performanceBars.length)&&(tracks.length!==takeBuffers.length||tracks.some((t,n)=>t.buffer!==takeBuffers[n]))){
+    capturing=false;performanceBars=[];toast('Session capture reset for the new tracks.')
+  }
+  const box=$('liveGrid');box.replaceChildren();box.style.gridTemplateColumns='minmax(88px,100px) repeat('+(tracks.length+1)+',minmax(143px,1fr))';
+  const head=el('div','SCENES');head.className='sideLive gridTitle';box.append(head);
+  const hue=i=>['#ffae79','#69d7bd','#89bfff','#c7a2ff','#ed899e','#ecd175','#91d569','#94a4e7'][(i+1)%8];
+  for(const {t,i} of lanes()){
+    const top=el('div',String(i+2).padStart(2,'0')+'  '+t.name);top.className='trackTitle';top.style.setProperty('--ch',hue(i));top.title=t.name;box.append(top)
+  }
   for(let r=0;r<scenes();r++){
-    const b=el('button');b.innerHTML=icon('play')+' '+String(r+1).padStart(2,'0');b.dataset.r=r;b.onclick=runUI(()=>launch(r));box.append(b);
-    for(const {i} of lanes()){
-      const s=el('select');s.style.setProperty('--c',colors[(i+1)%colors.length]);s.add(new Option('—  Off',''));
-      if(i===-1)for(let a of 'ABCD')s.add(new Option('Pattern '+a,a));
+    let rowName=sessionSlots['sceneName'+r]||['Intro','Verse','Hook','Drop'][r]||('Scene '+(r+1));
+    const b=el('button','▶  '+rowName);b.className='sideLive rowGo';b.dataset.r=r;
+    b.setAttribute('aria-label','Launch scene '+(r+1)+' '+rowName);b.onclick=runUI(()=>launch(r));box.append(b);
+    for(const {i,t} of lanes()){
+      const cell=el('div'),go=el('button','▶'),s=el('select');cell.className='liveCell';cell.style.setProperty('--ch',hue(i));
+      go.className='cellGo';go.dataset.track=i;go.dataset.row=r;go.title='Launch / stop on the next bar';
+      go.setAttribute('aria-label','Launch clip '+(r+1)+' · '+t.name);
+      s.add(new Option('Empty',''));
+      if(i<0)for(const a of 'ABCD')s.add(new Option('Pattern '+a,a));
       else{
         s.add(new Option('Full track','full'));
-        for(const c of clips.filter(c=>c.track===i))s.add(new Option('Bar '+(1+c.start).toFixed(2).replace(/\.00$/,'')+' · '+(+c.len.toFixed(2))+' bars',c.id))
+        for(const c of clips.filter(c=>c.track===i))s.add(new Option('Bar '+Number((c.start+1).toFixed(2))+' · '+Number(c.len.toFixed(2))+'b',c.id));
       }
       s.value=slot(r,i);if(s.selectedIndex<0){s.selectedIndex=0;sessionSlots['live.'+r+'.'+i]=''}
-      s.setAttribute('aria-label','Scene '+(r+1)+' '+(i<0?'drums':tracks[i].name));s.classList.toggle('off',!s.value);
-      s.onchange=()=>{pushUndo('Edit scene');s.classList.toggle('off',!s.value);sessionSlots['live.'+r+'.'+i]=s.value;schedulePersist()};box.append(s)
+      s.setAttribute('aria-label','Select scene '+(r+1)+' · '+t.name);
+      const paint=()=>{cell.classList.toggle('isEmpty',!s.value);go.disabled=!s.value};
+      s.onchange=()=>{pushUndo('Change clip');sessionSlots['live.'+r+'.'+i]=s.value;paint();
+        if(inSession()&&(playingCells.get(i)?.r===r||cellQueue.get(i)===r))cellQueue.set(i,s.value?r:-1);
+        schedulePersist();markScene()};
+      go.onclick=runUI(()=>launch(r,i));paint();cell.append(go,s);box.append(cell)
     }
-  }markScene()
+  }
+  const left=el('div','MIXER');left.className='sideLive gridTitle';box.append(left);
+  for(const {i,t} of lanes()){
+    const strip=el('div'),row=el('div');strip.className='strip42';strip.style.setProperty('--ch',hue(i));row.className='switch42';
+    for(const action of ['mute','solo']){
+      const b=el('button',action==='mute'?'M':'S');b.setAttribute('aria-label',action+' '+t.name);b.title=action+' '+t.name;
+      b.dataset.control=action;b.dataset.i=i;b.onclick=()=>{pushUndo(action);t[action]=!t[action];syncMix();updateSwitches();schedulePersist()};row.append(b)
+    }
+    const stop=el('button','■');stop.title='Stop '+t.name;stop.setAttribute('aria-label',stop.title);
+    stop.onclick=()=>{if(!inSession())return;cellQueue.set(i,-1);queued=activeScene=-1;markScene()};row.append(stop);
+    const peak=el('div'),light=el('i');light.className='peakIn';light.dataset.i=i;peak.className='peak42';peak.append(light);
+    strip.append(row,peak);
+    for(const key of ['gain','pan']){
+      const label=el('label'),range=el('input'),out=el('span');
+      range.type='range';range.min=key==='pan'?-100:0;range.max=key==='pan'?100:150;range.step=1;
+      range.value=Math.round(t[key]*100);range.setAttribute('aria-label',key+' '+t.name);
+      const paint=()=>{out.textContent=key==='gain'?dbText(t.gain)+' dB':t.pan?Math.abs(Math.round(t.pan*100))+(t.pan<0?' L':' R'):'Center';paintRange(range)};
+      range.onpointerdown=()=>pushUndo('Change '+key);range.oninput=()=>{t[key]=+range.value/100;syncMix();schedulePersist();paint()};
+      label.append(out,range);strip.append(label);paint()
+    }
+    box.append(strip)
+  }
+  updateSwitches();markScene()
 }
+setInterval(()=>{
+  if(!inSession()||document.hidden)return;
+  for(const e of all('#liveGrid .peakIn'))e.style.width=barLevel(live.channels.get(+e.dataset.i)?.analyser)+'%';
+  for(const e of all('#liveGrid .isPlaying .cellGo')){
+    const a=playingCells.get(+e.dataset.track);
+    if(a)e.parentElement.style.setProperty('--pos',clamp((AC.currentTime-live.origin)/live.spb*100,0,100)+'%')
+  }
+},65);
+$('jamRec').onclick=()=>{
+  if(capturing){capturing=false;markScene();return}
+  if(performanceBars.length)return toast('Commit or clear the current take first.');
+  takeBuffers=tracks.map(t=>t.buffer);capturing=true;markScene();toast(inSession()?'Capture starts on the next bar.':'Capture armed. Launch any clip or scene.')
+};
+$('jamSnap').onclick=()=>{
+  if(scenes()>=16)return toast('16 scenes maximum.');
+  pushUndo('Capture scene');const r=scenes();
+  for(const {i} of lanes()){
+    const sourceRow=cellQueue.has(i)?cellQueue.get(i):playingCells.get(i)?.r;
+    sessionSlots['live.'+r+'.'+i]=sourceRow>=0?slot(sourceRow,i):''
+  }
+  sessionSlots['sceneName'+r]='Mix '+(r+1);sessionSlots.liveRows=r+1;grid();schedulePersist();toast('Mix saved as scene '+(r+1))
+};
+$('jamDrop').onclick=()=>{if(confirm('Discard the captured bars? Your timeline will stay unchanged.')){performanceBars=[];markScene()}};
+$('jamPrint').onclick=()=>{
+  if(!performanceBars.some(e=>e.length))return toast('Capture a take with at least one active clip.');
+  const extra=performanceBars.length,offset=arrBars;
+  if(offset+extra>1024)return toast('Shorten the arrangement before appending this take.');
+  pushUndo('Capture performance');stopPlayback();let first;
+  performanceBars.forEach((row,n)=>row.forEach(c=>{
+    const start=offset+n+c.start;const p=addPiece(c.track,start,c.len,c.pat,{...c,start});if(!first)first=p
+  }));
+  arrBars+=extra;performanceBars=[];$('mode').value='song';selectedClip=first.id;selectedTrack=first.track;
+  displayProject();view('pArr');commit();seek(offset);toast('Added '+extra+' bars at bar '+(offset+1))
+};
 $('liveStop').onclick=()=>stopPlayback();
 $('livePlus').onclick=()=>{if(scenes()===16)return toast('16 scenes maximum.');pushUndo('Add scene');sessionSlots.liveRows=scenes()+1;grid();schedulePersist()};
-$('liveReset').onclick=()=>{pushUndo('Reset scenes');stopPlayback();for(const k in sessionSlots)if(k.startsWith('live.'))delete sessionSlots[k];delete sessionSlots.liveRows;grid();schedulePersist()};
+$('liveReset').onclick=()=>{pushUndo('Reset scenes');stopPlayback();for(const k in sessionSlots)if(k.startsWith('live.')||k.startsWith('sceneName'))delete sessionSlots[k];delete sessionSlots.liveRows;grid();schedulePersist()};
 $('liveWrite').onclick=()=>{
   const len=+val('liveBars'),seq=Array.from({length:scenes()},(_,r)=>sequence(r,0,len));
   if(seq.every(s=>!s.length))return toast('Choose at least one sound first.');
@@ -6041,8 +6252,8 @@ check().then(async()=>{if(!wired)return;try{let j=await nativeFetch('job');if(j.
 })();
 
 (async()=>{
-  seed(false);displayProject();view('pCreate');
-  try{if(!await recall())$('persistTag').textContent='Demo project'}catch{$('persistTag').textContent='Save a copy'}
+  seed(false);displayProject();view('pLive');
+  try{if(!await recall()){$('persistTag').textContent='Demo project';if($('nxEngine').value==='native')$('myTest').click()}else if($('pLive').classList.contains('on'))view('pLive')}catch{$('persistTag').textContent='Save a copy'}
   isReady=true;paintUndo()
 })();
 const peakData=new Float32Array(512);
