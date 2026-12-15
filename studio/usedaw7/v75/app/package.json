@@ -1,0 +1,9 @@
+{
+  "name":"usedaw-studio",
+  "productName":"UseDAW Studio",
+  "version":"7.5.0",
+  "description":"GlyphLock personal audio workstation",
+  "author":"GlyphLock LLC",
+  "private":true,
+  "main":"main.cjs"
+}
