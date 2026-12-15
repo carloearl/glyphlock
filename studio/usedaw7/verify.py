@@ -40,7 +40,7 @@ sample=testrow['tracks'][0]
 assert sum(row['sample_count'] for row in files)==1255
 def check(p,n):
  b=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),args=['--mute-audio'])
- pg=b.new_page(viewport={'width':1440,'height':945})
+ pg=b.new_context(viewport={'width':1440,'height':945}).new_page()
  issues=[];signed=[];pages=[];fixture='http://127.0.0.1:8177/'
  def mock(r):
   req=r.request; u=urlparse(req.url); path=u.path; q=parse_qs(u.query)
@@ -48,7 +48,7 @@ def check(p,n):
   if path=='/usedaw-studio.html':return r.fulfill(path=infile,content_type='text/html')
   if path=='/studio-account-v1.js':return r.fulfill(path=src/'studio-account-v1.js',content_type='text/javascript')
   if path.endswith('.json') and (src/Path(path).name).is_file():return r.fulfill(path=src/Path(path).name,content_type='application/json')
-  if path.endswith('/entities/User/me'):return r.fulfill(json={'id':'isolated-user','role':'admin'})
+  if path.endswith('/entities/User/me'):return r.fulfill(json={'id':'isolated-user','email':'producer@example.test','role':'user' if n in (0,1) else 'admin'})
   if path.endswith('/entities/StudioSoundPack'):
    if req.method=='POST':
     d=req.post_data_json;d['id']=d['part'];files.append(d);return r.fulfill(json=d)
@@ -79,6 +79,19 @@ def check(p,n):
    expect(pg.locator('#sCount')).to_have_text('228 of 228')
    assert not pages and not signed
    print('Guest sees 228 built-ins, no owner requests')
+   expect(pg.locator('#vaultTotal7')).to_have_text('228 built-in sounds')
+   other=pg.context.new_page()
+   other.route('**/*',lambda r:r.fulfill(body='<html></html>',content_type='text/html'))
+   other.goto(fixture+'account')
+   other.evaluate("localStorage.setItem('base44_access_token','isolated-sign-in')")
+   expect(pg.locator('#sCount')).to_have_text('1483 of 1483')
+   expect(pg.locator('#vaultTotal7')).to_have_text('1,483 sounds')
+   expect(pg.locator('#vaultAccount7')).to_contain_text('producer@example.test')
+   other.evaluate("localStorage.removeItem('base44_access_token')")
+   expect(pg.locator('#sCount')).to_have_text('228 of 228')
+   expect(pg.locator('#vaultAccount7')).to_have_text('SAVED SOUNDS')
+   assert pg.locator('#sPack option').filter(has_text='Test pack ').count()==0
+   print('Second tab sign-in restored all 1,255 private sounds and logout removed them')
    return
   total='1484' if n==3 else '1483'
   expect(pg.locator('#sCount')).to_have_text(total+' of '+total)
