@@ -1,0 +1,82 @@
+{
+  "name": "StudioSoundPack",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string"
+    },
+    "pack": {
+      "type": "string",
+      "maxLength": 90
+    },
+    "part": {
+      "type": "string"
+    },
+    "sample_count": {
+      "type": "integer"
+    },
+    "file_uri": {
+      "type": "string"
+    },
+    "digest": {
+      "type": "string"
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "crc": {
+            "type": "integer"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "seconds",
+          "index"
+        ]
+      }
+    }
+  },
+  "required": [
+    "owner_id",
+    "pack",
+    "part",
+    "sample_count",
+    "file_uri",
+    "digest",
+    "tracks"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "data.owner_id": "{{user.id}}"
+    },
+    "update": {
+      "data.owner_id": "{{user.id}}"
+    },
+    "delete": {
+      "data.owner_id": "{{user.id}}"
+    }
+  }
+}

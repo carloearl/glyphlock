@@ -1,0 +1,40 @@
+USEDAW STUDIO 7.4    /    PERSONAL EDITION
+
+Open UseDAW Studio 7.4 from the Windows desktop or Start menu. Edge or
+Chrome provides the local window. The studio runs on this PC, on loopback
+port 8796. No cloud login is required. Close the window to end the local
+session. Allow a few seconds for the local server to stop.
+
+Sounds opens first. Select a sound and choose Add as new track. There
+are 1,316 personal sounds, 228 built-ins and 209 MIDI patterns. The personal
+packs contain high-quality Ogg Vorbis copies. The original WAVs are used
+when matching original archives are found. Leave your original files in
+place. The app looks in Downloads and the Music pack folders for matching
+ZIPs and may copy verified originals to Music\Cymatics\Packs.
+
+Use ZIP, MIDI or audio to add files. Rescan updates the list. Get original
+ZIPs is optional and can require more than 42 GB. It is off at launch.
+Open Kontakt on the left for the VST3 scanner. Use Native Access to install
+and activate your Kontakt Player or full Kontakt and at least one library.
+Pick a phrase and choose Render VST3 to track. Load the instrument on MIDI
+channel 1, choose stereo output, and close the editor to print the phrase.
+The remembered patch stays on this PC. Turn off Open plug-in editor to use it
+again. The studio saves the last supported patch for each plug-in locally.
+
+Sing my lyrics works offline with the built-in English synth voice. ACE-Step
+and cloned voices need separate models. No pairing is needed for local use.
+
+Choose Pair web studio only to use the Windows host from the GlyphLock
+Base44 website. Paste the code privately in that site's Pair Windows panel.
+A paired web render needs your Windows confirmation. Never send the code
+to someone else. Open desktop links launch the installed Kontakt panel.
+Cloud library opens the signed-in web studio. Projects transfer using Save
+project with audio and Open. Private cloud and local libraries are separate.
+
+Save project with audio keeps a portable project. Use Open to load a project
+saved from the web studio or another installation. This edition has separate
+browser storage. Keep backups of your songs and original packs.
+
+To remove the desktop app, use Windows Settings > Apps > Installed apps.
+Uninstall leaves Music folders and separately saved projects alone.
+This personal edition includes licensed material. Keep it private.
