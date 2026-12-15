@@ -6,8 +6,9 @@ def repl(s,old,new):
 def patch(html,folder):
  s=html
  s=repl(s,'<div class="srcTop7"><div><small>LOCAL AUDIO</small><strong>My sample packs</strong></div>',(folder/'studio-controls.html').read_text())
- s=repl(s,'228 sounds</button>','<span id="vaultTotal7">228 sounds</span></button><a class="pack5" target="_blank" rel="noopener noreferrer" href="/library" style="text-decoration:none;color:#92f1d7">Saved sounds ↗</a>')
+ s=repl(s,'228 sounds</button>','<span id="vaultTotal7">Checking sounds…</span></button><a id="vaultLink7" class="pack5" target="_blank" rel="noopener noreferrer" href="/library" style="text-decoration:none;color:#92f1d7">Sign in for saved sounds ↗</a>')
  s=repl(s,"Add your Cymatics packs, licensed loops or bounced stems. Files stay in this browser.","ZIP or folder imports stay in this browser. Use Save browser imports for a private account copy.")
+ s=repl(s,'<small style="color:#91edca">SAVED SOUNDS</small>','<small style="color:#91edca" id="vaultAccount7">SAVED SOUNDS</small>')
  s=repl(s,'async function decode(s){','async function decode(s){\n if(s.cloud){initAudio();return readCloud7(s)}')
  s=repl(s,'function list(){\n  let count=0;',"""function list(maxRows=200){
   if(typeof maxRows!=='number')maxRows=200;
