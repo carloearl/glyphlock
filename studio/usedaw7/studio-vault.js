@@ -1,17 +1,26 @@
 // Private sound library. The browser database remains independent and is never cleared on sign-in.
 let vaultUser7=null,vaultBusy7=false,vaultClient7=null;
+let vaultSession7=0,vaultChecked7=false,vaultLastRead7=0,vaultResync7=false;
 const vaultCache7=new Map(),vaultPending7=new Map(),vaultIds7=new Set();
 const vaultHash7=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 function vaultCount7(){
   const label=$('vaultTotal7');
-  if(label)label.textContent=(bank.length+local7.length).toLocaleString()+' sounds';
+  if(!label)return;
+  const builtIn=bank.length.toLocaleString('en-US');
+  const total=(bank.length+local7.length).toLocaleString('en-US');
+  label.textContent=!vaultChecked7?'Checking sounds…':local7.length?total+' sounds':builtIn+' built-in sounds';
+  const link=$('vaultLink7');
+  if(link)link.textContent=vaultUser7?(vaultIds7.size?vaultIds7.size.toLocaleString('en-US')+' saved ↗':'My saved sounds ↗'):'Sign in for saved sounds ↗';
 }
 function vaultMsg7(state,note=''){txt('vaultState7',state);txt('vaultNote7',note)}
 function vaultReady7(){
   const pending=local7.filter(s=>!s.cloud && s.file && !vaultIds7.has(s.id));
   const total=vaultIds7.size.toLocaleString();
   const packs=new Set(local7.filter(s=>s.cloud).map(s=>s.pack)).size;
-  vaultMsg7(total+' saved sounds · '+packs+' packs',pending.length?pending.length+' browser sounds have no account copy.':'Your private sounds load automatically on sign-in.');
+  const state=packs?total+' saved sounds · '+packs+' packs':'No saved packs on this account';
+  const note=packs?bank.length+' built-in sounds plus your private library.':'Check the email above or use Refresh library after an upload.';
+  vaultMsg7(state,pending.length?pending.length+' browser sounds have no account copy.':note);
+  if(vaultUser7)txt('importStatus7',vaultUser7?.role==='admin'?'Choose Save browser imports after importing to make a private account copy.':'New imports stay in this browser. Your saved packs load when you sign in.');
   $('vaultSync7').hidden=!pending.length||vaultUser7?.role!=='admin';
   vaultCount7();
 }
@@ -77,31 +86,42 @@ async function refreshVault7(){
   if(vaultBusy7)return;
   vaultBusy7=true;$('vaultRetry7').disabled=true;
   try{
-    vaultClient7??=await import('/studio-account-v1.js');
-    const user=await vaultClient7.account();
+    const generation=vaultSession7;
+    const client=await import('/studio-account-v1.js?library='+generation);
+    if(generation!==vaultSession7)return;
+    vaultClient7=client;
+    const user=await client.account();
+    if(generation!==vaultSession7)return;
     if(vaultUser7&&vaultUser7.id!==user?.id){
       vaultCache7.clear();vaultPending7.clear();attachVault7([]);$('vaultSync7').hidden=true;
     }
     vaultUser7=user;
+    txt('vaultAccount7',user?.email?'SAVED SOUNDS · '+user.email:'SAVED SOUNDS');
+    vaultLastRead7=Date.now();
     $('vaultLogin7').hidden=!!vaultUser7;
     $('vaultExit7').hidden=!vaultUser7;
     $('vaultRetry7').hidden=!vaultUser7;
     if(!vaultUser7){
-      vaultMsg7('Sign in to restore private packs','Browser imports only stay on this site and device.');
+      vaultMsg7('Sign in to restore private packs','You are viewing built-in sounds and imports on this device.');
+      txt('importStatus7','Browser imports stay on this device. Sign in to see saved packs.');
       return;
     }
     vaultMsg7('Loading your private packs…');
-    attachVault7(await vaultClient7.library(vaultUser7));
+    const rows=await client.library(user);
+    if(generation===vaultSession7)attachVault7(rows);
   }catch{
     $('vaultRetry7').hidden=false;
     vaultMsg7('Saved sounds could not load.','Your files were left alone. Refresh the library or sign in again.');
-  }finally{vaultBusy7=false;$('vaultRetry7').disabled=false}
+  }finally{
+    vaultBusy7=false;vaultChecked7=true;$('vaultRetry7').disabled=false;vaultCount7();
+    if(vaultResync7){vaultResync7=false;refreshVault7()}
+  }
 }
 async function saveVault7(){
   if(vaultBusy7||!vaultUser7)return;
   const pending=local7.filter(s=>!s.cloud&&s.file&&!vaultIds7.has(s.id));
   if(!pending.length)return;
-  const user=vaultUser7;vaultBusy7=true;$('vaultSync7').disabled=true;$('vaultRetry7').disabled=true;
+  const user=vaultUser7,generation=vaultSession7;vaultBusy7=true;$('vaultSync7').disabled=true;$('vaultRetry7').disabled=true;
   let saved=0,skipped=0;
   try{
     for(const pack of new Set(pending.map(s=>s.pack))){
@@ -112,6 +132,7 @@ async function saveVault7(){
         const blob=await archive(entries);
         const tracks=group.map((s,index)=>({name:s.name,id:s.id,seconds:s.seconds,index,size:s.file.size}));
         const digest=await vaultHash7(await blob.arrayBuffer());
+        if(generation!==vaultSession7)throw Error('Account changed');
         await vaultClient7.upload(user,'Saved · '+pack.replace(/^Mine · /,''),new File([blob],'Studio-'+digest.slice(0,20)+'.zip',{type:'application/zip'}),digest,tracks);
         saved+=group.length;group=[];size=0;
         vaultMsg7('Saved '+saved+' of '+pending.length+'…','Keep this tab open until the upload finishes.');
@@ -123,13 +144,33 @@ async function saveVault7(){
       }
       await flush();
     }
-    attachVault7(await vaultClient7.library(user));
+    if(generation!==vaultSession7)return;
+    const rows=await vaultClient7.library(user);
+    if(generation!==vaultSession7)return;
+    attachVault7(rows);
     if(skipped)txt('vaultNote7',skipped+' files above 9.5 MB remain in this browser.');
   }catch{
     vaultMsg7('Upload paused after '+saved+' sounds.','Browser files are intact. Refresh the library before retrying.');
-  }finally{vaultBusy7=false;$('vaultSync7').disabled=false;$('vaultRetry7').disabled=false}
+  }finally{
+    vaultBusy7=false;$('vaultSync7').disabled=false;$('vaultRetry7').disabled=false;
+    if(vaultResync7){vaultResync7=false;refreshVault7()}
+  }
 }
 function vaultInit7(){
+  // A login in the separate account tab must update an already open studio without losing a project.
+  window.addEventListener('storage',event=>{
+    if(event.key!==null && event.key!=='base44_access_token')return;
+    if(event.key!==null && event.oldValue===event.newValue)return;
+    vaultSession7++;vaultChecked7=false;vaultUser7=null;
+    vaultCache7.clear();vaultPending7.clear();
+    if(vaultIds7.size){stopPreview();attachVault7([])}
+    txt('vaultAccount7','SAVED SOUNDS');$('vaultSync7').hidden=true;$('vaultExit7').hidden=true;
+    vaultMsg7('Checking your library…');vaultCount7();
+    if(vaultBusy7)vaultResync7=true;else refreshVault7();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&vaultUser7&&!vaultIds7.size&&Date.now()-vaultLastRead7>15000)refreshVault7();
+  });
   $('vaultRetry7').onclick=refreshVault7;$('vaultSync7').onclick=saveVault7;
   $('vaultExit7').onclick=()=>{if(confirm('Sign out of saved sounds? Save your project first.'))vaultClient7.logout()};
   vaultCount7();
