@@ -1,6 +1,7 @@
 """Stage a verified, privately licensed 7.4 installation. Never add the tree to git."""
 from pathlib import Path
 import hashlib, shutil, sys, zipfile
+from workflow import apply_workflow
 src=Path(sys.argv[1]).resolve()
 archive=Path(sys.argv[2])
 base=Path('windows')
@@ -23,9 +24,9 @@ page=studio/'index.html'
 s=page.read_text(encoding='utf8')
 s,marker,_=s.rpartition("<script>\nif(location.hostname==='127.0.0.1'&&location.port==='8796'){")
 if not marker:raise ValueError('7.4 launcher missing')
-s=s.replace('UseDAW Studio 7.4','UseDAW Studio 7.5').replace('USEDAW 7.4','USEDAW 7.5')
+s=s.replace('UseDAW Studio 7.4','UseDAW Studio 7.5.1').replace('USEDAW 7.4','USEDAW 7.5.1')
 s=s.replace('Use the 7.4 Windows app','Open the Electron app').replace('LOCAL STUDIO','ELECTRON · LOCAL')
-page.write_text(s+'</body>\n</html>\n',encoding='utf8')
+page.write_text(apply_workflow(s)+'</body>\n</html>\n',encoding='utf8')
 guide=studio/'Read-Me.txt'
 old=guide.read_text(encoding='utf8')
 guide.write_text("""USEDAW STUDIO 7.5    /    GLYPHLOCK
@@ -35,6 +36,9 @@ Electron starts the audio host on this PC. No pairing or cloud login
 is required. The host uses loopback port 8797 and ends when you quit.
 Close older UseDAW servers first. Save your song before quitting.
 Use Studio in the menu bar to switch workspaces. Ctrl+Alt+3 opens Kontakt.
+Use File to open or save a portable project, bring in audio or export a mix.
+For another DAW, choose Song and export WAV tracks. Extract the ZIP and
+place all WAVs at the same starting point with tempo stretching disabled.
 
 """+old[old.index('Sounds opens first.'):],encoding='utf8')
 for ext,count,magic in [('ogg',1316,b'OggS'),('mid',209,b'MThd')]:

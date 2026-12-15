@@ -29,7 +29,8 @@ with tempfile.TemporaryDirectory() as tmp:
             request('/',code=403)
             window={'X-Studio-Window':key}
             html=request('/',window)
-            assert b'UseDAW Studio 7.5' in html and b'__USEDAW_TOKEN__' not in html
+            assert b'UseDAW Studio 7.5.1' in html and b'__USEDAW_TOKEN__' not in html
+            assert b'id="expWavTracks"' in html
             token=re.search(rb"'X-UseDAW':'([0-9a-f]{48})'",html).group(1).decode()
             assert request('/voice-74.wasm',window)[:4]==b'\x00asm'
             api={'Origin':origin,'X-UseDAW':token}

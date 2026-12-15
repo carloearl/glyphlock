@@ -1,6 +1,8 @@
-# UseDAW Studio 7.5 for Windows x64
+# UseDAW Studio 7.5.1 for Windows x64
 
 This update replaces the 7.4 browser launcher with an Electron app. The window starts the bundled Python host on loopback port 8797, opens Sounds and uses a persistent Chromium profile. Quit closes the host's input pipe. The editor refuses an occupied port and requires a new secret for each launch. A paired Base44 client uses the existing short-lived session and confirmation flow. Use the Studio menu or Ctrl+Alt+3 for Kontakt.
+
+Use File to open a project, save a portable `.usedaw` copy, import audio or open the export window. Choose Song and Export WAV tracks to download an archive of aligned WAVs for any DAW. This option uses the same per-track render as the Ableton export and leaves the master chain out. Installing 7.5.1 updates 7.5 in place and uses the existing Electron profile.
 
 ## Local setup
 
@@ -18,15 +20,15 @@ node --check app/panel.cjs
 python3 prepare.py Studio electron-v45.7.0-win32-x64.zip
 node fuse.mjs windows/UseDAW.exe
 makensis -INPUTCHARSET UTF8 installer.nsi
-7z t UseDAW-7.5-Setup.exe
-7z x -overified UseDAW-7.5-Setup.exe
+7z t UseDAW-7.5.1-Setup.exe
+7z x -overified UseDAW-7.5.1-Setup.exe
 python3 verify.py verified
 python3 test_host.py verified/resources/Studio
 ```
 
 In a disposable Electron Linux test distribution, copy the app folder into resources and point resources/Studio at the staged Studio. Copy smoke.cjs into that test app folder and use it as the test entry point. Start with a clean temporary home and an X display. The harness checks the active pane, private count, renderer isolation and all five application menu shortcuts. Keep the production entry point unchanged.
 
-## Standalone Base44 web patch
+## Standalone Base44 web patch for 7.5.0
 
 The download is an unsigned private setup. Two independently built installers can have different timestamps. Verify every installer separately. The web patch pins the exact digest, size and part count of the designated web build. Each object is a private, uncompressed ZIP segment with its own SHA-256. The client verifies both individual objects and the assembled installer. Use the existing owner-only release entity. Never commit storage identifiers or package data.
 
