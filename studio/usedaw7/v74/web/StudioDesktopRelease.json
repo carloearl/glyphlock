@@ -1,0 +1,79 @@
+{
+  "name": "StudioDesktopRelease",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "platform": {
+      "type": "string"
+    },
+    "size": {
+      "type": "integer"
+    },
+    "digest": {
+      "type": "string"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "file_uri": {
+            "type": "string"
+          },
+          "sha": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "length": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "file_uri",
+          "sha",
+          "offset",
+          "length"
+        ]
+      }
+    }
+  },
+  "required": [
+    "owner_id",
+    "version",
+    "platform",
+    "size",
+    "digest",
+    "parts"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "data.owner_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
