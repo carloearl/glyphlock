@@ -2,7 +2,7 @@ import { publicSources } from './publicSources.js';
 
 // Local BM25 over short, curated public passages. Only the query is variable.
 // Saved messages contain IDs, never source URLs supplied by an assistant.
-const stop = new Set(('a about after am an and any are as at be before by can could do does for from give get have help how i if in into is it its like me my of on one or our please show tell that the their them these they this those to using use want we what when where which who why will with would you your only').split(' '));
+const stop = new Set(('work works explain detail details find learn also a about after am an and any are as at be before by can could do does for from give get have help how i if in into is it its like me my of on one or our please show tell that the their them these they this those to using use want we what when where which who why will with would you your only').split(' '));
 const normalize = value => String(value || '').slice(0,4096).toLowerCase()
   .replace(/glyph[\s-]*bot/g,'glyphbot').replace(/glyph[\s-]*lock/g,'glyphlock')
   .replace(/\bqr[\s-]*codes?\b/g,'qr').replace(/wi-fi/g,'wifi')
