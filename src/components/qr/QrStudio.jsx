@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { glyphlockWrite } from '@/lib/glyphlock/glyphlockWriteGateway';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,8 +18,6 @@ import {
   GlyphTypography, 
   GlyphShadows 
 } from './design/GlyphQrDesignSystem';
-import { PAYLOAD_TYPES } from './config/PayloadTypesCatalog';
-import PayloadTypeSelector from './PayloadTypeSelector';
 import QrSecurityBadge from './QrSecurityBadge';
 import QrPreviewPanel from './QrPreviewPanel';
 import QrCustomizationPanel from './QrCustomizationPanel';
@@ -36,8 +34,7 @@ import QrVaultPanel from './QrVaultPanel';
 import QrDiagnosticsPanel from './QrDiagnosticsPanel';
 
 
-export default function QrStudio({ initialTab = 'create' }) {
-  const [activeTab, setActiveTab] = useState(initialTab);
+export default function QrStudio({ activeTab = 'create', setActiveTab }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [vaultedItems, setVaultedItems] = useState([]);
   const [vaultLoading, setVaultLoading] = useState(false);
@@ -83,33 +80,10 @@ export default function QrStudio({ initialTab = 'create' }) {
     refreshVault();
   }, [refreshVault]);
 
-  // Sync activeTab with initialTab prop
-  useEffect(() => {
-    if (initialTab && initialTab !== activeTab) {
-      const validTabs = ['create', 'customize', 'preview', 'stego', 'security', 'analytics', 'bulk'];
-      if (validTabs.includes(initialTab)) {
-        setActiveTab(initialTab);
-      }
-    }
-  }, [initialTab]);
-
-  // Update URL when tab changes
-  useEffect(() => {
-    const currentPath = window.location.pathname;
-    if (currentPath === '/SecureQRStudio') {
-      if (activeTab && activeTab !== 'create') {
-        window.history.replaceState(null, '', `/SecureQRStudio?tab=${activeTab}`);
-      } else {
-        window.history.replaceState(null, '', '/SecureQRStudio');
-      }
-    }
-  }, [activeTab]);
 
 
 
   // ========== PAYLOAD STATE ==========
-  const [payloadType, setPayloadType] = useState('url');
-  const [showPayloadSelector, setShowPayloadSelector] = useState(false);
   const [qrAssetDraft, setQrAssetDraft] = useState(null);
 
   // ========== CUSTOMIZATION STATE ==========
@@ -196,11 +170,18 @@ export default function QrStudio({ initialTab = 'create' }) {
     { id: "event", name: "Calendar Event", needsSecurity: false }
   ];
 
-  const selectedPayloadType = PAYLOAD_TYPES.find(t => t.id === payloadType);
   const currentTypeConfig = qrTypes.find(t => t.id === qrType);
 
   // ========== BUILD PAYLOAD ==========
   const buildQRPayload = () => {
+    const required = {
+      url: [qrData.url], text: [qrData.text], email: [qrData.email], phone: [qrData.phone],
+      sms: [qrData.smsNumber], wifi: [qrData.wifiSSID],
+      vcard: [qrData.vcardFirstName || qrData.vcardLastName || qrData.vcardOrganization],
+      location: [qrData.latitude,qrData.longitude],
+      event: [qrData.eventTitle,qrData.eventStartDate,qrData.eventStartTime,qrData.eventEndDate,qrData.eventEndTime]
+    };
+    if (required[qrType]?.some(field=>!String(field ?? '').trim())) return '';
     switch (qrType) {
       case "url": return qrData.url;
       case "text": return qrData.text;
@@ -219,10 +200,15 @@ export default function QrStudio({ initialTab = 'create' }) {
     }
   };
 
-  // ========== GET CURRENT PAYLOAD (UNIFIED) ==========
-  const getCurrentPayload = useCallback(() => {
-    return buildQRPayload() || 'https://glyphlock.io';
-  }, [qrData, qrType]);
+  const getCurrentPayload = () => buildQRPayload();
+  const payloadNow = buildQRPayload();
+  const resetDraft = () => {
+    setQrGenerated(false);
+    setQrAssetDraft(null);
+    setQrDataUrl(null);
+    setSecurityResult(null);
+    setCodeId(null);
+  };
 
   // ========== QR DATA URL HANDLER ==========
   const handleQrDataUrlReady = useCallback((dataUrl) => {
@@ -300,7 +286,20 @@ export default function QrStudio({ initialTab = 'create' }) {
 
   // ========== GENERATE QR ==========
   const generateQR = async () => {
+    if (isScanning) return;
     const payload = buildQRPayload();
+    if (qrType === 'url' && payload) {
+      try {
+        if (!['https:', 'http:'].includes(new URL(payload).protocol)) throw new Error();
+      } catch {
+        toast.error('Enter a full URL starting with https:// or http://');
+        return;
+      }
+    }
+    if (payload && !qrDataUrl) {
+      toast.error('Wait for a valid preview or shorten the content.');
+      return;
+    }
     if (!payload) {
       toast.error("Please fill in required fields");
       return;
@@ -320,12 +319,13 @@ export default function QrStudio({ initialTab = 'create' }) {
         const staticResult = performStaticURLChecks(payload);
         const nlpResult = await performNLPAnalysis(payload);
         
-        const finalScore = Math.round(
+        const finalScore = Math.min(staticResult.score, Math.round(
           (nlpResult.domain_trust * 0.4) +
           (nlpResult.sentiment_score * 0.25) +
           (nlpResult.entity_legitimacy * 0.2) +
           (nlpResult.url_features * 0.15)
-        );
+        ));
+        if (!Number.isFinite(finalScore)) throw new Error('Scan did not return a valid score');
 
         combinedResult = {
           ...nlpResult,
@@ -352,9 +352,7 @@ export default function QrStudio({ initialTab = 'create' }) {
         }
       }
 
-      setQrGenerated(true);
       const newCodeId = `qr_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      setCodeId(newCodeId);
 
       const finalLogoUrl = await uploadLogoToServer();
 
@@ -387,6 +385,8 @@ export default function QrStudio({ initialTab = 'create' }) {
 
       const immutableHash = await generateSHA256(payload);
       
+      setQrGenerated(true);
+      setCodeId(newCodeId);
       setQrAssetDraft({
         id: newCodeId,
         title: qrType,
@@ -418,7 +418,8 @@ export default function QrStudio({ initialTab = 'create' }) {
         });
       }
 
-      toast.success("QR Code generated successfully!");
+      toast.success("QR code generated");
+      setActiveTab('preview');
     } catch (error) {
       console.error("QR generation error:", error);
       toast.error("QR generation failed");
@@ -441,10 +442,9 @@ export default function QrStudio({ initialTab = 'create' }) {
 
   // Navigate to preview
   const goToPreview = () => {
-    if (qrGenerated || buildQRPayload()) {
-      setActiveTab('preview');
-    } else {
-      toast.info('Generate a QR code first');
+    if (qrGenerated && qrAssetDraft) setActiveTab('preview');
+    else {
+      toast.info('Generate a code to see the final preview.');
       setActiveTab('create');
     }
   };
@@ -464,8 +464,13 @@ export default function QrStudio({ initialTab = 'create' }) {
     if (!preview) return;
     
     // Restore QR state from preview
-    setQrData(prev => ({ ...prev, url: preview.payload || '' }));
-    setQrType(preview.payload_type || 'url');
+    // A serialized event, SMS or vCard is not a URL. Preserve its exact payload on restore.
+    const kind = preview.payload_type || 'url';
+    const field = kind === 'url' ? 'url' : 'text';
+    setQrData(prev => ({ ...prev, [field]: preview.payload || '' }));
+    setQrType(field);
+    setSecurityResult(null);
+    setActiveTab('preview');
     setSize(preview.size || 512);
     setErrorCorrectionLevel(preview.error_correction || 'H');
     
@@ -493,7 +498,7 @@ export default function QrStudio({ initialTab = 'create' }) {
     setQrDataUrl(preview.image_data_url);
     
     toast.success('Preview loaded');
-  }, [customization]);
+  }, [customization, setActiveTab]);
 
   // Handle vault save from sidebar
   const handleSaveToVault = async (previewId) => {
@@ -522,38 +527,16 @@ export default function QrStudio({ initialTab = 'create' }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black">
-      {/* Background */}
-      <div className="fixed inset-0 z-0 opacity-20 pointer-events-none">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-30"></div>
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-blue-500/5 animate-pulse"></div>
-      </div>
-
+    <div className="min-h-screen bg-[#070f1d]">
       {/* Header */}
-      <div className="border-b border-cyan-500/20 glyph-glass-dark sticky top-0 z-50 shadow-2xl glyph-glow">
+      <div className="border-b border-slate-700 bg-[#0a1425]">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex flex-col space-y-2">
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent flex items-center gap-3">
-                <Zap className="w-10 h-10 text-cyan-400 glyph-pulse" />
-                GlyphLock QR Intelligence Platform
-              </h1>
-              <p className="text-sm sm:text-base text-gray-400 flex items-center gap-2">
-              <Shield className="w-4 h-4 text-purple-400" />
-              QR code creation with security scanning, steganography, and real-time threat detection.
-              </p>
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">QR Studio</h1>
+              <p className="text-sm sm:text-base text-slate-300">Create a scannable code or recover hidden text from a GlyphLock PNG.</p>
             </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="px-4 py-2 glyph-glass border border-cyan-500/50 rounded-lg glyph-glow">
-                <p className="text-xs text-cyan-300 font-semibold">90+ Payload Types</p>
-              </div>
-              <div className="px-4 py-2 glyph-glass border border-purple-500/50 rounded-lg">
-                <p className="text-xs text-purple-300 font-semibold flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
-                  Full Access
-                </p>
-              </div>
-            </div>
+            <a className="py-3 text-cyan-200 hover:underline" href="/InteractiveImageStudio">Open interactive images ↗</a>
           </div>
         </div>
       </div>
@@ -563,13 +546,13 @@ export default function QrStudio({ initialTab = 'create' }) {
           {/* Desktop Tabs */}
           <TabsList className="hidden lg:flex w-full mb-6 bg-black/40 backdrop-blur-md border-t-2 border-b-2 border-cyan-500/20 p-0 h-auto rounded-none">
             {[
-              { value: 'create', icon: Wand2, label: '01_Create' },
-              { value: 'customize', icon: Layers, label: '02_Customize' },
-              { value: 'preview', icon: Eye, label: '03_Preview' },
-              { value: 'stego', icon: Lock, label: '04_Stego' },
-              { value: 'security', icon: Shield, label: '05_Security' },
-              { value: 'analytics', icon: BarChart3, label: '06_Analytics' },
-              { value: 'bulk', icon: Upload, label: '07_Bulk' },
+              { value: 'create', icon: Wand2, label: 'Create' },
+              { value: 'customize', icon: Layers, label: 'Customize' },
+              { value: 'preview', icon: Eye, label: 'Preview' },
+              { value: 'stego', icon: Lock, label: 'Steganography' },
+              { value: 'security', icon: Shield, label: 'Security' },
+              { value: 'analytics', icon: BarChart3, label: 'Analytics' },
+              { value: 'bulk', icon: Upload, label: 'Bulk' },
             ].map((tab) => (
               <TabsTrigger
                 key={tab.value}
@@ -589,7 +572,7 @@ export default function QrStudio({ initialTab = 'create' }) {
                 { value: 'create', icon: Wand2, label: 'Create', num: '01' },
                 { value: 'customize', icon: Layers, label: 'Customize', num: '02' },
                 { value: 'preview', icon: Eye, label: 'Preview', num: '03' },
-                { value: 'stego', icon: Lock, label: 'Stego', num: '04' },
+                { value: 'stego', icon: Lock, label: 'Steganography', num: '04' },
                 { value: 'security', icon: Shield, label: 'Security', num: '05' },
                 { value: 'analytics', icon: BarChart3, label: 'Analytics', num: '06' },
                 { value: 'bulk', icon: Upload, label: 'Bulk', num: '07' },
@@ -598,6 +581,7 @@ export default function QrStudio({ initialTab = 'create' }) {
                 return (
                   <button
                     key={tab.value}
+                    aria-pressed={activeTab === tab.value}
                     onClick={() => setActiveTab(tab.value)}
                     className={`flex flex-col items-center justify-center px-4 py-2 whitespace-nowrap text-xs font-mono uppercase tracking-wider transition-all min-h-[52px] min-w-[80px] rounded-lg snap-center flex-shrink-0 ${
                       activeTab === tab.value
@@ -622,7 +606,7 @@ export default function QrStudio({ initialTab = 'create' }) {
           <TabsContent value="create">
             <div className="flex flex-col xl:flex-row gap-6 relative z-10">
               {/* Main Content */}
-              <div className="flex-1 space-y-6">
+              <fieldset disabled={isScanning} className="flex-1 min-w-0 space-y-6">
               {/* Security Alert */}
               {currentTypeConfig?.needsSecurity && (
                 <Alert className="bg-blue-500/10 border-blue-500/30">
@@ -633,66 +617,12 @@ export default function QrStudio({ initialTab = 'create' }) {
                 </Alert>
               )}
 
-              {/* Payload Type Selector */}
-              <Card className={GlyphCard.premium}>
-                <CardHeader className="border-b border-purple-500/20 pb-4">
-                  <CardTitle className="text-white flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-cyan-400" />
-                      Payload Type ({PAYLOAD_TYPES.length}+ Available)
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowPayloadSelector(!showPayloadSelector)}
-                      className="text-cyan-400"
-                    >
-                      {showPayloadSelector ? 'Collapse' : 'Expand'}
-                    </Button>
-                  </CardTitle>
-                </CardHeader>
-                {showPayloadSelector ? (
-                  <CardContent className="pt-4">
-                    <PayloadTypeSelector
-                      value={payloadType}
-                      onChange={(newType) => {
-                        setPayloadType(newType);
-                        const typeMapping = {
-                          'url': 'url', 'url_dynamic': 'url', 'url_timelock': 'url', 'url_geolock': 'url',
-                          'vcard': 'vcard', 'mecard': 'vcard', 'digital_card': 'vcard',
-                          'tap_call': 'phone', 'tap_text': 'sms', 'email_template': 'email',
-                          'wifi_config': 'wifi', 'data_json': 'text', 'data_base64': 'text'
-                        };
-                        if (typeMapping[newType]) setQrType(typeMapping[newType]);
-                      }}
-                    />
-                  </CardContent>
-                ) : (
-                  <CardContent className="pt-4">
-                    <div className="flex items-center gap-4 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
-                      {selectedPayloadType && (
-                        <>
-                          <div className="p-2 bg-cyan-500/20 rounded-lg">
-                            <selectedPayloadType.icon className="w-6 h-6 text-cyan-400" />
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-white">{selectedPayloadType.label}</h4>
-                            <p className="text-xs text-gray-400">{selectedPayloadType.description}</p>
-                          </div>
-                          {selectedPayloadType.premium && (
-                            <span className="ml-auto px-2 py-1 text-xs bg-cyan-500/20 text-cyan-400 rounded border border-cyan-500/50">Advanced</span>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </CardContent>
-                )}
-              </Card>
+              {/* Only offer formats with a working form and serializer. */}
 
               {/* Form + GL Preview - Side by Side Layout */}
               <div className="w-full flex flex-col lg:flex-row gap-6">
                 {/* Left: Payload Form Card */}
-                <div className="w-full lg:w-[540px]">
+                <div className="w-full lg:w-1/2 min-w-0">
                   <Card className={`${GlyphCard.premium} ${GlyphShadows.depth.lg}`}>
                     <CardHeader className="border-b border-purple-500/20">
                       <CardTitle className="text-white flex items-center justify-between">
@@ -704,9 +634,9 @@ export default function QrStudio({ initialTab = 'create' }) {
                     </CardHeader>
                     <CardContent className="space-y-6 pt-6">
                       {/* Mobile QR Type Selector */}
-                      <div className="lg:hidden">
-                        <Label className="text-white mb-2 block">QR Type</Label>
-                        <Select value={qrType} onValueChange={setQrType}>
+                      <div>
+                        <Label className="text-white mb-2 block">Code type</Label>
+                        <Select value={qrType} onValueChange={type=>{resetDraft(); setQrType(type);}}>
                           <SelectTrigger className="bg-gray-800 border-gray-700 text-white min-h-[48px]">
                             <SelectValue />
                           </SelectTrigger>
@@ -720,7 +650,8 @@ export default function QrStudio({ initialTab = 'create' }) {
                         </Select>
                       </div>
                       
-                      <QRTypeForm qrType={qrType} qrData={qrData} setQrData={setQrData} />
+                      <QRTypeForm qrType={qrType} qrData={qrData} setQrData={data=>{resetDraft(); setQrData(data);}} />
+                      <p className="text-xs leading-5 text-slate-300">Generating saves the code content. Use public information only. Keep passwords and sensitive records out of shared codes.</p>
 
                       {/* Size */}
                       <div className="touch-target-safe">
@@ -754,7 +685,7 @@ export default function QrStudio({ initialTab = 'create' }) {
                       {/* Generate Button */}
                       <Button
                         onClick={generateQR}
-                        disabled={isScanning}
+                        disabled={isScanning || !payloadNow || !qrDataUrl}
                         className={`${GlyphButton.primary} w-full ${GlyphShadows.neonCyan} min-h-[48px] flex items-center justify-center gap-2`}
                       >
                         {isScanning ? (
@@ -773,87 +704,17 @@ export default function QrStudio({ initialTab = 'create' }) {
                   </Card>
                 </div>
 
-                {/* Right: GL Preview Block */}
-                <div className="hidden lg:flex w-[520px] h-[330px] bg-white rounded-2xl shadow-2xl p-6 items-center justify-center relative overflow-hidden border border-gray-200">
-                  
-                  {/* GL WATERMARK / FRAME IMAGE */}
-                  <img
-                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6902128ac3c5c94a82446585/382879216_qrgl.png"
-                    alt="GlyphLock Frame"
-                    className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-                  />
-
-                  {/* QR CODE - Large and centered in lock area */}
-                  <div 
-                    className="absolute z-10 pointer-events-none"
-                    style={{ 
-                      top: '50%', 
-                      left: '68%', 
-                      transform: 'translate(-50%, -50%)',
-                      width: '120px',
-                      height: '120px'
-                    }}
-                  >
-                    <CanvasQrRenderer
-                      text={getCurrentPayload()}
-                      size={380}
-                      errorCorrectionLevel={errorCorrectionLevel}
-                      customization={customization}
-                      onDataUrlReady={(url) => {
-                        if (qrGenerated) {
-                          handleQrDataUrlReady(url);
-                        }
-                      }}
-                      className="w-full h-full"
-                    />
-                  </div>
-
-                  {/* Quick Nav Dropdown */}
-                  <div className="absolute top-3 left-3 z-20 group">
-                    <button className="p-1.5 bg-slate-800/80 backdrop-blur-sm rounded-full border border-purple-500/50 hover:border-cyan-400 transition-all">
-                      <svg className="w-3 h-3 text-cyan-400 transition-transform group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </button>
-                    <div className="absolute top-full left-0 mt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all bg-slate-900/95 backdrop-blur-sm rounded-lg border border-purple-500/30 p-2 min-w-[100px] shadow-xl">
-                      <button 
-                        onClick={() => setActiveTab('customize')}
-                        className="w-full text-left text-xs text-purple-300 hover:bg-purple-500/20 px-2 py-1 rounded flex items-center gap-2"
-                      >
-                        <Layers className="w-3 h-3" />
-                        Customize
-                      </button>
-                      <button 
-                        onClick={() => setActiveTab('preview')}
-                        className="w-full text-left text-xs text-cyan-300 hover:bg-cyan-500/20 px-2 py-1 rounded flex items-center gap-2"
-                      >
-                        <Eye className="w-3 h-3" />
-                        Preview
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Risk Indicator - Top Right */}
-                  {qrGenerated && (
-                    <div className="absolute top-3 right-3 z-20">
-                      <div className={`flex items-center gap-1 px-2 py-0.5 backdrop-blur-sm rounded-md border text-[10px] ${
-                        !securityResult || securityResult.final_score <= 20 
-                          ? 'bg-green-600/30 border-green-500/50 text-green-300' 
-                          : securityResult.final_score <= 50 
-                            ? 'bg-yellow-600/30 border-yellow-500/50 text-yellow-300' 
-                            : 'bg-red-600/30 border-red-500/50 text-red-300'
-                      }`}>
-                        <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                          !securityResult || securityResult.final_score <= 20 ? 'bg-green-400' 
-                            : securityResult.final_score <= 50 ? 'bg-yellow-400' : 'bg-red-400'
-                        }`} />
-                        {!securityResult || securityResult.final_score <= 20 ? 'Safe' : securityResult.final_score <= 50 ? 'Caution' : 'Risk'}
-                      </div>
-                    </div>
-                  )}
+                <div className="flex flex-1 min-w-0 flex-col items-center gap-4 rounded-2xl border border-slate-700 bg-slate-900 p-5">
+                  <h2 className="font-bold text-lg text-white">Design preview</h2>
+                  {payloadNow ? <div className="relative w-full max-w-[320px]">
+                    <CanvasQrRenderer text={payloadNow} size={size} errorCorrectionLevel={errorCorrectionLevel}
+                      customization={customization} onDataUrlReady={handleQrDataUrlReady} />
+                  </div> : <div className="grid min-h-[200px] place-items-center rounded-xl border border-dashed border-slate-600 p-8 text-center text-slate-300">Enter the required fields to preview your code.</div>}
+                  <Button type="button" variant="outline" className="bg-slate-800 text-cyan-200" onClick={()=>setActiveTab('customize')}>Customize design</Button>
+                  {securityResult && <span className="text-sm text-slate-200">Scan score {securityResult.final_score}/100 · {securityResult.final_score < 65 ? 'Blocked' : 'Checked'}</span>}
                 </div>
               </div>
-              </div>
+              </fieldset>
 
               {/* Preview Sidebar - Right Side */}
               {currentUser && (
@@ -1011,19 +872,22 @@ export default function QrStudio({ initialTab = 'create' }) {
 
           {/* ========== 03_PREVIEW TAB ========== */}
           <TabsContent value="preview">
-            <QrPreviewPanel
+            {qrAssetDraft && qrGenerated ? <QrPreviewPanel
               qrAssetDraft={qrAssetDraft}
               customization={customization}
               qrDataUrl={qrDataUrl}
-              qrPayload={getCurrentPayload()}
+              qrPayload={qrAssetDraft.payload}
               securityResult={securityResult}
               size={size}
               errorCorrectionLevel={errorCorrectionLevel}
-              qrType={qrType}
+              qrType={qrAssetDraft.title}
               codeId={codeId}
-              onRegenerate={generateQR}
+              onRegenerate={qrType===qrAssetDraft.title && !isScanning ? generateQR : undefined}
               onDataUrlReady={handleQrDataUrlReady}
-            />
+            /> : <div className="py-16 text-center text-slate-200">
+              <p>Generate a code to review and download the result.</p>
+              <Button className="mt-5 bg-cyan-200 text-slate-950 hover:bg-white" onClick={()=>setActiveTab('create')}>Create a QR code</Button>
+            </div>}
           </TabsContent>
 
           {/* ========== 04_STEGO TAB ========== */}
@@ -1038,10 +902,11 @@ export default function QrStudio({ initialTab = 'create' }) {
                 </CardHeader>
                 <CardContent className="pt-6">
                   <p className="text-gray-400 mb-6">
-                    Hide QR data within images or extract hidden data. Uses LSB (Least Significant Bit) encoding.
+                    Hide the text of a QR code inside a PNG or extract it here. This layer is not encrypted. Avoid private information.
                   </p>
                   <SteganographicQR 
-                    qrPayload={getCurrentPayload()} 
+                    qrPayload={qrAssetDraft?.payload}
+                    onCreate={()=>setActiveTab('create')}
                     qrGenerated={qrGenerated && (!securityResult || securityResult.final_score >= 65)}
                     onEmbedded={handleStegoEmbedded}
                   />
@@ -1073,10 +938,7 @@ export default function QrStudio({ initialTab = 'create' }) {
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-300">Risk Assessment</Label>
-                        <QrSecurityBadge
-                          riskScore={qrAssetDraft.riskScore || 0}
-                          riskFlags={qrAssetDraft.riskFlags || []}
-                        />
+                        {securityResult ? <QrSecurityBadge riskScore={100-securityResult.final_score} riskFlags={qrAssetDraft.riskFlags || []} /> : <p className="text-slate-300">No current scan.</p>}
                       </div>
                     </>
                   ) : (
