@@ -11,6 +11,8 @@ export default function SystemLayerRail({ layers, modules, activeLayer, onSelect
       <div className="mb-3 flex items-center justify-between px-1">
         <span className="font-mono text-[9px] tracking-[.2em] text-white/35">LAYER CHAIN</span>
         <button
+          aria-label={autoPlay ? 'Pause tour' : 'Play tour'}
+          aria-pressed={autoPlay}
           onClick={onToggleAutoPlay}
           className="rounded-full border border-white/15 bg-white/[.04] px-2.5 py-1 font-mono text-[8px] tracking-[.16em] text-slate-300 transition-colors hover:border-cyan-300/50 hover:text-cyan-200"
         >
