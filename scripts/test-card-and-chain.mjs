@@ -10,7 +10,7 @@ function endpoint(name,{client={},fetch=()=>{throw Error('Unexpected network acc
   let handler;
   const context=vm.createContext({crypto, Request, Response, URL, TextEncoder, TextDecoder, AbortSignal, fetch, btoa, atob,
     Deno:{serve:fn=>{handler=fn;},env:{get:()=>key}},exports:{}});
-  vm.runInContext(compile(source('shared/blockchainProof.ts')),context);
+  vm.runInContext('(function(exports){'+compile(source('shared/blockchainProof.ts'))+'})(exports)',context);
   const shared=context.exports;
   context.exports={};
   context.require=name=>name.includes('blockchainProof')?shared:{createClientFromRequest:()=>client};
