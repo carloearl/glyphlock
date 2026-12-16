@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildFieldCargo } from './fieldCargo';
 import { FIELD_JOBS } from './chapters.mjs';
+import { createCrossing, bearing } from './crossing';
 import { groundHeight } from '../world';
 
 // The two pads share one charge. Crossing the arena earns one tactical effect per regular wave.
@@ -39,6 +40,7 @@ export function createFieldRelay(engine) {
     halo.rotation.x = -Math.PI / 2;
     pads.push({ id, node, crystal, halo, post });
   }
+  let crossing=null;
   let cargo = null;
   let cargoWorld = 0;
   let held = 0,
@@ -47,6 +49,8 @@ export function createFieldRelay(engine) {
     leg = 0,
     job = null;
   function place(wave, boss, assignment = 0) {
+    crossing?.dispose();
+    crossing=null;
     leg = 0;
     job = FIELD_JOBS[assignment - 1];
     const pickup = pads[0];
@@ -105,22 +109,26 @@ export function createFieldRelay(engine) {
         }
       pads[0].node.visible = true;
       pads[1].node.visible = false;
+      crossing=createCrossing(engine,group,world,pads);
     }
   }
   function info() {
     if (!job) return null;
-    const pad = pads[leg],
-      d = Math.round(Math.hypot(engine.pos.x - pad.node.position.x, engine.pos.z - pad.node.position.z));
+    const stage=crossing?.info();
+    if(stage)return stage;
+    const pad=pads[leg], total=(crossing?.steps||0)+2;
     return {
-      step: leg + 1,
-      total: 2,
+      step: leg?total:1,
+      total,clue:crossing?.clue(),
       title: job.name,
-      hint: (leg ? 'Reach the amber ' + job.returnTo : 'Reach the green ' + job.item) + ' · ' + d + ' m',
+      hint: (leg ? 'Reach the amber ' + job.returnTo : 'Reach the green ' + job.item) + ' · ' + bearing(engine,pad.node.position),
       pct: Math.min(1, held / 1.6),
     };
   }
   function update(dt) {
     if (!group.visible || spent || (!job && engine.mode === 'training')) return;
+    crossing?.update(dt);
+    if(job&&leg===1&&!pads[1].node.visible)return;
     let near = null;
     for (const p of pads) {
       if (!p.node.visible) continue;
@@ -149,12 +157,11 @@ export function createFieldRelay(engine) {
     if (held < 1.6) return;
     if (job && leg === 0) {
       pads[0].node.visible = false;
-      pads[1].node.visible = true;
+      crossing.start();
       leg = 1;
       held = 0;
       active = '';
       engine.sfx.ability();
-      engine.fx('note', { text: 'Recovered · take it to the amber pad' });
       engine.emitState();
       return;
     }
@@ -193,8 +200,10 @@ export function createFieldRelay(engine) {
     update,
     pads,
     group,
+    get crossing(){return crossing;},
     info,
     dispose() {
+      crossing?.dispose();
       group.removeFromParent();
       cargo?.dispose();
       resources.forEach((r) => r.dispose());

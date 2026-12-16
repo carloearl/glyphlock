@@ -233,6 +233,7 @@ export default function Hud({ stats, engine, mobile }) {
             <span className="shrink-0 font-mono tabular-nums" style={{ color: accent }}>{training.step}/{training.total}</span>
             <span>{training.hint}</span>
           </div>
+          {training.clue&&<div className="text-center text-[10px] text-amber-200">{training.clue}</div>}
           {training.pct > 0 && <div className="mt-1 h-0.5 rounded bg-white/20"><div className="h-full rounded" style={{ width: `${training.pct * 100}%`, backgroundColor: accent }} /></div>}
         </div>
       )}

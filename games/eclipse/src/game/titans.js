@@ -78,8 +78,15 @@ export const MOUNTS = {
   },
 };
 export const MODULES = { fins: 'Cooling fins', plating: 'Hull plating', servo: 'Stride servos' };
+export const FINISHES = {
+  base: {name:'Foundry',color:'#716c61'},
+  tide: {name:'Midnight rescue',color:'#336275',coat:0x2b5867,trim:0xb85e28},
+  pearl: {name:'Ivory oath',color:'#cec8ad',coat:0xc1bba3,trim:0x455265},
+  cinder: {name:'Cinder red',color:'#9e392b',coat:0x9e392b,trim:0x3e3439},
+};
 export function loadTitan(raw = {}) {
   return {
+    finish: Object.hasOwn(FINISHES, raw?.finish) ? raw.finish : 'base',
     frame: Object.hasOwn(CHASSIS, raw?.frame) ? raw.frame : 'cairn',
     mount: Object.hasOwn(MOUNTS, raw?.mount) ? raw.mount : 'spindle',
     module: Object.hasOwn(MODULES, raw?.module) ? raw.module : 'fins',
@@ -89,7 +96,7 @@ export function createTitanModel(config) {
   const spec = CHASSIS[config.frame];
   // Astra's hard-surface walker (titanArt.js). The block model below stays as a fallback.
   try {
-    const walker = buildWalker(config, spec);
+    const walker = buildWalker(config, spec, FINISHES[config.finish]);
     walker.root.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = true;
@@ -289,6 +296,7 @@ export class TitanDrop {
     return true;
   }
   update(dt) {
+    this.art.tick?.(this.e.time);
     const left = Math.max(0, this.landsAt - this.e.time);
     if (!this.piloted && left > 0) this.art.root.position.y = this.floor + 10 * (left / 1.25) ** 2;
     else if (!this.piloted)

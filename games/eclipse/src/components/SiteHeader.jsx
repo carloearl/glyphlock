@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import EclipseMark from '@/components/EclipseMark';
 
 const NAV = [
-  { to: '/', label: 'Deck' },
+  { to: '/play?station=hub', label: 'Tower' },
   { to: '/leaderboard', label: 'Ranks' },
 ];
 
@@ -32,7 +32,7 @@ export default function SiteHeader() {
             </Link>
           ))}
           <Link
-            to="/play"
+            to="/play?station=party"
             className="ml-1 rounded-full bg-[#ffb254] px-4 py-2 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#0a0a0a] transition hover:bg-[#ffc477] active:scale-[0.97] sm:text-[11px]"
           >
             Campaign

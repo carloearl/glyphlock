@@ -1,0 +1,21 @@
+.walker-workshop{margin:12px 0 16px;background:#0e171d;color:#ecf3f6;border:1px solid #b1cfda38;padding:12px;position:relative;overflow:hidden;text-align:left;width:100%}
+.walker-workshop summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:14px}
+.walker-workshop summary small{font-size:10px;display:block;color:#c7d1d7;letter-spacing:.03em}
+.walker-workshop summary span:first-of-type{flex:1}
+.walker-workshop summary img{width:72px;height:54px;object-fit:contain}
+.walker-studio{height:clamp(220px,33vh,376px);position:relative;isolation:isolate;overflow:hidden;background:repeating-linear-gradient(90deg,#c5e2ef0a 0 1px,transparent 1px 38px),repeating-linear-gradient(0deg,#c5e2ef0a 0 1px,transparent 1px 38px),radial-gradient(ellipse at 50% 46%,#557385,#193342 48%,#0a111a 88%);margin:14px -12px 0}
+.walker-studio:before{content:"";position:absolute;border:1px solid #84d2f340;background:radial-gradient(#010508b0,transparent 64%);box-shadow:0 0 16px #66bad21a,inset 0 0 30px #62e4ff24;bottom:1%;left:14%;width:72%;height:21%;border-radius:100%;z-index:-1}
+.walker-studio canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.walker-controls{position:absolute;right:7px;bottom:8px;display:flex;gap:4px}
+.walker-workshop .walker-controls button{font-size:18px;border:1px solid #ffffff40;width:34px;height:34px;background:#071019d9}
+.walker-frames,.walker-switch{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.walker-workshop .walker-frames button,.walker-workshop .walker-switch button{flex:1 1 65px;font:600 11px system-ui;background:#192934;border:1px solid #45627369;padding:9px 4px;color:#b7c9d4;line-height:1.35}
+.walker-workshop button[aria-pressed=true]{background:#314252;border-color:var(--frame);color:white;box-shadow:inset 0 -2px var(--frame)}
+.walker-workshop .walker-switch i{display:inline-block;width:13px;height:10px;margin-right:5px;border:1px solid #ffffff47}
+.walker-stats{display:flex;gap:6px;align-items:center;color:#b6c8ce;font:11px monospace;flex-wrap:wrap;margin:10px 0}
+.walker-stats b{color:var(--frame);text-transform:uppercase}
+.walker-stats span{margin-left:auto}
+.walker-workshop fieldset{padding:0;border:none;margin-top:12px}
+.walker-workshop legend{color:#91aab8;letter-spacing:.14em;text-transform:uppercase;font:10px monospace}
+.walker-workshop button:hover{filter:brightness(1.3)}
+.walker-workshop button:focus-visible{outline:2px solid #fcbd67}

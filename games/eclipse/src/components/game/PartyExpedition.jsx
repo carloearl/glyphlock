@@ -37,6 +37,7 @@ const CHAPTER_FILMS = {
   home: ['fall-dunes'],
 };
 import { COMPANIONS, companionMove } from '@/game/party/companions.mjs';
+import { CASES } from '@/game/story/signals.mjs';
 import { advanceReel, dueReel, REELS, FIELD_JOBS } from '@/game/story/chapters.mjs';
 import { DOCTRINES, fitDoctrine, OBJECTIVES, objectiveAt, operationAt } from '@/game/story/operations.mjs';
 import { loadProgress, saveProgress } from '@/game/progression';
@@ -300,7 +301,7 @@ export default function PartyExpedition({ engine, operator, onLeave, onFieldJob 
                 ? 'After the return · Dispatch ' + op.serial
                 : boss
                   ? 'Warden encounter'
-                  : 'Field encounter'}
+                  : 'The Ninth Car · Field operation'}
             </span>
             <h2>{finished ? objective.name : mission}</h2>
             <p>
@@ -312,6 +313,16 @@ export default function PartyExpedition({ engine, operator, onLeave, onFieldJob 
                     '. Your team has one more contact to break in this sector.'
                   : chapter.brief}
             </p>
+            {!finished&&<div className="pe-fieldjob">
+              {save.fieldJobs?.[Math.floor(stage/2)+1]?
+                <span>Recovery assignment complete · {CASES[Math.floor(stage/2)].report}</span>:
+                <button type="button" onClick={()=>onFieldJob(Math.floor(stage/2)+1)}
+                  style={{backgroundImage:'linear-gradient(90deg,#07131ff7,#07131f77), url(/story/'+REELS[Math.floor(stage/2)].plate+'.webp)'}}>
+                  <small>FIRST PERSON  /  +2 SALVAGE</small>
+                  <strong>{FIELD_JOBS[Math.floor(stage/2)].name}</strong>
+                  <small>{CASES[Math.floor(stage/2)].brief}</small>
+                </button>}
+            </div>}
             <p className="pe-goal">
               <strong>{objective.name}.</strong> {objective.detail}
             </p>
@@ -385,18 +396,6 @@ export default function PartyExpedition({ engine, operator, onLeave, onFieldJob 
                   </button>
                 ))}
               </details>
-            )}
-            {!finished && (
-              <div className="pe-fieldjob">
-                {save.fieldJobs?.[Math.floor(stage / 2) + 1] ? (
-                  <span>Recovery assignment complete · crew supplies delivered</span>
-                ) : (
-                  <button onClick={() => onFieldJob(Math.floor(stage / 2) + 1)}>
-                    <strong>{FIELD_JOBS[Math.floor(stage / 2)].name}</strong>
-                    <small>First-person field assignment · 2 salvage</small>
-                  </button>
-                )}
-              </div>
             )}
             <details className="story-journal">
               <summary>Field journal · Replay scenes</summary>

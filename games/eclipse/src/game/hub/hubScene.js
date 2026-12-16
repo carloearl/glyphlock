@@ -7,7 +7,7 @@ import { buildMeridianCore, groundShade } from './meridianCore';
 import { pbrSurface } from '../story/materials';
 import { studioEnv } from '../gunskin';
 import { createHubAudio } from './hubAudio';
-import { dressEnemy } from '../armor';
+import { vestments } from '../regalia';
 import { addMeridianArchitecture } from './meridianArchitecture';
 
 /*
@@ -17,11 +17,14 @@ import { addMeridianArchitecture } from './meridianArchitecture';
  * loop while it is mounted, the same way the story campaign's field does.
  */
 
+import { towerLife, FACILITIES } from './towerLife';
+
 export const KIOSKS = [
   { id: 'armory', name: 'Armory', line: 'Gear and loadouts', color: 0xffb254, angle: 0 },
   { id: 'forge', name: 'Forge', line: 'Tune and break down gear', color: 0xff6f4f, angle: Math.PI / 2 },
   { id: 'exchange', name: 'Exchange', line: 'Trade with other players', color: 0x6fd7ff, angle: Math.PI },
   { id: 'gate', name: 'Launch Gate', line: 'Campaign, runs and titans', color: 0x9dff8a, angle: (3 * Math.PI) / 2 },
+  ...FACILITIES,
   { id: 'vault', name: 'Vault', line: 'Store and retrieve gear', color: 0xe2ca98, angle: Math.PI / 4 },
 ];
 
@@ -111,7 +114,7 @@ export function figure(color, modelKey = 'trooper') {
   const root = new THREE.Group();
   const owned = [];
   const asset = cloneModel(modelKey, { ownMaterials: true });
-  let mixer = null;
+  let mixer = null, regalia = null;
   if (asset) {
     root.add(asset.object);
     asset.materials.forEach((m) => {
@@ -125,8 +128,7 @@ export function figure(color, modelKey = 'trooper') {
       if (/sword/i.test(o.name)) o.visible = false;
     });
     if (modelKey === 'trooper') {
-      const armor = color === 0x70e3ce || color === OP_COLORS.phantom ? 'phantom' : color === OP_COLORS.aegis ? 'aegis' : 'vanguard';
-      dressEnemy(asset.object, { armor, emissive: color }, asset.size?.y || 1.8);
+      regalia = vestments(asset,color,color === 0xa1baff || color === OP_COLORS.aegis || color === OP_COLORS.vanguard);
     }
     mixer = new THREE.AnimationMixer(asset.object);
     const idle = findClip(asset.animations, 'Idle', 'Idle_Gun_Pointing', 'Walk');
@@ -154,8 +156,10 @@ export function figure(color, modelKey = 'trooper') {
     },
     update(dt) {
       mixer?.update(dt);
+      regalia?.update(dt);
     },
     dispose() {
+      regalia?.dispose();
       root.removeFromParent();
       mixer?.stopAllAction();
       if (asset) {
@@ -170,7 +174,11 @@ export function figure(color, modelKey = 'trooper') {
   };
 }
 
-export function mountHub(engine, { onNear, tuning } = {}) {
+/**
+ * @param {any} engine
+ * @param {{onNear?:(id:string|null)=>void, tuning?:object, progress?:object, config?:object, onFind?:(id:string)=>void}} [options]
+ */
+export function mountHub(engine, { onNear, tuning, progress, config, onFind } = {}) {
   const e = engine;
   e.pause?.();
   const renderer = e.renderer;
@@ -325,6 +333,7 @@ export function mountHub(engine, { onNear, tuning } = {}) {
   docked.object.rotation.y = -.63;
   berth.add(docked.object);
   shade(berth, 12, 9);
+  const life=towerLife(scene,keep,shade,progress,config,onFind);
   // Kiosks
   const kiosks = KIOSKS.map((k) => {
     const g = new THREE.Group();
@@ -332,6 +341,15 @@ export function mountHub(engine, { onNear, tuning } = {}) {
     const z = Math.cos(k.angle) * KIOSK_RADIUS;
     g.position.set(x, 0, z);
     g.rotation.y = k.angle + Math.PI;
+    if (FACILITIES.includes(k)) {
+      life.station(g,k.id);
+      const sign=labelSprite(k.name,k.line,k.color);
+      sign.position.set(0,k.id==='dock'?7.35:4.35,0);
+      sprites.push(sign);
+      g.add(sign);
+      scene.add(g);
+      return {...k,group:g,vendor:null,pos:new THREE.Vector2(x,z),front:new THREE.Vector2(x*.78,z*.78)};
+    }
     const marker = glowMat(k.color);
     const canopy = district.canopy(k.color);
     g.add(canopy);
@@ -473,9 +491,10 @@ export function mountHub(engine, { onNear, tuning } = {}) {
       const dx = me.x - k.pos.x;
       const dz = me.z - k.pos.y;
       const d = Math.hypot(dx, dz);
-      if (d < 2.6) {
-        me.x = k.pos.x + (dx / Math.max(d, 0.001)) * 2.6;
-        me.z = k.pos.y + (dz / Math.max(d, 0.001)) * 2.6;
+      const clearance = k.id==='dock'?3.35:2.6;
+      if (d < clearance) {
+        me.x = k.pos.x + (dx / Math.max(d, 0.001)) * clearance;
+        me.z = k.pos.y + (dz / Math.max(d, 0.001)) * clearance;
       }
     });
   }
@@ -528,6 +547,7 @@ export function mountHub(engine, { onNear, tuning } = {}) {
     halo2.rotation.z = -clock * 0.4;
     beacon.intensity = 26 + Math.sin(clock * 2) * 6;
     district.update(clock);
+    life.update(clock,me);
     docked.object.position.y = 3.48 + .13 * Math.sin(clock * 1.2);
     docked.object.rotation.z = .024 * Math.sin(clock * .72);
     puffs.rotation.y = clock * 0.004;
@@ -561,6 +581,7 @@ export function mountHub(engine, { onNear, tuning } = {}) {
     crew.forEach((f) => f.dispose());
     for (const peer of peers.values()) peer.f.dispose();
     peers.clear();
+    life.dispose();
     look.dispose();
     renderer.shadowMap.needsUpdate = true;
     sprites.forEach((s) => s.userData.dispose?.());
@@ -573,6 +594,13 @@ export function mountHub(engine, { onNear, tuning } = {}) {
     update,
     dispose,
     setPeers,
+    refit:life.refit,
+    visit(id) {
+      const k=kiosks.find(it=>it.id===id);
+      if(!k)return;
+      const r=k.id==='dock'?7:9.6;
+      Object.assign(me,{x:Math.sin(k.angle)*r,z:Math.cos(k.angle)*r,yaw:k.angle+Math.PI,pitch:k.id==='dock'?.17:.06});
+    },
     setMove(mx, mz) {
       input.mx = Math.max(-1, Math.min(1, mx));
       input.mz = Math.max(-1, Math.min(1, mz));

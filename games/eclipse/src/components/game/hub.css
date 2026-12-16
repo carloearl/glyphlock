@@ -106,3 +106,35 @@
 .hub-music-pop { position: absolute; top: 46px; left: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(6, 10, 18, 0.9); font-size: 12px; white-space: nowrap; }
 .hub-music-pop input { width: 120px; accent-color: #93e9ca; }
 .hub-music-pop button { padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: #fff; font-size: 12px; }
+
+.hub-quick button { background:#0c1825e6; border-radius:3px; border:1px solid #ecf5fe30; border-bottom:2px solid var(--accent); font-size:12px; padding:5px 10px; }
+.hub-quick button:hover,.hub-quick button:focus-visible { color:var(--accent); background:#061321 }
+.hub-title {padding:5px 10px; background:#0b1929c9; border-left:2px solid #ffc178;}
+.hub-discovery {position:absolute;bottom:22%;left:50%;transform:translateX(-50%);text-align:center;padding:14px 20px;color:#ffe0ae;background:#0b1625e6;border-block:1px solid #ebac6c;letter-spacing:1px}
+.hub-sheet {z-index:5;background:linear-gradient(145deg,#132337f7,#060e18f7)}
+.hub-sheet-body {overscroll-behavior:contain;}
+.fare {font-size:14px;line-height:1.45;color:#c9d7e7}
+.fare header {padding:50px 14px 12px;background:linear-gradient(15deg,#081321,#08132122),url('/story/ninth-car.webp') center 35% /cover}
+.fare h3 {color:#fff;font-size:26px;font-weight:700;margin:0}
+.fare small {color:#fed59c;letter-spacing:.16em;font-size:10px}
+.fare p {margin:12px 0}
+.fare section {padding:12px 3px;border-bottom:1px solid #eef6ff29}
+.fare nav,.fare-pad {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.fare b {display:block;color:#fff0d8;font-size:15px;margin-bottom:3px}
+.fare button {font-size:14px;background:#95bad214;border:1px solid #95bad249;width:100%;padding:10px;color:inherit;min-height:43px;margin:4px 0}
+.fare>button {text-align:left}
+.fare button:disabled {opacity:.62;cursor:default}
+.fare button[aria-pressed=true],.fare button:enabled:hover {background:#66e1d51c;border-color:#68d2c7;color:#bafdf9}
+.fare output {display:block;font:36px monospace;text-align:center;padding:12px;color:#fcd592}
+@media(max-width:1100px){.hub-quick{left:10px;top:calc(64px + env(safe-area-inset-top));justify-content:start;max-width:none;overflow:auto;flex-wrap:nowrap;scrollbar-width:thin}.hub-quick button{flex-shrink:0}}
+@media(max-width:620px){.hub-help{width:90%;white-space:normal;text-align:center}.hub-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.hub-quick button{font-size:11px;line-height:1.15;padding:3px 1px}.hub-title strong{font-size:12px}.hub-title{padding:4px}.hub-title span{font-size:10px}.hub-top{gap:5px}}
+@media(max-height:490px){.hub-quick{left:49%;top:10px;display:flex;overflow-x:auto}.hub-quick button{padding-inline:8px}}
+.operator-studio .walker-studio{margin-top:-12px;height:clamp(245px,42vh,410px)}
+.crew-title{padding-top:11px;color:#b7c9d4;font-size:13px}
+.crew-title span{color:#ffcd91;font-size:15px;font-weight:bold;text-transform:uppercase;letter-spacing:.11em}
+.fare .route-sheet{background:linear-gradient(90deg,#0e1928f5,#0e192878) center/cover;padding:14px;margin-top:9px;color:#f5f7ff}
+.fare .route-sheet button{background:#0b1422df;border-color:#ffbc77;color:#ffdbb6;text-align:left}
+.fare .route-sheet small{display:block;margin:5px 0}
+@media(min-width:980px){.hub-sheet[data-station=dock]{width:min(69vw,850px);justify-content:center}}
+@media(min-width:660px) and (max-height:490px){.hub-sheet[data-station=dock]{top:0;max-height:100%;background:#08111c}.hub-sheet[data-station=dock] .hub-sheet-head{padding-block:5px;align-items:center}.hub-sheet[data-station=dock] h2{font-size:14px}.hub-sheet[data-station=dock] .hub-sheet-head p{display:none}.hub-sheet-body{padding-block:0 12px}.hub-sheet .walker-workshop{margin:0;padding-block:6px}.hub-sheet .walker-bay{height:calc(100dvh - 116px)}.hub-quick{left:37%;display:grid;grid-template-columns:repeat(4,1fr)}}
+@media(min-width:660px) and (max-height:490px),(min-width:980px){.hub-sheet .walker-bay{display:grid;grid-template-columns:1.08fr 1fr;gap:18px;align-items:stretch;margin-top:8px}.hub-sheet .walker-bay .walker-studio{margin:0;height:100%}.hub-sheet .walker-fit{min-height:0;overflow-y:auto;padding-right:3px}.hub-sheet .walker-workshop{background:#0a1520}}

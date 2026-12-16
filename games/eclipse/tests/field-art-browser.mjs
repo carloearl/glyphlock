@@ -75,9 +75,37 @@ try {
     }
     const result = await engine.evaluate(e => {
       const [pickup, receiver] = e.relay.pads;
+      const route=e.relay.crossing;
+      e.pos.copy(route.secret.position);
+      e.relay.update(.05);
+      if(route.secret.visible)throw Error('Fare not collected');
       e.pos.copy(pickup.node.position);
       for (let tick = 0; tick < 17; tick++) e.relay.update(0.1);
-      const transferred = !pickup.node.visible && receiver.node.visible && e.relay.info().step === 2;
+      if(pickup.node.visible||receiver.node.visible||e.relay.info().step!==2)throw Error('Assignment skipped');
+      const hold=pos=>{e.pos.copy(pos);for(let t=0;t<17;t++)e.relay.update(.1);};
+      if(e.fieldJob===5){
+        hold(route.nodes[0].g.position);
+        if(e.relay.info().step!==2)throw Error('Lock released without Titan');
+        e.time+=2;
+        e.pos.copy(e.titan.art.root.position);
+        e.titan.toggle();
+        if(!e.titan.piloted)throw Error('No pilot');
+      }
+      if(e.fieldJob===2||e.fieldJob===3){
+        hold(route.nodes[0].g.position);
+        if(receiver.node.visible)throw Error('Decoy accepted');
+        hold(route.nodes[e.fieldJob-1].g.position);
+      }else{
+        hold(route.nodes[0].g.position);
+        if(e.fieldJob===1||e.fieldJob===4){
+          e.pos.copy(pickup.node.position);
+          e.relay.update(50);
+          if(e.relay.info().step!==2)throw Error('Timer did not reset');
+          hold(route.nodes[0].g.position);
+        }
+        hold(route.nodes[1].g.position);
+      }
+      const transferred=receiver.node.visible&&e.relay.info().step===e.relay.info().total;
       e.pos.copy(receiver.node.position);
       for (let tick = 0; tick < 17; tick++) e.relay.update(0.1);
       return transferred && !e.relay.group.visible;
@@ -85,6 +113,7 @@ try {
     assert(result, job.item + ' did not transfer to extraction');
     await page.getByText(/Recovery assignment complete/).waitFor();
     assert.equal(saved.progress.partyExpedition.fieldJobs[world], true);
+    assert.equal(saved.progress.meridian.marks['field'+world],true);
     console.log('PASS ' + job.item + ' in ' + REELS[index].plate + ' · decoded cover, cargo, horizon and saved recovery');
     await engine.dispose();
   }

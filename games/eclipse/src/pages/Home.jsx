@@ -8,8 +8,9 @@ import { loadProfile } from '@/lib/playerProfile';
 import { usePlayer } from '@/lib/eclipseAccount';
 import { base44 } from '@/api/base44Client';
 import { enterFullscreen, isTouchDevice } from '@/lib/fullscreen';
-import { wavePlan } from '@/game/waves';
-import { WORLDS, WAVES_PER_LEVEL } from '@/game/campaign';
+import { CASES,discovered,routeDone } from '@/game/story/signals.mjs';
+import { REELS } from '@/game/story/chapters.mjs';
+import { WORLDS } from '@/game/campaign';
 import { PRIMARIES, SIDEARM } from '@/game/weapons';
 
 const hex = (n) => `#${(n ?? 0).toString(16).padStart(6, '0')}`;
@@ -71,7 +72,6 @@ export default function Home() {
       .finally(() => setBoardLoading(false));
   }, []);
 
-  const waves = Array.from({length: WAVES_PER_LEVEL},(_,i)=>({n:i+1,plan:wavePlan(i+1,1)}));
   const guns = [SIDEARM, ...Object.values(PRIMARIES)].filter(Boolean);
 
   return (
@@ -79,25 +79,27 @@ export default function Home() {
       <SiteHeader />
 
       <section className="relative isolate overflow-hidden bg-[#0c1921]">
-        <img className="absolute inset-0 -z-20 h-full w-full object-cover object-center" src="/story/corona-watch.webp" alt="The Corona Array and its last passenger train before the eclipse" fetchPriority="high"/>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/55 to-black/10"/>
-        <div className="relative mx-auto max-w-6xl px-5 pb-5 pt-8 sm:pt-16">
-          <p className="font-mono text-[10px] uppercase tracking-[.18em] text-[#ffce8c]">{WORLDS.length} worlds · {WAVES_PER_LEVEL} waves per world · 4 playable Titans</p>
-          <h1 className="mt-3 font-heading text-[clamp(3.7rem,12vw,9.5rem)] font-bold uppercase leading-[.85] tracking-[-.045em]">Project<br/>Eclipse</h1>
-          <p className="mt-3 max-w-sm font-heading text-base leading-tight text-white/90">At 12:04 the sun stops over Corona Watch. You have one live feeder, a runaway train, and a medic calling from a stalled lift.</p>
-          <div className="mt-5 flex flex-wrap items-stretch gap-2">
+        <img className="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center] sm:object-center" src="/story/ninth-car.webp" alt="A hooded rail pilot and Titan keep watch over the ninth carriage during the eclipse" fetchPriority="high"/>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/35 to-transparent"/>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07080a] via-transparent to-black/10"/>
+        <div className="relative mx-auto max-w-6xl px-5 pb-5 pt-[clamp(1.25rem,calc(25vh-5.5rem),6rem)]">
+          <p className="font-mono text-[10px] uppercase tracking-[.18em] text-[#ffce8c]">The Ninth Car  /  05 chapters  /  04 Titans</p>
+          <h1 className="mt-3 font-heading text-[clamp(3.6rem,10.4vw,9rem)] font-bold uppercase leading-[.9] tracking-[-.045em] drop-shadow-lg"><span className="mb-1 block text-[.32em] tracking-[.44em]">Project</span>Eclipse</h1>
+          <p className="mt-3 max-w-sm font-heading text-base leading-tight text-white/90">At 12:04 the sun stopped. Eight carriages made it home. The ninth is still calling for a pilot.</p>
+          <div className="mt-8 flex max-w-xl flex-wrap items-stretch gap-2">
             <Deploy />
             <Link to="/play?station=hub" className="inline-flex items-center border border-white/60 bg-black/50 px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-white">Enter hub</Link>
             <Link to="/play?station=skirmish" className="inline-flex items-center border border-[#bcd6a5]/70 bg-[#182a21]/90 px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-[#e3f6d7]">Quick skirmish</Link>
+            <Link to="/play?station=archive" className="inline-flex items-center border border-[#76ede2]/60 bg-black/65 px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-[#b1fbf4]">Field route</Link>
             <Link to="/play?station=hub&opening=replay" className="inline-flex items-center border border-white/60 bg-black/50 px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-white">Replay opening trailer</Link>
             <Link to="/play?station=hangar" className="inline-flex items-center border border-white/60 bg-black/50 px-4 py-3 font-heading text-xs font-bold uppercase tracking-wider text-white">Titan hangar</Link>
             <ShareLink className="justify-center bg-black/55" />
           </div>
           <dl className="mt-10 grid grid-cols-3 border-y border-white/10">
             {[
-              { label: 'Your best', value: profile.bestScore.toLocaleString() },
-              { label: 'Best wave', value: profile.bestWave },
-              { label: 'Runs', value: profile.runs },
+              {label:'Fares found',value:discovered(playerData?.progress).length+' / 14'},
+              {label:'Field missions',value:CASES.filter((_,i)=>routeDone(playerData?.progress,i+1)).length+' / 5'},
+              {label:'Skirmish best',value:profile.bestScore.toLocaleString()},
             ].map((stat, i) => (
               <div key={stat.label} className={`py-4 ${i ? 'border-l border-white/10 pl-4' : ''}`}>
                 <dd className="font-mono text-lg tabular-nums text-white sm:text-2xl">{stat.value}</dd>
@@ -109,23 +111,15 @@ export default function Home() {
       </section>
 
       <main className="mx-auto max-w-6xl space-y-16 px-5 pb-20">
-        {/* ── Opening campaign ──────────────────────────────────────────────── */}
         <section>
-          <SectionLabel n="01">Eclipse Valley · Campaign encounters</SectionLabel>
-          <ol className="mt-4">
-            {waves.map(({n, plan}) => {
-              const boss = n === WAVES_PER_LEVEL;
-              return (
-                <li
-                  key={n}
-                  className={`grid grid-cols-[2.6rem_1fr] items-baseline gap-x-3 border-b border-white/[0.08] py-3.5 sm:grid-cols-[4rem_14rem_1fr] ${boss ? 'text-[#ffb254]' : ''}`}
-                >
-                  <span className="font-mono text-[11px] tabular-nums text-white/35">{String(n).padStart(2, '0')}</span>
-                  <span className="font-heading text-lg font-bold uppercase tracking-[0.02em] sm:text-xl">{plan.name}</span>
-                  <span className="col-start-2 mt-1 text-[13px] leading-snug text-white/50 sm:col-start-3 sm:mt-0">{plan.brief}</span>
-                </li>
-              );
-            })}
+          <SectionLabel n="01">The Ninth Car · The evacuation route</SectionLabel>
+          <ol className="mt-5 grid gap-2 md:grid-cols-5">
+            {CASES.map((c,i)=><li key={c.place} className="relative isolate flex min-h-[108px] flex-col justify-end overflow-hidden border-b border-[#e4b479]/50 p-3 md:aspect-[3/4]">
+              <img loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" alt="" src={'/story/'+REELS[i].plate+'.webp'}/>
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/50 to-transparent"/>
+              <span className="font-mono text-[10px] uppercase tracking-widest text-amber-200">0{i+1} / {routeDone(playerData?.progress,i+1)?'Recovered':c.place}</span>
+              <h3 className="mt-1 font-heading text-xl font-bold leading-tight">{c.title}</h3>
+            </li>)}
           </ol>
         </section>
 

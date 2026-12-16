@@ -57,8 +57,8 @@ const augment = async () => {
 };
 try {
   await page.goto('https://eclipse.test/');
-  await page.getByText(/6 waves per world/i).waitFor();
-  assert(await page.locator('img[alt*="Corona Array"]').evaluate(async el=>{await el.decode();return el.naturalWidth>600;}));
+  await page.getByText(/The Ninth Car.*05 chapters/i).waitFor();
+  assert(await page.locator('img[alt*="ninth carriage"]').evaluate(async el=>{await el.decode();return el.naturalWidth>600;}));
   await page.getByRole('link',{name:'Titan hangar',exact:true}).tap();
   await attach();
   say('Loaded production build');

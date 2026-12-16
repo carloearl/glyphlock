@@ -11,25 +11,25 @@ export const CREW = {
 export const CHAPTERS = [
   {
     title: 'A Voice in the Array',
-    place: 'Eclipse Valley',
+    place: 'Corona Watch',
     brief:
-      'A rescue call is repeating from an empty station. Rill needs the carrier intact to trace its origin.',
+      'The Corona Array keeps the rescue line open by repeating the last distress call it heard. Nine carriages sent one. Only eight reached Meridian.',
     boss: 'Carrier Thief',
     foe: 'Coil Sentry',
     escort: 'Latch Drone',
     models: ['lancer', 'swarmer', 'brute'],
-    signal: 'A second voice under the rescue call reads out coordinates in Ashfall.',
+    signal: 'Under the loop, a conductor whispers “Ada, car nine, Ashfall freight line.”',
   },
   {
     title: 'Below the Cinder Line',
     place: 'Ashfall Basin',
     brief:
-      'The call leads under a collapsed furnace. Tovan remembers the service frequency. Something answers from the slag.',
+      'Ada struck one number from the evacuation ledger. The furnace auditor still has the original weights. Keep it from burning the record.',
     boss: 'Furnace Auditor',
     foe: 'Cinder Eye',
     escort: 'Slag Runner',
     models: ['brute', 'swarmer', 'warden'],
-    signal: 'Inside the furnace ledger is a list of missing crews, all routed north.',
+    signal: 'The freight ledger lists a ninth carriage carrying passengers. Ada sent its voice spool north.',
   },
   {
     title: 'The Blue Archive',
@@ -40,24 +40,24 @@ export const CHAPTERS = [
     foe: 'Rime Lancer',
     escort: 'Echo Needle',
     models: ['lancer', 'sentinel', 'warden'],
-    signal: 'The recorder carries living heartbeats. The missing crews are underneath the mire.',
+    signal: 'The signal from Shelter 8 carries two small heartbeats. Ione is already running.',
   },
   {
     title: 'Voices Underfoot',
     place: 'Violet Mire',
     brief:
-      'Rill hears the crews through the roots. Cut the relay that is drawing power from their shelters.',
+      'Ione found her sons. The pump at Shelter 8 is losing power to the relay. Keep the water down until everyone boards.',
     boss: 'Choir Root',
     foe: 'Spore Listener',
     escort: 'Husk Skater',
     models: ['swarmer', 'brute', 'brute'],
-    signal: 'The shelters open. One final carrier still controls the path out across the dunes.',
+    signal: 'The last passenger climbs aboard. The Array still controls the switches out on the dunes.',
   },
   {
     title: 'The Last Return',
     place: 'Gilded Dunes',
     brief:
-      'Tovan is holding the evacuation route. Take down the crown transmitter and bring the rescue channel home.',
+      'The Array keeps routing occupied cars to distress calls, including its own echoes. Give it an empty train to chase while Tovan moves the passengers.',
     boss: 'Crown Receiver',
     foe: 'Gilt Surveyor',
     escort: 'Wire Jackal',

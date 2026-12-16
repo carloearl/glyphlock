@@ -37,7 +37,7 @@ export const REELS = [
       ),
       line(
         'Ione Rill',
-        'Someone on the rescue band is reading our names. Mine came first. Yours is next.',
+        'Eight cars made Meridian. The rescue band is still calling one name. Ada, conductor of car nine.',
         'aftermath',
       ),
     ],
@@ -142,7 +142,7 @@ export const REELS = [
         'Corona Watch · station recorder',
         '12:05. For the first time in seven days the valley casts two different shadows.',
       ),
-      line('Ione Rill', 'You can stop counting. Everyone on the ledger is on this platform.', 'aftermath'),
+      line('Ione Rill', 'Everyone on the ledger is here. And the ones Ada left off it. My boys are asking if you’ll ride back with them.', 'aftermath'),
       line(
         'Tovan Reed',
         'Found your lunch tin. There’s a second call coming in from across the ridge. We can catch it after we eat.',

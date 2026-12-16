@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { vestments } from '../regalia';
 import { makeBattleSet } from '../story/battleSet';
 import { worldFor } from '../campaign';
 import { cloneModel, findClip } from '../assets';
@@ -46,15 +47,7 @@ function figure(model, color, ally) {
     attach(new THREE.CapsuleGeometry(0.38, 0.72, 4, 7), shell, 0, 0.77, 0);
     attach(new THREE.IcosahedronGeometry(0.32, 0), trim, 0, 1.54, 0);
   }
-  if (ally === 'rill') {
-    for (const x of [-0.21, 0.21])
-      attach(new THREE.CylinderGeometry(0.11, 0.11, 0.54, 8), trim, x, 1.12, -0.23);
-  } else if (ally === 'tovan') {
-    const plate = attach(new THREE.CylinderGeometry(0.45, 0.35, 0.14, 6), shell, -0.43, 1, 0.16);
-    plate.rotation.x = Math.PI / 2;
-    plate.scale.x = 0.8;
-    attach(new THREE.BoxGeometry(0.08, 0.42, 0.08), trim, -0.43, 1, 0.23);
-  }
+  const kit = asset && ally ? vestments(asset,color,ally === 'tovan') : null;
   const idle = asset && findClip(asset.animations, 'Idle_Gun_Pointing', 'Idle', 'Walk');
   if (idle) mixer.clipAction(idle).play();
   function animate(kind) {
@@ -71,8 +64,10 @@ function figure(model, color, ally) {
   return {
     root,
     mixer,
+    kit,
     animate,
     dispose() {
+      kit?.dispose();
       root.removeFromParent();
       mixer?.stopAllAction();
       if (asset) {
@@ -300,7 +295,7 @@ export function mountPartyField(e) {
         m.rotation.z = clock * 1.3;
         m.scale.setScalar(0.85 + 0.18 * Math.sin(clock * 6));
       }
-    for (const f of cast.values()) if (f.root.visible) f.mixer?.update(dt);
+    for (const f of cast.values()) if (f.root.visible) { f.mixer?.update(dt); f.kit?.update(dt); }
     fade = Math.max(0, fade - dt);
     beam.visible = fade > 0;
     beamMat.opacity = fade / 0.27;
