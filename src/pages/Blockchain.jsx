@@ -59,6 +59,7 @@ export default function Blockchain() {
   const [attempts,setAttempts] = useState(0);
   const [saveStatus,setSaveStatus]=useState('');
   const [file,setFile]=useState(null);
+  const picker=useRef(null);
   const [checking,setChecking]=useState(false);
   const updateText = value => { setInputText(value); setHashes({}); setMerkleTree(null); };
   useEffect(()=>()=>{mining.current++;},[]);
@@ -97,9 +98,7 @@ export default function Blockchain() {
     if (user) {
       try {
         await saveActivity({
-          user_email: user.email,
           operation_type: "hash_generation",
-
           input_hash: results.sha256,
           output_hash: results.sha256,
           algorithm: "SHA-256/SHA-512/SHA-1",
@@ -167,9 +166,7 @@ export default function Blockchain() {
         const inputHash = inputHashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
         await saveActivity({
-          user_email: user.email,
           operation_type: "merkle_tree",
-
           input_hash: inputHash,
           output_hash: merkleRoot,
           algorithm: "SHA-256 Merkle",
@@ -184,6 +181,7 @@ export default function Blockchain() {
   // Block Mining Simulation
   const mineBlock = async () => {
     if (!blockData.data) return;
+    if (!Number.isSafeInteger(blockData.index)||blockData.index<0) { toast.error('Use a nonnegative block index.');return; }
 
     const ticket=++mining.current;
     setAttempts(0);
@@ -250,9 +248,7 @@ export default function Blockchain() {
           const inputHash = inputHashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
           await saveActivity({
-            user_email: user.email,
             operation_type: "block_mining",
-
             input_hash: inputHash,
             output_hash: hash,
             algorithm: "SHA-256 PoW",
@@ -295,9 +291,7 @@ export default function Blockchain() {
     if (user) {
       try {
         await saveActivity({
-          user_email: user.email,
           operation_type: "hash_verification",
-
           input_hash: calculatedHash,
           output_hash: verificationData.hash.trim().toLowerCase(),
           algorithm: "SHA-256 Verify",
@@ -311,7 +305,8 @@ export default function Blockchain() {
 
   async function saveActivity(data) {
     setSaveStatus('Saving lab record…');
-    await base44.entities.BlockchainActivity.create(data);
+    const saved=await base44.functions.invoke('saveLabActivity',data);
+    if (saved.data?.saved!==true) throw new Error('Lab record was not saved');
     setSaveStatus('Saved to your lab history.');
   }
   async function calculate(fn) {
@@ -445,7 +440,7 @@ export default function Blockchain() {
                       </div>
 
                       <label className="block text-sm text-slate-200">Or hash a local file (up to 32 MB)
-                        <input type="file" disabled={checking} className="mt-2 block w-full text-xs file:mr-2 file:rounded-lg file:bg-blue-200 file:p-2 file:text-slate-950"
+                        <input type="file" ref={picker} disabled={checking} className="mt-2 block w-full text-xs file:mr-2 file:rounded-lg file:bg-blue-200 file:p-2 file:text-slate-950"
                           onChange={e=>{
                             const f=e.target.files?.[0];
                             setHashes({});setFile(null);
@@ -453,7 +448,7 @@ export default function Blockchain() {
                             if(f){setFile(f);updateText('');}
                           }}/>
                       </label>
-                      {file && <button disabled={checking} className="text-sm text-cyan-200 underline" onClick={()=>{setFile(null);setHashes({});}}>Switch to text</button>}
+                      {file && <button disabled={checking} className="text-sm text-cyan-200 underline" onClick={()=>{setFile(null);picker.current.value='';setHashes({});}}>Switch to text</button>}
                       <Button
                         onClick={()=>calculate(generateHashes)}
                         disabled={checking || (!inputText && !file)}

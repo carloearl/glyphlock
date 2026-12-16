@@ -10,10 +10,7 @@ function endpoint(name,{client={},fetch=()=>{throw Error('Unexpected network acc
   let handler;
   const context=vm.createContext({crypto, Request, Response, URL, TextEncoder, TextDecoder, AbortSignal, fetch, btoa, atob,
     Deno:{serve:fn=>{handler=fn;},env:{get:()=>key}},exports:{}});
-  vm.runInContext('(function(exports){'+compile(source('shared/blockchainProof.ts'))+'})(exports)',context);
-  const shared=context.exports;
-  context.exports={};
-  context.require=name=>name.includes('blockchainProof')?shared:{createClientFromRequest:()=>client};
+  context.require=()=>{createClientFromRequest:()=>client};
   vm.runInContext(compile(source('functions/'+name+'/entry.ts')),context);
   return async data=>{
     const response=await handler(new Request('https://example.org',{method:'POST',body:JSON.stringify(data)}));
@@ -115,4 +112,18 @@ test('studio profiles are distinct, authenticated and keep stage directions out 
   assert.equal((await voice({text:'test',voice:'invalid'})).status,400);
   client.auth.me=async()=>null;
   assert.equal((await voice({text:'test'})).status,401);
+});
+
+test('lab saves derive ownership, strip free text and reject a simulated mining miss',async()=>{
+  const l=lab();
+  let row;
+  l.client.entities.BlockchainActivity.create=async data=>{row=data;return {id:'item'};};
+  const save=endpoint('saveLabActivity',{client:l.client});
+  const data={...l.op,user_email:'wrong@example.org',metadata:{isValid:true,raw:'private text'},operation_type:'hash_verification',output_hash:'f'.repeat(64)};
+  assert.equal((await save(data)).saved,true);
+  assert.equal(row.user_email,l.user.email);
+  assert.equal(row.metadata.isValid,false);
+  assert.ok(!row.input_data&&!row.metadata.raw);
+  assert.equal((await save({...data,operation_type:'block_mining',metadata:{blockIndex:1,nonce:100,difficulty:3}})).status,400);
+  assert.equal((await save({...data,operation_type:'merkle_tree',metadata:{transactionCount:3,treeDepth:3}})).saved,true);
 });
