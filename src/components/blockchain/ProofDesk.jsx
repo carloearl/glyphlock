@@ -11,6 +11,7 @@ export default function ProofDesk({user}) {
   const [error,setError]=useState('');
   const [link,setLink]=useState('');
   const [file,setFile]=useState(null);
+  const [selection,setSelection]=useState(0);
   const clear=()=>{setError('');setResult(null);};
   const run=async(mode)=>{
     if (working) return;
@@ -24,7 +25,7 @@ export default function ProofDesk({user}) {
         if (!data?.bundle || !data.export_hash) throw Error();
         setOutput(data);
       } else {
-        if (file && (file.size>524288 || !file.size)) {setError('Choose a nonempty JSON file up to 512 KB.');return;}
+        if (mode!=='check' && file && (file.size>524288 || !file.size)) {setError('Choose a nonempty JSON file up to 512 KB.');return;}
         const payload=mode==='check' ? {bundle:output.bundle} : file ?
           {bundle:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer())} :
           {proof_bundle_url:link.trim()};
@@ -44,7 +45,7 @@ export default function ProofDesk({user}) {
   if (!user) return <div className={box}>
     <h3 className="text-xl font-bold">Your saved proofs</h3>
     <p className="my-3 text-slate-300">Sign in to save, export and compare your own lab records. Bitcoin lookups and the local tools are available now.</p>
-    <button className={button} onClick={()=>base44.auth.redirectToLogin(window.location.href)}>Sign in for exports</button>
+    <button className={button} onClick={()=>base44.auth.redirectToLogin(window.location.origin+'/Blockchain#export')}>Sign in for exports</button>
   </div>;
   const matched=result?.bundle_valid===true && result.hash_match===true && result.all_operations_verified===true &&
     result.operation_count>0 && result.operation_count===result.verifications.length && result.verifications.every(v=>v.verified && v.hash_match);
@@ -64,9 +65,9 @@ export default function ProofDesk({user}) {
       <div className={box}>
         <h3 className="text-xl font-semibold">Verify proof bundle</h3>
         <label className="my-3 block text-sm">Original JSON file
-          <input type="file" accept=".json,application/json" disabled={!!working} className="mt-2 block w-full text-xs file:mr-2 file:rounded-lg file:bg-blue-200 file:p-2 file:text-slate-950" onChange={e=>{setFile(e.target.files?.[0]||null);setLink('');clear();}}/>
+          <input key={selection} type="file" accept=".json,application/json" disabled={!!working} className="mt-2 block w-full text-xs file:mr-2 file:rounded-lg file:bg-blue-200 file:p-2 file:text-slate-950" onChange={e=>{setFile(e.target.files?.[0]||null);setLink('');clear();}}/>
         </label>
-        {file?<button className="mb-3 block text-sm text-cyan-200" onClick={()=>{setFile(null);clear();}} disabled={!!working}>Use an older export link</button>:
+        {file?<button className="mb-3 block text-sm text-cyan-200" onClick={()=>{setFile(null);setSelection(x=>x+1);clear();}} disabled={!!working}>Use an older export link</button>:
           <label className="mb-4 block text-sm">Or a saved legacy URL
             <input type="url" disabled={!!working} className="mt-1 block w-full rounded-lg border border-white/20 bg-black/25 p-3" placeholder="https://…" value={link} onChange={e=>{setLink(e.target.value);clear();}}/>
           </label>}
