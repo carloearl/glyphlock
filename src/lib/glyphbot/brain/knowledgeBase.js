@@ -26,6 +26,22 @@ export const GLYPHLOCK_KNOWLEDGE = {
       summary: 'A venue operating system for hospitality and entertainment businesses — front-of-house registers, staff and entertainer check-in, VIP room management, driver and guest tracking, and settlement/compliance reporting. Public-level overview only.',
     },
     {
+      name: 'Interactive Image Studio',
+      summary: 'Open /InteractiveImageStudio to try a sample floor plan. Sign in to upload an image, draw rectangular hotspots, assign actions, save and verify. Use /ImageLab for image generation and processing.',
+    },
+    {
+      name: 'QR Studio and steganography',
+      summary: 'Open /SecureQRStudio to create and preview a code. Open /SecureQRStudio?tab=stego to embed generated QR text or extract it from a GlyphLock PNG. Hidden text is not encrypted. Keep the original PNG intact.',
+    },
+    {
+      name: 'DCE',
+      summary: 'See /DCE for transaction evidence and shift reconciliation. /NUPSLanding describes the venue workflow. Direct authorized operators to https://dce.glyphlock.io. Never infer private activity, payment approval or a dispute outcome.',
+    },
+    {
+      name: 'Roadmap and Agent Brain',
+      summary: 'Read /Roadmap for product status. Future plans have no guaranteed dates. Agent Brain is restricted to authorized Site Builder users. Public users can ask questions at /GlyphBot.',
+    },
+    {
       name: 'GlyphBucks',
       summary: 'A secure venue currency concept: cryptographically signed club scrip issued and redeemed inside NUPS venues, with tamper-evident QR verification. Public-level overview only.',
     },

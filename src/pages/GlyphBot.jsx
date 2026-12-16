@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useAuth } from '@/lib/AuthContext';
 import { Link } from 'react-router-dom';
 import { UI, Logic, Config } from '@/components/glyphlock/bot';
 import ChatMessageMemo from '@/components/glyphlock/bot/ui/ChatMessageMemo';
@@ -46,7 +47,7 @@ export default function GlyphBotPage() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showAuditHistory, setShowAuditHistory] = useState(false);
   const [selectedAuditView, setSelectedAuditView] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
+  const {user:currentUser} = useAuth();
   const [isProcessingAudit, setIsProcessingAudit] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState('none');
   const [showLiveFeed, setShowLiveFeed] = useState(false);
@@ -157,23 +158,6 @@ export default function GlyphBotPage() {
     loadArchivedAudits
   } = useGlyphBotAudit(currentUser);
 
-  // Load current user
-  useEffect(() => {
-    (async () => {
-      try {
-        const isAuth = await base44.auth.isAuthenticated();
-        if (isAuth) {
-          const user = await base44.auth.me();
-          console.log('[GlyphBot] Current user loaded:', user?.email || 'no email');
-          setCurrentUser(user);
-        } else {
-          console.warn('[GlyphBot] User not authenticated');
-        }
-      } catch (e) {
-        console.error('[GlyphBot] Auth check failed:', e);
-      }
-    })();
-  }, []);
 
   useEffect(() => {
     const cleanup = injectSoftwareSchema(
@@ -237,10 +221,18 @@ export default function GlyphBotPage() {
     }
   }, [chatCount, persona, provider, modes, voiceSettings]);
 
+  const replyVersion = useRef(0);
+  useEffect(()=>()=>{replyVersion.current++;}, []);
+  const handleStop = useCallback(() => {
+    replyVersion.current++;
+    setIsSending(false);
+    setMessages(prev=>prev.filter(msg=>!msg.streaming));
+  }, []);
   const handleSend = useCallback(async (files = []) => {
     const trimmed = input.trim();
     if (!trimmed || isSending) return;
-
+    const version = ++replyVersion.current;
+    const stopped = () => version !== replyVersion.current;
     const newUserMsg = { 
       id: `user-${Date.now()}`, 
       role: 'user', 
@@ -248,7 +240,7 @@ export default function GlyphBotPage() {
       ts: Date.now(),
       files: files.map(f => ({ name: f.name, size: f.size, type: f.type }))
     };
-    const updatedMessages = [...messages, newUserMsg];
+    const updatedMessages = [...messages.filter(msg=>!msg.streaming && !msg.isError), newUserMsg];
     setMessages(updatedMessages);
     setInput('');
     setIsSending(true);
@@ -268,10 +260,11 @@ export default function GlyphBotPage() {
         );
         fileUrls = uploads.map(u => u.file_url).filter(Boolean);
       }
-
+      if (stopped()) return;
       const response = await glyphbotClient.sendMessage(updatedMessages, {
         // DACO 007 Phase B — progressive reveal into a streaming bubble
         onChunk: (partial) => {
+          if (stopped()) return;
           setMessages(prev => {
             const exists = prev.some(m => m.id === botId);
             const base = exists ? prev : [...prev, { id: botId, role: 'assistant', content: '', streaming: true, ts: Date.now() }];
@@ -293,6 +286,7 @@ export default function GlyphBotPage() {
         structuredMode: modes.struct
       });
 
+      if (stopped()) return;
       // Extract text from response (handle both data object and direct string)
       let botText = '';
       if (response.text) {
@@ -305,12 +299,7 @@ export default function GlyphBotPage() {
         botText = response;
       }
       
-      if (!botText) {
-        botText = '[No response received - check console for details]';
-        console.error('[GlyphBot] Empty response:', response);
-      }
-      
-      console.log('[GlyphBot] Response received:', { botText, fullResponse: response });
+      if (!botText.trim()) throw new Error('No reply received. Try again.');
 
       const botMsg = { 
         id: botId,
@@ -383,6 +372,7 @@ export default function GlyphBotPage() {
       }
 
     } catch (err) {
+      if (stopped()) return;
       const errorMsg = { 
         id: `err-${Date.now()}`, 
         role: 'assistant', 
@@ -394,11 +384,10 @@ export default function GlyphBotPage() {
       trackMessage(errorMsg);
       toast.error('Failed to send message');
     } finally {
-      setIsSending(false);
+      if (!stopped()) setIsSending(false);
     }
   }, [input, isSending, messages, persona, provider, modes, playText, trackMessage, voiceSettings]);
 
-  const handleStop = () => setIsSending(false);
 
   const handleRegenerate = () => {
     if (messages.length < 2) return;
@@ -407,6 +396,8 @@ export default function GlyphBotPage() {
   };
 
   const handleClear = () => {
+    handleStop();
+    setInput('');
     setMessages([WELCOME_MESSAGE]);
     setLastMeta(null);
     startNewChat();
@@ -425,6 +416,8 @@ export default function GlyphBotPage() {
 
   // Handle load chat from history
   const handleLoadChat = useCallback(async (chatId) => {
+    handleStop();
+    setInput('');
     const result = await loadChat(chatId);
     if (result?.messages) {
       // Use visibleMessages for UI, full messages stored in fullHistory
@@ -447,6 +440,8 @@ export default function GlyphBotPage() {
       return;
     }
     
+    handleStop();
+    setInput('');
     setMessages([WELCOME_MESSAGE, ...importedMessages]);
     toast.success(`Imported ${importedMessages.length} messages`);
   }, []);
@@ -677,7 +672,7 @@ export default function GlyphBotPage() {
             { heading: 'Voice Mode', text: 'Toggle voice icon to enable text-to-speech. Adjust speed, pitch, emotion, and voice profile in settings. GlyphBot reads responses aloud.' },
             { heading: 'Live Mode', text: 'Enable real-time web search for current information. GlyphBot searches Google, analyzes sources, and provides up-to-date answers.' },
             { heading: 'Audit Mode', text: 'Run comprehensive security audits on websites, businesses, or individuals. Open audit panel to configure and start audits. Results saved to history.' },
-            { heading: 'Provider Selection', text: 'AUTO (recommended): chains multiple AI providers for best results. Manual: select specific provider (Gemini, OpenAI, etc.).' }
+            { heading: 'Model selection', text: 'GlyphBot chooses a model automatically. After a reply the model field shows the model used.' }
           ]
         },
         {
@@ -690,7 +685,7 @@ export default function GlyphBotPage() {
         }
       ]}
     />
-    <div className="min-h-screen text-white flex flex-col pt-16 pb-0 relative" style={{ color: '#ffffff', background: 'transparent', zIndex: 200, position: 'relative', pointerEvents: 'auto' }}>
+    <div className="h-[calc(100dvh-142px)] md:h-[calc(100dvh-100px)] min-h-[650px] text-white flex flex-col pb-0 relative" style={{ color: '#ffffff', background: 'transparent', zIndex: 200, position: 'relative', pointerEvents: 'auto' }}>
       <SEOHead
         title="GlyphBot | Governed AI Assistant for Connected Workflows"
         description="Use GlyphBot to build, inspect, explain, and audit connected GlyphLock workflows with explicit direction, recorded context, and human review."
@@ -698,9 +693,9 @@ export default function GlyphBotPage() {
         url="/glyphbot"
       />
       
-      <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full">
+      <div className="flex-1 min-h-0 flex flex-col max-w-7xl mx-auto w-full">
         {/* Main Console Container */}
-        <div className="flex-1 flex flex-col bg-transparent border-x border-white/5 overflow-hidden" style={{ position: 'relative', zIndex: 300, pointerEvents: 'auto' }}>
+        <div className="flex-1 min-h-0 flex flex-col bg-[#060e1d] border-x border-white/5 overflow-hidden" style={{ position: 'relative', zIndex: 300, pointerEvents: 'auto' }}>
           
           {/* Header */}
           <header className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-transparent backdrop-blur-md">
@@ -712,7 +707,7 @@ export default function GlyphBotPage() {
               <div>
                 <h1 className="text-sm font-bold text-white">GlyphBot</h1>
                 <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                  <span className="text-emerald-400">Online</span>
+                  <span className="text-cyan-300">{isSending ? 'Working…' : 'Ready'}</span>
                   {lastMeta?.providerLabel && (
                     <>
                       <span className="text-slate-600">·</span>
@@ -778,8 +773,7 @@ export default function GlyphBotPage() {
           <UI.ControlBar
               persona={persona}
               setPersona={setPersona}
-              provider={provider}
-              setProvider={setProvider}
+              activeModel={lastMeta?.model}
               modes={modes}
               onToggleMode={handleToggleMode}
               onClear={handleClear}
@@ -963,6 +957,16 @@ export default function GlyphBotPage() {
                           </React.Fragment>
                         );
                       })}
+                      {messages.length === 1 && !input && !isSending && (
+                        <div className="mx-auto grid max-w-2xl gap-2 sm:grid-cols-2">
+                          {[
+                            ['Plan a venue closeout','Give me a NUPS closeout checklist covering the drawer, payouts, receipts and manager review. Use a fictional shift.'],
+                            ['Understand DCE','Explain how a venue manager can trace a DCE agreement back to a receipt. Use only public information.'],
+                            ['Design an interactive image','Help me choose hotspots for a venue floor plan. Suggest clear labels and actions for a phone screen.'],
+                            ['Check a QR workflow','Explain how to test a QR code before printing and recover hidden text from the original GlyphLock PNG.']
+                          ].map(([label,draft])=><button key={label} type="button" className="min-h-12 rounded-xl border border-sky-800/60 bg-sky-950/40 px-4 py-3 text-left font-medium text-sky-100 hover:bg-sky-900/50" onClick={()=>{setInput(draft); document.querySelector("main textarea")?.focus();}}>{label}</button>)}
+                        </div>
+                      )}
                       {isSending && !messages.some(m => m.streaming) && <TypingIndicator />}
                     </>
                   );

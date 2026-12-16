@@ -5,11 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Search, CheckCircle2, ExternalLink, Copy, Upload } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
 import { useStudio } from "./state/StudioContext";
 import { selectFinalizeResult } from "./state/selectors";
 
 export default function VerifyTab() {
   const { state, dispatch } = useStudio();
+  const { user } = useAuth();
   const finalizeResult = selectFinalizeResult(state);
   const [logId, setLogId] = useState('');
   const [recentLogs, setRecentLogs] = useState([]);
@@ -20,11 +22,13 @@ export default function VerifyTab() {
       setLogId(finalizeResult.logId);
       handleVerify(finalizeResult.logId);
     }
-  }, [finalizeResult.logId]);
+  }, [finalizeResult.logId, finalizeResult.hash, user?.email]);
 
+  const matchingLog = recentLogs.find(log=>log.imageId===state.imageId && log.hash===finalizeResult.hash);
   const loadRecentLogs = async () => {
     try {
-      const logs = await base44.entities.ImageHashLog.list('-created_date', 10);
+      if (!user?.email) return;
+      const logs = await base44.entities.ImageHashLog.filter({ownerEmail:user.email},'-created_date',10);
       setRecentLogs(logs);
     } catch (error) {
       console.error("Failed to load logs:", error);
@@ -56,6 +60,16 @@ export default function VerifyTab() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
+      {finalizeResult.hash && <section className="space-y-3 rounded-xl border border-cyan-700 bg-slate-900 p-5">
+        <h2 className="text-xl font-bold">Latest finalized image</h2>
+        <p className="text-sm text-slate-300">Image and hotspot hash</p>
+        <code className="block break-all text-cyan-200">{finalizeResult.hash}</code>
+        <p className="text-sm text-slate-300">Original file hash</p>
+        <code className="block break-all text-cyan-200">{finalizeResult.imageFileHash}</code>
+        {matchingLog?.id ?
+          <Button onClick={()=>{setLogId(matchingLog.id);handleVerify(matchingLog.id);}}>Look up matching record</Button> :
+          <p className="text-sm text-amber-200">No matching log in recent results. Keep these hashes for comparison.</p>}
+      </section>}
       <Card className="glass-royal border-cyan-500/30" style={{background: 'rgba(30, 58, 138, 0.2)', backdropFilter: 'blur(16px)'}}>
         <CardHeader className="border-b border-purple-500/30" style={{background: 'transparent'}}>
           <CardTitle className="text-white text-xl">Verify by Log ID</CardTitle>
@@ -91,7 +105,7 @@ export default function VerifyTab() {
           <CardHeader className="border-b border-cyan-500/30" style={{background: 'transparent'}}>
             <CardTitle className="text-white flex items-center gap-2 text-xl">
               <CheckCircle2 className="w-6 h-6 text-cyan-400" />
-              Verification Result
+              Stored image record
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6 space-y-4" style={{background: 'transparent'}}>
@@ -132,7 +146,7 @@ export default function VerifyTab() {
             <div className="grid md:grid-cols-3 gap-4">
               <div className="p-4 bg-black/40 rounded-lg border border-purple-500/30">
                 <Label className="text-white/60 text-xs">Created At</Label>
-                <p className="text-white mt-1">{new Date(state.verifyResult.created_date).toLocaleString()}</p>
+                <p className="text-white mt-1">{new Date(state.verifyResult.createdAt || state.verifyResult.created_date).toLocaleString()}</p>
               </div>
               <div className="p-4 bg-black/40 rounded-lg border border-purple-500/30">
                 <Label className="text-white/60 text-xs">Image ID</Label>
@@ -221,7 +235,7 @@ export default function VerifyTab() {
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <code className="text-cyan-400 text-sm">
-                        {log.hash.substring(0, 16)}...
+                        {log.hash?.substring(0, 16)}...
                       </code>
                       <p className="text-white/60 text-xs mt-1">
                         {new Date(log.created_date).toLocaleString()}

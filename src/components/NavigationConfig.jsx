@@ -29,12 +29,14 @@ export const NAV_SECTIONS = [
     label: "Modules",
     visibility: "public",
     items: [
-      { label: "QR Verification", page: "SecureQRStudio", visibility: "public" },
+      { label: "QR Studio", page: "SecureQRStudio", visibility: "public" },
+      { label: "Steganography", page: "SecureQRStudio?tab=stego", visibility: "public" },
+      { label: "Interactive images", page: "InteractiveImageStudio", visibility: "public" },
       { label: "Image Processing", page: "ImageLab", visibility: "public" },
       { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
       { label: "GlyphBot Intelligence", page: "GlyphBot", visibility: "public" },
       { label: "GlyphBot Prime UI Forge", page: "GlyphBotForge", visibility: "public" },
-      { label: "Site Builder", page: "SiteBuilder", visibility: "admin" },
+      { label: "Agent Brain · Site Builder", page: "AgentBrain", visibility: "admin" },
       { label: "Security Operations", page: "SecurityOperationsCenter", visibility: "public" },
       { label: "Media Processing Hub", page: "VideoUpload", visibility: "public" },
       { label: "SDK Documentation", page: "SDKDocs", visibility: "public" },
@@ -83,7 +85,7 @@ export const NAV_SECTIONS = [
       { label: "Documentation", page: "SecurityDocs", visibility: "public" },
       { label: "Dream Team", page: "DreamTeam", visibility: "public" },
       { label: "FAQ", page: "FAQ", visibility: "public" },
-      { label: "Roadmap", page: "Roadmap", visibility: "public" }
+      { label: "Roadmap & timeline", page: "Roadmap", visibility: "public" }
     ]
   },
   {
@@ -106,7 +108,9 @@ export const FOOTER_LINKS = {
     { label: "Accessibility", page: "Accessibility", visibility: "public" }
   ],
   modules: [
-    { label: "QR Verification", page: "SecureQRStudio", visibility: "public" },
+    { label: "QR Studio", page: "SecureQRStudio", visibility: "public" },
+      { label: "Steganography", page: "SecureQRStudio?tab=stego", visibility: "public" },
+      { label: "Interactive images", page: "InteractiveImageStudio", visibility: "public" },
     { label: "Image Processing", page: "ImageLab", visibility: "public" },
     { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
     { label: "GlyphBot Intelligence", page: "GlyphBot", visibility: "public" },
@@ -141,7 +145,7 @@ export const FOOTER_LINKS = {
     { label: "Documentation", page: "SecurityDocs", visibility: "public" },
     { label: "Dream Team", page: "DreamTeam", visibility: "public" },
     { label: "FAQ", page: "FAQ", visibility: "public" },
-    { label: "Roadmap", page: "Roadmap", visibility: "public" }
+    { label: "Roadmap & timeline", page: "Roadmap", visibility: "public" }
   ],
   legal: [
     { label: "Privacy Policy", page: "Privacy", visibility: "public" },

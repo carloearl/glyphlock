@@ -30,7 +30,22 @@ export default function AgentBrainPanel() {
   const fileInputRef = useRef(null);
   const subscriptionRef = useRef(null);
 
-  useEffect(() => () => subscriptionRef.current?.(), []);
+  const activeId = useRef(null);
+  const [restoring,setRestoring] = useState(false);
+  useEffect(() => () => {
+    activeId.current = null;
+    subscriptionRef.current?.();
+  }, []);
+
+  function connect(conv) {
+    subscriptionRef.current?.();
+    activeId.current = conv.id;
+    setConversation(conv);
+    setMessages(Array.isArray(conv.messages) ? conv.messages : []);
+    subscriptionRef.current = base44.agents.subscribeToConversation(conv.id, data => {
+      if (activeId.current===conv.id && Array.isArray(data?.messages)) setMessages(data.messages);
+    });
+  }
 
   // Safety guards - ensure arrays are always valid
   const safeMessages = Array.isArray(messages) ? messages : [];
@@ -75,17 +90,24 @@ export default function AgentBrainPanel() {
   }
 
   async function loadConversation(storageId) {
+    if (sending || restoring || uploading) return;
+    setRestoring(true);
     try {
       const { data } = await base44.functions.invoke('conversationLoad', { storage_id: storageId });
-      if (data.success && data.conversation) {
-        setMessages(data.conversation.messages || []);
-        setMode(data.conversation.mode_subtype || 'build');
-        setShowSaved(false);
-        toast.success('Conversation loaded!');
-      }
-    } catch (error) {
-      console.error('Load failed:', error);
-      toast.error('Failed to load conversation');
+      const saved = data?.conversation;
+      if (!data?.success || saved?.agent_name !== 'siteBuilder' || !saved.conversation_id) throw new Error();
+      const current = await base44.agents.getConversation(saved.conversation_id);
+      if (!current || current.id !== saved.conversation_id || current.agent_name !== 'siteBuilder') throw new Error();
+      connect(current);
+      setMode(saved.mode_subtype || 'build');
+      setUploadedFiles([]);
+      setInput('');
+      setShowSaved(false);
+      toast.success('Conversation restored');
+    } catch {
+      toast.error('Could not reconnect. Your current conversation is unchanged.');
+    } finally {
+      setRestoring(false);
     }
   }
 
@@ -146,17 +168,7 @@ export default function AgentBrainPanel() {
           description: 'GlyphLock Site Builder Agent Brain'
         }
       });
-      setConversation(conv);
-      const initialMessages = Array.isArray(conv.messages) ? conv.messages : [];
-      setMessages(initialMessages);
-
-      subscriptionRef.current?.();
-      subscriptionRef.current = base44.agents.subscribeToConversation(conv.id, (data) => {
-        if (data && data.messages) {
-          const newMessages = Array.isArray(data.messages) ? data.messages : [];
-          setMessages(newMessages);
-        }
-      });
+      connect(conv);
 
       return conv;
     } catch (error) {
@@ -229,22 +241,18 @@ export default function AgentBrainPanel() {
   };
 
   const sendMessage = async () => {
-    if (!input.trim() || sending) return;
+    if (!input.trim() || sending || restoring || uploading) return;
+    const userInput = input.trim();
+    const files = uploadedFiles;
 
+    const userMessage = { role: 'user', content: userInput };
     setSending(true);
     try {
       const activeConversation = conversation || await initConversation();
       if (!activeConversation) return;
 
-      const userInput = input.trim();
       const fileUrls = uploadedFiles.map(f => f.url);
     
-      const userMessage = {
-        role: 'user',
-        content: userInput,
-        ...(fileUrls.length > 0 && { file_urls: fileUrls })
-      };
-
       const prevMessages = Array.isArray(messages) ? messages : [];
       setMessages([...prevMessages, userMessage]);
       setInput('');
@@ -263,18 +271,17 @@ export default function AgentBrainPanel() {
       await base44.agents.addMessage(activeConversation, agentMessage);
     } catch (error) {
       console.error('Send error:', error);
-      toast.error('Failed to send message');
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: 'Error: ' + error.message
-      }]);
+      setInput(userInput);
+      setUploadedFiles(files);
+      setMessages(prev=>prev.filter(m=>m!==userMessage));
+      toast.error('Could not send. Your draft and attachments are ready to retry.');
     } finally {
       setSending(false);
     }
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       sendMessage();
     }
@@ -462,41 +469,27 @@ export default function AgentBrainPanel() {
                 <div className="flex items-center justify-center min-h-[400px]">
                   <div className="text-center px-4 max-w-2xl">
                   <BrainCircuit className="w-12 h-12 md:w-16 md:h-16 text-blue-400 mx-auto mb-4 opacity-50 animate-pulse" />
-                  <h3 className="text-lg md:text-xl font-bold text-white mb-2">🚀 Agent Brain Ready</h3>
+                  <h3 className="text-xl font-bold text-white mb-2">Start with a question</h3>
                   <p className="text-sm md:text-base text-blue-300/80 mb-2">
                     Mode: <span className="font-bold">{modeConfig.label}</span> {modeConfig.icon}
                   </p>
                   <p className="text-xs text-green-400/80 mb-2">
-                    ✅ Connected to the Site Builder agent
+                    {conversation ? 'Site Builder session open' : 'A Site Builder session starts when you send.'}
                   </p>
                   <p className="text-xs text-blue-300/60 mb-6">
                     The agent scans, reads, and reports — code changes still need your approval
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
-                  <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/20 hover:bg-cyan-500/15 transition-colors">
-                  <div className="text-sm text-white font-semibold mb-1">💡 Explain</div>
-                  <p className="text-xs text-cyan-300">
-                    Ask questions • Get analysis
-                  </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/15 transition-colors">
-                  <div className="text-sm text-white font-semibold mb-1">🔨 Build</div>
-                  <p className="text-xs text-blue-300">
-                    Plan builds • Generate suggestions
-                  </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 hover:bg-indigo-500/15 transition-colors">
-                  <div className="text-sm text-white font-semibold mb-1">♻️ Refactor</div>
-                  <p className="text-xs text-indigo-300">
-                    Plan refactors • Restructure code
-                  </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/15 transition-colors">
-                  <div className="text-sm text-white font-semibold mb-1">🐛 Debug</div>
-                  <p className="text-xs text-red-300">
-                    Diagnose errors • Suggest fixes
-                  </p>
-                  </div>
+                    {[
+                      ['explain','Explain','Trace the public journey from the homepage to QR Studio and explain where a new visitor might get stuck.'],
+                      ['build','Plan','Plan a mobile-friendly landing page for NUPS and DCE. Include acceptance tests and keep operational data private.'],
+                      ['refactor','Refactor','Identify repeated navigation patterns and propose a smaller shared component without changing access rules.'],
+                      ['debug','Debug','Check the steps for opening a saved QR Studio tab and suggest a regression test for browser navigation.']
+                    ].map(([key,title,draft])=><button key={key} disabled={restoring || sending} type="button"
+                      onClick={()=>{setMode(key);setInput(draft);}}
+                      className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-4 text-left text-white hover:bg-blue-500/20">
+                      <strong>{title}</strong><span className="mt-1 block text-sm text-blue-100">{draft}</span>
+                    </button>)}
                   </div>
                   </div>
                 </div>
@@ -594,7 +587,7 @@ export default function AgentBrainPanel() {
               <HoverTooltip content="Upload images, code files, or documents to attach to your message">
                 <Button
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading || sending}
+                  disabled={uploading || sending || restoring}
                   variant="outline"
                   className="bg-white/5 border-blue-500/20 hover:bg-white/10 min-h-[48px] min-w-[48px]"
                 >
@@ -612,12 +605,12 @@ export default function AgentBrainPanel() {
                 onKeyPress={handleKeyPress}
                 placeholder={`${modeConfig.icon} ${modeConfig.label}...`}
                 className="flex-1 bg-white/5 border-blue-500/20 text-white placeholder:text-blue-300/40 resize-none min-h-[80px] md:min-h-[60px] text-sm md:text-base"
-                disabled={sending}
+                disabled={sending || restoring}
               />
               <HoverTooltip content="Send message to Agent Brain (Enter to send, Shift+Enter for new line)">
                 <Button
                   onClick={sendMessage}
-                  disabled={!input.trim() || sending}
+                  disabled={!input.trim() || sending || restoring || uploading}
                   className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 shadow-[0_0_20px_rgba(59,130,246,0.3)] min-w-[48px] min-h-[48px] px-4 md:px-6"
                 >
                   {sending ? (

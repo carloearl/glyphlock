@@ -1,0 +1,13 @@
+.gl-strip{display:flex;align-items:center;background:#0a1323;border-block:1px solid #27374c;color:#d9e9fc;padding:20px max(5.5%,calc((100vw - 1320px)/2));gap:24px;overflow:hidden}
+.gs-name,.gs-name button,.gs-belt,.gs-belt ul,.gs-belt li{display:flex;align-items:center;flex:none}
+.gs-name{gap:16px;text-transform:uppercase;font:600 11px "JetBrains Mono",monospace;color:#a4bfd8;letter-spacing:.12em}
+.gs-name button{justify-content:center;width:40px;height:40px;background:#0c1c2e;border:1px solid #354a61;color:#b4eaff;border-radius:50%;padding:0}
+.gs-window{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.gs-belt{width:max-content;animation:gl-belt-cycle 43s linear infinite}
+.gs-belt ul{min-width:100vw;justify-content:space-around;gap:clamp(34px,4vw,68px);margin:0;padding:0 clamp(17px,2vw,34px);list-style:none}
+.gs-belt li{white-space:nowrap;gap:12px;line-height:40px;letter-spacing:-.02em;font-size:19px;font-weight:600}
+.gs-belt svg{color:#86cbe4}
+@keyframes gl-belt-cycle{to{transform:translate3d(-50%,0,0)}}
+@media(hover:hover){.gs-window:hover .gs-belt{animation-play-state:paused}}
+@media(max-width:700px){.gl-strip{display:block;padding:12px 0 15px}.gs-name{justify-content:space-between;padding:0 5.5%;margin-bottom:4px}.gs-belt li{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.gl-strip{display:block}.gs-name{margin-bottom:12px}.gs-name button,.gs-belt ul[aria-hidden=true]{display:none}.gs-window{mask-image:none}.gs-belt{animation:none;width:100%}.gs-belt ul{flex-wrap:wrap;min-width:0;width:100%;gap:8px 24px;justify-content:flex-start}.gs-belt li{font-size:15px;line-height:30px}}

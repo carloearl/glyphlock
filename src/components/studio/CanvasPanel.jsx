@@ -18,11 +18,21 @@ export default function CanvasPanel({
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPos, setStartPos] = useState(null);
   const [currentRect, setCurrentRect] = useState(null);
+  const pan = useRef(null);
+  const [viewport, setViewport] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(()=>{
+    const parent = canvasRef.current.parentElement;
+    const observer = new ResizeObserver(()=>setViewport(parent.clientWidth));
+    observer.observe(parent);
+    return ()=>observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (imageUrl) {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      setLoadFailed(false);
+      img.onerror = () => setLoadFailed(true);
       img.onload = () => setImage(img);
       img.src = imageUrl;
     }
@@ -32,17 +42,17 @@ export default function CanvasPanel({
     if (image && canvasRef.current) {
       drawCanvas();
     }
-  }, [image, hotspots, selectedHotspot, currentRect, zoom]);
+  }, [image, hotspots, selectedHotspot, currentRect, zoom, viewport]);
 
   const drawCanvas = () => {
     const canvas = canvasRef.current;
     if (!canvas || !image) return;
 
     const ctx = canvas.getContext('2d');
-    const containerWidth = canvas.parentElement.clientWidth;
-    const scale = (containerWidth / image.width) * (zoom / 100);
-    const scaledWidth = image.width * scale;
-    const scaledHeight = image.height * scale;
+    const containerWidth = viewport || canvas.parentElement.clientWidth;
+    const scale = Math.min(containerWidth / image.width * zoom / 100, 4096 / Math.max(image.width,image.height));
+    const scaledWidth = Math.max(1, Math.round(image.width * scale));
+    const scaledHeight = Math.max(1, Math.round(image.height * scale));
 
     canvas.width = scaledWidth;
     canvas.height = scaledHeight;
@@ -89,13 +99,27 @@ export default function CanvasPanel({
     }
   };
 
-  const handleMouseDown = (e) => {
-    if (activeTool !== "hotspot" && activeTool !== "select") return;
-
+  const locate = (e) => {
     const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const box = canvas.getBoundingClientRect();
+    const clamp = v => Math.min(1,Math.max(0,v));
+    return {
+      x:clamp((e.clientX-box.left)/box.width)*canvas.width,
+      y:clamp((e.clientY-box.top)/box.height)*canvas.height
+    };
+  };
+
+  const begin = e => {
+    if (!image || !e.isPrimary || e.button!==0) return;
+    const canvas = canvasRef.current;
+    canvas.setPointerCapture(e.pointerId);
+    const {x,y} = locate(e);
+    if (activeTool === 'zoom') return handleZoomIn();
+    if (activeTool === 'pan') {
+      const parent = canvas.parentElement;
+      pan.current = { x:e.clientX+parent.scrollLeft, y:e.clientY+parent.scrollTop };
+      return;
+    }
 
     if (activeTool === "select") {
       const clickedHotspot = hotspots.find(h => {
@@ -118,13 +142,16 @@ export default function CanvasPanel({
     }
   };
 
-  const handleMouseMove = (e) => {
-    if (!isDrawing || activeTool !== "hotspot") return;
-
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  const move = e => {
+    if(!e.isPrimary) return;
+    if (pan.current) {
+      const parent = canvasRef.current.parentElement;
+      parent.scrollLeft = pan.current.x - e.clientX;
+      parent.scrollTop = pan.current.y - e.clientY;
+      return;
+    }
+    if (!isDrawing || activeTool !== 'hotspot') return;
+    const {x,y} = locate(e);
 
     const width = x - startPos.x;
     const height = y - startPos.y;
@@ -137,15 +164,18 @@ export default function CanvasPanel({
     });
   };
 
-  const handleMouseUp = () => {
-    if (isDrawing && currentRect && currentRect.width > 20 && currentRect.height > 20) {
+  const finish = e => {
+    if (!e.isPrimary) return;
+    pan.current = null;
+    if (isDrawing && startPos && e.type === 'pointerup' && activeTool==='hotspot') {
       const canvas = canvasRef.current;
-      const xPercent = (currentRect.x / canvas.width) * 100;
-      const yPercent = (currentRect.y / canvas.height) * 100;
-      const wPercent = (currentRect.width / canvas.width) * 100;
-      const hPercent = (currentRect.height / canvas.height) * 100;
+      const end = locate(e);
+      const xPercent = Math.min(end.x,startPos.x)/canvas.width*100;
+      const yPercent = Math.min(end.y,startPos.y)/canvas.height*100;
+      const wPercent = Math.abs(end.x-startPos.x)/canvas.width*100;
+      const hPercent = Math.abs(end.y-startPos.y)/canvas.height*100;
 
-      onAddHotspot({
+      if (wPercent>=1 && hPercent>=1) onAddHotspot({
         x: xPercent,
         y: yPercent,
         width: wPercent,
@@ -170,10 +200,10 @@ export default function CanvasPanel({
     <Card className="glass-royal border-cyan-500/30 overflow-hidden" style={{background: 'rgba(30, 58, 138, 0.2)', backdropFilter: 'blur(16px)'}}>
       <CardHeader className="border-b border-purple-500/30" style={{background: 'transparent'}}>
         <CardTitle className="text-white flex items-center justify-between">
-          <span>{imageName}</span>
+          <span className="truncate text-sm">{imageName}</span>
           <div className="flex items-center gap-2">
             <Button
-              onClick={handleZoomOut}
+              aria-label="Zoom out" onClick={handleZoomOut}
               disabled={zoom <= 50}
               size="icon"
               variant="ghost"
@@ -183,7 +213,7 @@ export default function CanvasPanel({
             </Button>
             <span className="text-sm text-white/70 min-w-[60px] text-center">{zoom}%</span>
             <Button
-              onClick={handleZoomIn}
+              aria-label="Zoom in" onClick={handleZoomIn}
               disabled={zoom >= 200}
               size="icon"
               variant="ghost"
@@ -198,15 +228,15 @@ export default function CanvasPanel({
         <div className="relative overflow-auto max-h-[600px] border-2 border-dashed border-purple-500/30 rounded-lg">
           <canvas
             ref={canvasRef}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-            className={`w-full ${activeTool === 'hotspot' ? 'cursor-crosshair' : 'cursor-pointer'}`}
+            onPointerDown={begin}
+            onPointerMove={move}
+            onPointerUp={finish}
+            onPointerCancel={finish}
+            style={{touchAction:activeTool==='select'?'auto':'none',maxWidth:'none',cursor:({hotspot:'crosshair',pan:'grab',zoom:'zoom-in'})[activeTool] || 'pointer'}}
           />
         </div>
         <p className="text-xs text-white/40 mt-3 text-center">
-          {activeTool === 'hotspot' ? 'Click and drag to create a hotspot' : 'Click hotspots to select them'}
+          {loadFailed ? 'Image could not load. Check your connection and reopen the studio.' : ({hotspot:'Drag to draw a hotspot.',select:'Tap a hotspot to edit it.',pan:'Drag a zoomed picture to move it.',zoom:'Tap to zoom in. Use − to zoom out.'})[activeTool]}
         </p>
       </CardContent>
     </Card>

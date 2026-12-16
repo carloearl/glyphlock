@@ -129,18 +129,12 @@ export default function ImageLab() {
                     Image Lab
                   </h1>
                   <p className="text-[11px] md:text-xs text-white/60 font-medium mt-0.5">
-                    Structured Visual Asset Processing
+                    Generate, inspect and edit images
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10">
-                  <Sparkles className="w-3 h-3 text-indigo-400" />
-                  <span className="text-[11px] text-indigo-300 font-semibold">AI-Powered</span>
-                </div>
-                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10">
-                  <span className="text-[11px] text-cyan-300 font-semibold">4 Modules</span>
-                </div>
+                <a href="/InteractiveImageStudio" className="rounded-lg border border-cyan-500/50 px-4 py-3 text-sm font-bold text-cyan-200 hover:bg-cyan-900/40">Add interactive hotspots ↗</a>
               </div>
             </div>
           </div>
