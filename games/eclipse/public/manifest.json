@@ -1,0 +1,14 @@
+{
+  "name": "Project Eclipse",
+  "short_name": "Eclipse",
+  "description": "A mobile-first arena shooter.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#04060b",
+  "theme_color": "#04060b",
+  "icons": [
+    { "src": "https://base44.com/logo_v2.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

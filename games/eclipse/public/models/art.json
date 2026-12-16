@@ -1,0 +1,29 @@
+{
+  "models": [
+    "titan",
+    "lancer",
+    "ravager",
+    "wisp",
+    "underboss",
+    "warden",
+    "rifle",
+    "sidearm",
+    "cannon",
+    "bld_wall",
+    "bld_tower",
+    "bld_bunker",
+    "bld_bridge",
+    "bld_spire",
+    "prop_rock",
+    "prop_cover",
+    "prop_crate",
+    "bld_corner",
+    "bld_gate",
+    "prop_wreckage"
+  ],
+  "textures": {
+    "ground_concrete": "webp",
+    "ground_ash": "webp",
+    "ground_deck": "webp"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "Score",
+  "type": "object",
+  "properties": {
+    "player_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "description": "Operator callsign shown on the leaderboard."
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total score earned in the run."
+    },
+    "wave": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Last wave reached."
+    },
+    "kills": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Drones destroyed in the run."
+    },
+    "accuracy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Percentage of shots that landed."
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Length of the run in seconds."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "survival"
+      ],
+      "enumColors": [
+        "blue"
+      ],
+      "default": "survival",
+      "description": "Game mode the score was set in."
+    }
+  },
+  "required": [
+    "player_name",
+    "score"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

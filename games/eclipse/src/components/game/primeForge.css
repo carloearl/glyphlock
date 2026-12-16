@@ -1,0 +1,10 @@
+.prime-forge { max-width: 34rem; margin: 0 auto 1.25rem; padding: .6rem 0; color: #eff5ff; }
+.prime-forge h3, .prime-forge h4 { margin: .7rem 0; font-weight: 700; }
+.prime-forge p { margin: .55rem 0 .9rem; font-size: .9rem; line-height: 1.5; color: #c4d4e2; }
+.prime-forge-art { display: grid; place-items: center; padding: 1rem 0; }
+.prime-forge button, .prime-forge select, .prime-forge-open { padding: .5rem .8rem; min-height: 44px; border: 1px solid #658ca1; border-radius: .5rem; background: #162932; color: #e2f6fc; }
+.prime-forge label { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.prime-forge button:disabled { opacity: .55; }
+.prime-forge [role=status] { color: #93e9ca; }
+/* Keep the screen-space tap target aligned with the original animated card. */
+.prime-forge-art .gbx-tilt { transform-style: flat; }
