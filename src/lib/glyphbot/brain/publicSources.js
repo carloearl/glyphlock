@@ -48,5 +48,17 @@ export const publicSources = [
   reference('services','Services','/Services','services integration implementation installation onsite design business tools website development', knowledge.services.join('. ') + '.'),
   reference('policy','Privacy policy','/Privacy','privacy personal information policy','The privacy page describes data handling. Refer to the current policy for details.'),
   reference('governance','Governance Hub','/GovernanceHub','master covenant governance protocol','The Master Covenant documents GlyphLock governance concepts. It does not establish legal rights, guarantees or certification.'),
+  reference('qr-design','QR design and scan checks','/SecureQRStudio?tab=customize','qr customize appearance branding color logo contrast quiet zone error correction blurry scanner print',
+    'Use Customize for your design. Keep strong contrast, leave a blank border at least four modules wide, and simplify artwork if a scan fails. Test a printed sample with more than one device before distribution.'),
+  reference('qr-analytics','QR analytics','/SecureQRStudio?tab=analytics','qr analytics scan history statistics',
+    'Open Analytics in QR Studio for a saved QR asset. Confirm the intended code is selected before interpreting its activity.'),
+  reference('qr-bulk','Bulk QR tools','/SecureQRStudio?tab=bulk','qr bulk batch',
+    'Use the Bulk tab in QR Studio for a group of codes. Validate individual destinations and test the exported codes before printing.'),
+  reference('faq','Frequently asked questions','/FAQ','faq frequently asked questions guide',
+    'The FAQ links to QR Studio, Image Lab, GlyphBot, governance documentation and venue tools.'),
+  reference('trust','Trust and security','/TrustSecurity','trust security documentation compliance certifications',
+    'The Trust and Security page describes the security approach. A description is not a certification or a guarantee.'),
+  reference('terms','Terms','/Terms','terms conditions terms of use',
+    'Read current terms on the Terms page. For questions about a specific agreement, contact the team.'),
   ...mapSources
 ];

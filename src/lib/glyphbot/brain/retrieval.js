@@ -6,7 +6,7 @@ const stop = new Set(('a about after am an and any are as at be before by can co
 const normalize = value => String(value || '').slice(0,4096).toLowerCase()
   .replace(/glyph[\s-]*bot/g,'glyphbot').replace(/glyph[\s-]*lock/g,'glyphlock')
   .replace(/\bqr[\s-]*codes?\b/g,'qr').replace(/wi-fi/g,'wifi')
-  .replace(/hot[\s-]?spots?/g,'hotspot').replace(/steg[ae]nograph\w*|steg[a-z]+graphy/g,'stego')
+  .replace(/hot[\s-]?spots?/g,'hotspot').replace(/\bsteg(?:[ae]?no(?:graph\w*)?|[a-z]+graphy)\b/g,'stego')
   .replace(/(?:close[\s-]?out|closing a shift)/g,'closeout').replace(/check[\s-]?in/g,'checkin')
   .replace(/(?:site builder|sitebuilder)/g,'sitebuilder').replace(/agent[\s-]*brain/g,'agentbrain')
   .replace(/[^a-z0-9]+/g,' ').trim();
@@ -26,7 +26,7 @@ const index = publicSources.map(source => {
 });
 const avg = index.reduce((n,x)=>n+x.length,0)/index.length;
 const idf = t => Math.log(1+(index.length-(df.get(t)||0)+.5)/((df.get(t)||0)+.5));
-const generic = new Set('ai image email phone create code generate support account chat team service system software website site search audit build security generate sale file document review public text plan release feature tool model live action data'.split(' '));
+const generic = new Set('ai image email phone create code generate support account chat team pricing service price subscription recover recovery generate studio information plan check draft restore review research contact short hidden status communication schedule pre login date query data identify user link company platform development network system software website site search audit build security generate sale file document review public text plan release feature tool model live action data'.split(' '));
 const MAX_MATCHES=3;
 
 export function resolveSources(ids) {
@@ -39,7 +39,11 @@ function rank(query) {
   if (!unique.length) return [];
   if (unique.length===1 && unique[0]==='glyphlock') return ['overview'];
   if (unique.length===1 && unique[0]==='qr') return ['qr-create'];
-  if (unique.includes('contact') && !unique.some(t=>['card','vcard','qr'].includes(t))) return ['contact'];
+  if (unique.length===1 && unique[0]==='stego') return ['png'];
+  if (unique.length===1 && ['support','contact'].includes(unique[0])) return ['contact'];
+  if ((unique.includes('contact') || unique.includes('support')) && unique.every(t=>['reach','support','customer','contact','where','team','email','phone','technical','find','glyphlock','need','number'].includes(t))) return ['contact'];
+  if (unique.some(t=>['pricing','price','subscription'].includes(t)) && (unique.length===1 || unique.includes('glyphlock'))) return ['pricing'];
+  if (unique.length===1 && unique[0]==='service') return ['services'];
   const terms = unique.length>1 ? unique.filter(w=>w!=='glyphlock') : unique;
   const ranked = [];
   for (const doc of index) {
@@ -51,11 +55,12 @@ function rank(query) {
       const inTitle = doc.title.includes(term);
       const tagged = inTitle || doc.keywords.includes(term);
       direct ||= tagged;
-      specific ||= tagged && !generic.has(term);
+      specific ||= tagged && !generic.has(term) && !(term==='scan' && !terms.includes('qr'));
       const bm25 = idf(term)*freq*2.2/(freq+1.2*(.25+.75*doc.length/avg));
       score += bm25 * (inTitle?1.8:tagged?1.25:1);
     }
-    if (!specific && (matches<2 || !direct)) continue;
+    if (!specific && (matches<2 || !direct || score<3.4)) continue;
+    if (!specific && unique.length>1 && !unique.includes('glyphlock') && matches<Math.min(unique.length,3)) continue;
     if (!doc.source.id.startsWith('map-')) score *= 1.12;
     if (doc.title.length && doc.title.every(term=>terms.includes(term))) score+=3;
     if (score>1.3) ranked.push({source:doc.source,score});
