@@ -58,6 +58,23 @@ export default function FlagshipNUPSShowcase() {
             <Icon className="relative w-7 h-7 text-cyan-300 mb-4 drop-shadow-[0_0_10px_rgba(34,211,238,.8)]"/><h3 className="relative text-white font-black tracking-wide mb-2">{title}</h3><p className="relative text-sm text-slate-400 leading-relaxed">{desc}</p>
           </motion.div>)}
         </div>
+        <div className="mt-8 rounded-2xl border border-sky-300/20 bg-black/30 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h3 className="font-black text-xl text-white">NUPS + DCE · From the door to closeout</h3>
+            <Link to="/DCE" className="inline-flex items-center gap-2 font-bold text-cyan-200 hover:underline">Explore DCE <ArrowRight size={16} /></Link>
+          </div>
+          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ['Check in', 'Record admission, cover and referral details.'],
+              ['Capture the agreement', 'Connect the amount, signature and receipt.'],
+              ['Reconcile the shift', 'Compare the drawer count with recorded cash.'],
+              ['Review evidence', 'Trace an exception back to the original event.']
+            ].map(([name, description], i) => <li key={name} className="border-t border-cyan-300/25 pt-3">
+              <span className="mr-2 font-mono text-xs text-cyan-200">0{i+1}</span>
+              <b>{name}</b><p className="mt-1 text-sm text-slate-300">{description}</p>
+            </li>)}
+          </ol>
+        </div>
       </motion.div>
     </section>
   );
