@@ -63,7 +63,9 @@ export function useCardVoice(active,say) {
   },[active,stop]);
   useEffect(()=>engine.subscribe(s=>{
     if (s.owner===owner && s.isSpeaking) setStatus('Studio voice playing');
-    if (s.owner===owner && s.state==='IDLE' && !s.lastError) { setId(null);setStatus(''); }
+    if (s.owner===owner && s.state==='IDLE' && !speech.current) {
+      setId(null);setStatus(s.lastError?'Studio unavailable':'');
+    }
     if (s.owner!==owner && s.state==='FETCHING') { token.current++;setId(null);setStatus(''); }
   }),[engine]);
 
@@ -85,6 +87,7 @@ export function useCardVoice(active,say) {
     if (!synth || !window.SpeechSynthesisUtterance) {
       setId(null);setStatus('No audio available');say('Audio unavailable. Check your device voices.');return;
     }
+    setId(msg.id);
     const u=new window.SpeechSynthesisUtterance(words);
     speech.current=u;
     const list=synth.getVoices().filter(v=>v.lang.startsWith('en'));
@@ -119,7 +122,7 @@ export function CardTools({ voice:v, web, setWeb, busy, open, toggle }) {
       </button>
     </div>
     {web && <p className="mb-2 text-xs leading-4 text-cyan-100">{busy?'Looking up web sources…':'Public search is on. Keep personal details out.'}</p>}
-    {open && <div className="gcd-sheet" role="dialog" aria-label="Voice studio">
+    {open && <div className="gcd-sheet" role="dialog" aria-label="Voice studio" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();toggle();}}}>
       <div className="flex items-center justify-between px-4 pb-2 pt-4">
         <div><p className="gcd-tag">GLYPH · AUDIO</p><h3 className="mt-1 text-lg font-bold">Voice studio</h3></div>
         <button type="button" className="gcd-ibtn" onClick={toggle} aria-label="Close voice studio"><X/></button>

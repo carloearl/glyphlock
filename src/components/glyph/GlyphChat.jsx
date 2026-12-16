@@ -74,7 +74,11 @@ const VERIFIED_PAGES = [
 ];
 
 const CARD_CSS = `
-.gcd { --ink: #e9ecf5; --dim: #8d94a8; position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden;
+[role="dialog"][aria-label="Glyph assistant"] { width:auto !important; max-width:none !important; max-height:none !important; margin:0 !important; overflow:clip !important; }
+.gcd .gcd-sheet[role="dialog"] { width:auto !important; max-width:100% !important; max-height:100% !important; margin:0 !important; overflow:clip !important; }
+.gcd > footer { position:static !important; transform:none !important; }
+
+.gcd { --ink: #e9ecf5; --dim: #8d94a8; position: relative; height: 100%; display: flex; flex-direction: column; overflow: clip !important;
   color: var(--ink); border-radius: inherit; isolation: isolate;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--gcc) 20%, transparent), transparent 62%), linear-gradient(170deg, #10131d, #06070b 70%);
@@ -582,11 +586,9 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
                 {copiedId === msg.id ? <Check /> : <Copy />}{copiedId === msg.id ? "COPIED" : "COPY"}
               </button>
             )}
-            {(
-              <button type="button" className={`gcd-act${speakingId === msg.id ? " on" : ""}`} onClick={() => speak(msg)} aria-pressed={speakingId === msg.id} aria-label={speakingId === msg.id ? "Stop reading" : "Read this answer aloud"}>
+            <button type="button" className={`gcd-act${speakingId === msg.id ? " on" : ""}`} onClick={() => speak(msg)} aria-pressed={speakingId === msg.id} aria-label={speakingId === msg.id ? "Stop reading" : "Read this answer aloud"}>
                 {speakingId === msg.id ? <Square /> : <Volume2 />}{speakingId === msg.id ? "STOP" : "LISTEN"}
-              </button>
-            )}
+            </button>
             {can("pins") && (
               <button type="button" className={`gcd-act${isPinned(msg) ? " on" : ""}`} onClick={() => togglePin(msg)} aria-pressed={isPinned(msg)} aria-label={isPinned(msg) ? "Unpin this answer" : "Pin this answer"}>
                 {isPinned(msg) ? <PinOff /> : <Pin />}{isPinned(msg) ? "PINNED" : "PIN"}
