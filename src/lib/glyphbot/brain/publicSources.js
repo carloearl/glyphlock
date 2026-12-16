@@ -1,0 +1,49 @@
+// Public product references only. No chat, account, upload, live ledger or audit data.
+import { GLYPHLOCK_KNOWLEDGE as knowledge } from './knowledgeBase.js';
+import { modules } from '../../../components/home/systemMapData.js';
+
+const product = name => knowledge.products.find(p => p.name === name)?.summary || '';
+const reference = (id, title, path, keywords, body) => ({ id, title, path, keywords, body });
+
+// Reuse the published system map so future capability edits reach both assistants.
+const mapSources = modules.map(m => reference(
+  'map-' + m.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+  m.name, '/' + m.route, m.capabilities.join(' '),
+  [m.what, 'Features include ' + m.capabilities.join(', ') + '.', m.evidence].join(' ')
+));
+
+export const publicSources = [
+  reference('overview','GlyphLock','/','glyphlock company ecosystem overview platform build verify operate system map seven layers orbit',
+    knowledge.company.identity + ' ' + product('GlyphLock Platform')),
+  reference('assistant','GlyphBot','/GlyphBot','glyphbot glyph chatbot persona assistant help history voice live research chat drafts',
+    product('GlyphBot') + ' Starter questions fill the message field. Review the draft before sending.'),
+  reference('brain','Agent Brain','/Roadmap?product=ai','agentbrain agent brain sitebuilder site builder assistant modes reconnect saved conversation',
+    'Agent Brain is a restricted tool inside Site Builder. Authorized users can load saved Site Builder conversations. GlyphBot and Agent Brain can retrieve relevant public product references for questions. Retrieval does not grant access to private records.'),
+  reference('tour','Platform tour','/','dream team ball intelligence shot orbit seven layers system map guided tour pause marquee integrations',
+    'The homepage orbit opens seven products. Use System Map to choose a layer, pause the tour, and expand Connections + Evidence. The Intelligence section links to Dream Team. View all opens the searchable marquee list.'),
+  reference('qr-create','QR Studio','/SecureQRStudio','qr qrcode generate print create link website wifi vcard contact sms email event calendar location gps customize scan preview',
+    'Choose Create, select a type and fill the required fields. The nine forms are website, plain text, email, phone, SMS, WiFi, vCard, GPS location and calendar event. Review the design preview, customize the code and test the printed destination with a scanner.'),
+  reference('png','PNG steganography','/SecureQRStudio?tab=stego','stego steganography steganographic hide hidden extract recover embed png encrypted encryption decode checksum secret original payload',
+    'Generate a QR code, open Steganography, select Encode and choose a cover image. Keep the exported PNG. Select Decode to recover text from the unchanged original. Resizing, re-saving or converting to JPEG may destroy the payload. Hidden text is unencrypted. A checksum detects accidental damage and does not prove authenticity.'),
+  reference('hotspots','Interactive Image Studio','/InteractiveImageStudio','hotspot clickable image interactive tap floor plan rectangle touch zoom action',
+    product('Interactive Image Studio')),
+  reference('venue','NUPS','/NUPSLanding','nups venue vip register front door checkin admission payout cash drawer closeout shift reconciliation staff',
+    product('NUPS') + ' For a shift review, compare the counted drawer with the recorded cash, check payouts and reconcile exceptions with the related receipts.'),
+  reference('contracts','DCE','/DCE','dce transaction receipt contract agreements dispute evidence closeout chargeback signature trace card signed sale',
+    'DCE connects a transaction to the signed agreement, receipt, payment reference and related staff actions. Review the record with the relevant shift report. ' + product('DCE')),
+  reference('stored-value','GlyphBucks','/NUPSLanding','glyphbucks currency scrip redemption',
+    product('GlyphBucks')),
+  reference('timeline','Product roadmap','/Roadmap','roadmap timeline milestone planned progress delivered release date',
+    'Filter the roadmap by GlyphBot, Images & QR, NUPS & DCE or Platform. Delivered, In progress and Planned represent different states. Planned work has no fixed delivery date.'),
+  reference('hash','Hashing lab','/Blockchain','hash sha merkle blockchain timestamp proof',
+    'The browser lab demonstrates hashing, Merkle roots and block mining. It does not publish records on a blockchain.'),
+  reference('contact','Contact GlyphLock','/Contact','contact support email phone reach glyphlock',
+    knowledge.contact.support + ' Email ' + knowledge.contact.email + ' or call ' + knowledge.contact.phone + '.'),
+  reference('consult','Consultation','/Consultation','consultation project proposal booking custom software website quote',
+    'Open Consultation to discuss a project, ask about a service or confirm product details with the team.'),
+  reference('pricing','Pricing','/Pricing','pricing subscription prices plan price',
+    'Consult the published pricing page or ask the team for current terms. Do not estimate charges.'),
+  reference('developer','Developer documentation','/SDKDocs','sdk developer documentation api connection',
+    'Use the SDK documentation to check integration examples. Availability of a provider or permission cannot be inferred from the presence of a logo.'),
+  ...mapSources
+];
