@@ -24,6 +24,7 @@ export default function Blockchain() {
 
   const [user, setUser] = useState(null);
   const [inputText, setInputText] = useState("");
+  const [transactionText, setTransactionText] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -61,7 +62,7 @@ export default function Blockchain() {
   const [file,setFile]=useState(null);
   const picker=useRef(null);
   const [checking,setChecking]=useState(false);
-  const updateText = value => { setInputText(value); setHashes({}); setMerkleTree(null); };
+  const updateText = value => { setInputText(value); setHashes({}); };
   useEffect(()=>()=>{mining.current++;},[]);
 
   // Generate multiple hash algorithms
@@ -112,9 +113,9 @@ export default function Blockchain() {
 
   // Merkle Tree Generation
   const generateMerkleTree = async () => {
-    if (!inputText) return;
+    if (!transactionText) return;
 
-    const transactions = inputText.split('\n').filter(t => t.trim());
+    const transactions = transactionText.split('\n').filter(t => t.trim());
     if (!transactions.length) { toast.error("Enter at least one transaction."); return; }
     if (transactions.length>2048) { toast.error("Use at most 2,048 lines per tree."); return; }
 
@@ -161,7 +162,7 @@ export default function Blockchain() {
     if (user) {
       try {
         const encoder = new TextEncoder();
-        const inputBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(inputText));
+        const inputBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(transactionText));
         const inputHashArray = Array.from(new Uint8Array(inputBuffer));
         const inputHash = inputHashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -448,6 +449,7 @@ export default function Blockchain() {
                             if(f){setFile(f);updateText('');}
                           }}/>
                       </label>
+                      {file && <p className="break-all text-sm text-slate-200">Hashing {file.name} ({file.size.toLocaleString()} bytes)</p>}
                       {file && <button disabled={checking} className="text-sm text-cyan-200 underline" onClick={()=>{setFile(null);picker.current.value='';setHashes({});}}>Switch to text</button>}
                       <Button
                         onClick={()=>calculate(generateHashes)}
@@ -552,8 +554,8 @@ export default function Blockchain() {
                         <Label htmlFor="transactions" className="text-white">Transactions (one per line)</Label>
                         <Textarea
                           id="transactions"
-                          value={inputText}
-                          disabled={checking} onChange={(e) => updateText(e.target.value)}
+                          value={transactionText}
+                          disabled={checking} onChange={(e) => {setTransactionText(e.target.value);setMerkleTree(null);}}
                           placeholder="Transaction 1&#10;Transaction 2&#10;Transaction 3&#10;Transaction 4"
                           className="bg-gray-800 border-gray-700 text-white"
                           rows={8}
@@ -562,7 +564,7 @@ export default function Blockchain() {
 
                       <Button
                         onClick={()=>calculate(generateMerkleTree)}
-                        disabled={checking || !inputText}
+                        disabled={checking || !transactionText}
                         className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
                       >
                         <Blocks className="w-4 h-4 mr-2" />
