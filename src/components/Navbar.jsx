@@ -83,7 +83,7 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
         type="button"
         aria-expanded={isOpen}
         onClick={event => onToggle(isOpen && (!isHovered || event.detail === 0) ? null : section.label)}
-        className={`group relative flex items-center gap-2 h-10 px-2.5 whitespace-nowrap text-[14px] font-semibold rounded-lg transition-colors duration-200 ${
+        className={`group relative flex items-center gap-1 min-[1440px]:gap-2 h-10 px-1.5 min-[1440px]:px-2.5 whitespace-nowrap text-[13px] min-[1440px]:text-[14px] font-semibold rounded-lg transition-colors duration-200 ${
           isOpen || isHovered ? 'text-white bg-white/[0.08]' : 'text-blue-100/90 hover:text-white hover:bg-white/[0.06]'
         }`}
         whileTap={{ scale: 0.97 }}
@@ -123,7 +123,7 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
           >
             <div className="relative overflow-hidden rounded-2xl">
               {/* Outer glow - Vivid Royal Blue pulsing */}
-              <motion.div 
+              <motion.div
                 className="absolute -inset-3 bg-gradient-to-br from-blue-500/60 via-blue-600/50 to-indigo-500/60 rounded-2xl blur-2xl"
                 animate={{
                   opacity: [0.5, 0.8, 0.5],
@@ -131,16 +131,16 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
                 }}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               />
-              
+
               {/* Content container - Deep Royal Blue glass */}
-              <motion.div 
+              <motion.div
                 className="relative bg-gradient-to-br from-blue-950/90 via-slate-950/95 to-indigo-950/90 backdrop-blur-3xl backdrop-saturate-200 border-2 border-blue-400/50 rounded-2xl shadow-[0_0_60px_rgba(59,130,246,0.6),0_0_100px_rgba(37,99,235,0.4),inset_0_1px_0_rgba(96,165,250,0.4),inset_0_-1px_0_rgba(59,130,246,0.2)] overflow-hidden"
                 initial={{ backdropFilter: "blur(0px)" }}
                 animate={{ backdropFilter: "blur(24px)" }}
                 transition={{ duration: 0.3 }}
               >
                 {/* Animated top glow bar */}
-                <motion.div 
+                <motion.div
                   className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-400 to-transparent"
                   animate={{
                     backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
@@ -157,7 +157,7 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
                 <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"></div>
 
                 {/* Animated grid pattern with purple gradient glow */}
-                <motion.div 
+                <motion.div
                   className="absolute inset-0 opacity-25"
                   animate={{ opacity: [0.2, 0.35, 0.2] }}
                   transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -171,7 +171,7 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
                   }}
                 />
                 {/* Secondary blue grid overlay */}
-                <div 
+                <div
                   className="absolute inset-0 opacity-15"
                   style={{
                     backgroundImage: `
@@ -282,7 +282,7 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
                         <span className="relative z-10 font-semibold text-sm group-hover/item:translate-x-2 transition-transform duration-300">
                           {item.label}
                         </span>
-                        
+
                         <motion.div
                           className="flex items-center gap-1"
                           initial={{ x: -10, opacity: 0 }}
@@ -331,16 +331,16 @@ export default function Navbar({ user, onLogin, onLogout }) {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      
+
       setScrolled(currentScrollY > 20);
-      
+
       // Hide navbar on scroll down, show on scroll up
       if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
         setHidden(true);
       } else {
         setHidden(false);
       }
-      
+
       lastScrollY.current = currentScrollY;
     };
 
@@ -353,15 +353,26 @@ export default function Navbar({ user, onLogin, onLogout }) {
       initial={{ y: -100 }}
       animate={{ y: hidden ? -100 : 0 }}
       transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="w-full text-white sticky top-0 bg-[#080f1d]/95 backdrop-blur-xl"
-      style={{ 
-        zIndex: 10000, 
+      className="w-full text-white sticky top-0 bg-gradient-to-r from-blue-950/95 via-indigo-950/95 to-blue-950/95 backdrop-blur-xl"
+      style={{
+        zIndex: 10000,
         pointerEvents: 'auto',
         borderBottom: scrolled ? '1px solid rgba(59,130,246,0.5)' : '1px solid rgba(59,130,246,0.3)'
       }}
     >
 
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-10 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+      {/* Animated top line - Vivid Royal Blue */}
+      <motion.div
+        className="absolute top-0 left-0 right-0 h-[2px] shadow-[0_0_15px_rgba(59,130,246,0.8)]"
+        style={{
+          background: 'linear-gradient(90deg, transparent, rgba(59,130,246,0.8) 20%, rgba(96,165,250,0.9) 50%, rgba(59,130,246,0.8) 80%, transparent)'
+        }}
+        animate={{
+          opacity: scrolled ? 1 : 0.7
+        }}
+      />
+
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 min-[1440px]:px-10 py-3 sm:py-4 flex items-center justify-between gap-2 min-[1440px]:gap-6">
         {/* Logo with hover effects */}
         <Link to={createPageUrl("Home")} className="flex items-center gap-3 group">
           <MagneticButton>
@@ -384,7 +395,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
               </div>
             </div>
           </MagneticButton>
-          
+
           <div className="flex flex-col">
             <span className="text-lg sm:text-xl font-black tracking-tight leading-none">
               <span className="text-white">GLYPH</span>
@@ -395,7 +406,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden min-[1440px]:flex items-center gap-2 flex-1 justify-center">
+        <div className="hidden min-[1280px]:flex items-center gap-2 flex-1 justify-center">
           {NAV && NAV.map((section, idx) => (
             <NavItem
               key={section.label}
@@ -409,7 +420,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden min-[1440px]:flex items-center gap-2">
+        <div className="hidden min-[1280px]:flex items-center gap-2">
           <a
             href="/usedaw-studio.html"
             target="_blank"
@@ -457,10 +468,10 @@ export default function Navbar({ user, onLogin, onLogout }) {
                 >
                   <div className="absolute inset-[1px] rounded-full bg-slate-950/90 backdrop-blur-sm" />
                 </motion.div>
-                
+
                 {/* Hover glow */}
                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-500/0 via-blue-500/20 to-violet-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                
+
                 <span className="relative z-10 flex items-center justify-center gap-2 text-[13px] font-bold uppercase tracking-wide text-cyan-300 group-hover:text-white transition-colors whitespace-nowrap">
                   <Zap size={14} className="group-hover:animate-pulse" />
                   Get Started
@@ -528,7 +539,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         </div>
 
         {/* Mobile/Tablet action cluster — always-visible Sign In + hamburger */}
-        <div className="min-[1440px]:hidden flex items-center gap-2">
+        <div className="min-[1280px]:hidden flex items-center gap-2">
           {!user && (
             <motion.button
               whileTap={{ scale: 0.95 }}
@@ -583,7 +594,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="min-[1440px]:hidden border-t border-white/10 bg-slate-950/98 backdrop-blur-2xl overflow-hidden"
+            className="min-[1280px]:hidden border-t border-white/10 bg-slate-950/98 backdrop-blur-2xl overflow-hidden"
           >
             <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain">
               {NAV && NAV.map((section, sectionIdx) => (
@@ -630,7 +641,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
                   </div>
                 </motion.div>
               ))}
-              
+
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -663,7 +674,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
                 {user ? (
                   <>
                     <Link to={createPageUrl("CommandCenter")} onClick={() => setMobileMenuOpen(false)}>
-                      <Button 
+                      <Button
                         style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                         className="w-full h-14 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 border-2 border-cyan-400/40 text-white font-black text-base hover:from-cyan-500/30 hover:to-violet-500/30 hover:border-cyan-400/60 active:scale-95 transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)]"
                       >
@@ -671,9 +682,9 @@ export default function Navbar({ user, onLogin, onLogout }) {
                         COMMAND CENTER
                       </Button>
                     </Link>
-                    <Button 
-                      onClick={onLogout} 
-                      variant="ghost" 
+                    <Button
+                      onClick={onLogout}
+                      variant="ghost"
                       style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                       className="w-full h-14 text-red-400 hover:text-red-300 hover:bg-red-500/10 border-2 border-transparent hover:border-red-500/30 font-bold text-base active:scale-95"
                     >
@@ -683,16 +694,16 @@ export default function Navbar({ user, onLogin, onLogout }) {
                   </>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
-                    <Button 
-                      onClick={onLogin} 
-                      variant="ghost" 
+                    <Button
+                      onClick={onLogin}
+                      variant="ghost"
                       style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                       className="text-white hover:bg-white/10 border-2 border-white/10 hover:border-cyan-400/40 h-14 text-base font-bold active:scale-95"
                     >
                       SIGN IN
                     </Button>
                     <Link to={createPageUrl("Consultation")} onClick={() => setMobileMenuOpen(false)}>
-                      <Button 
+                      <Button
                         style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                         className="w-full h-14 bg-gradient-to-r from-cyan-500 to-violet-500 text-white border-none font-black text-base shadow-[0_0_25px_rgba(6,182,212,0.5)] hover:shadow-[0_0_40px_rgba(6,182,212,0.7)] active:scale-95"
                       >

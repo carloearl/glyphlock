@@ -1,0 +1,67 @@
+
+.gl-home {margin-top:-1rem}
+.gl-home :is(a,button):focus-visible {outline:2px solid #a5f3fc;outline-offset:3px}
+.gl-home #top {min-height:calc(100svh - 75px)}
+.gl-home .gl-home-section {scroll-margin-top:68px}
+.gl-home #scan {margin:24px 0;border-block:1px solid #283f62;background-color:#030917}
+.gl-home #scan .gp-copy h2 {font-size:clamp(42px,5.4vw,80px);line-height:1;letter-spacing:-.047em}
+.gl-home #scan .gp-mode {position:absolute}
+.gl-home #top h1 {font-size:clamp(52px,min(7.8vw,14vh),120px);line-height:.91;letter-spacing:-.055em}
+.gl-home #top p {font-size:clamp(16px,1.25vw,20px)}
+.gl-home #top .gl-energy-button {font-size:14px;padding:14px 20px}
+.gl-home #platform-universe h3 {overflow-wrap:anywhere}
+.gl-home #flagship section {padding-top:2rem;padding-bottom:2rem}
+.gl-home #system-map {padding-block:4.25rem}
+@media(max-width:1023px) {
+  .gl-home #top h1 {font-size:clamp(46px,14vw,94px)}
+  .gl-home #top .gl-orbit-frame {max-width:560px;margin-inline:auto}
+  .gl-home #top .gl-energy-button {font-size:13px;padding:14px 15px}
+}
+@media(max-width:639px){
+  .gl-home #top .gl-energy-button {font-size:12px;padding:12px 8px;justify-content:center}
+  .gl-home #top .gl-energy-button:first-child {grid-column:1/-1}
+  .gl-home #top .gl-energy-button:nth-child(3) svg {display:none}
+  .gl-home #top .gl-energy-button:nth-child(4) {grid-column:1/-1}
+  .gl-home #top div:has(>.gl-energy-button) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .gl-home #top .gl-orbit-frame {margin-top:4px}
+  .gl-home #flagship section {padding-inline:10px}
+  .gl-home #flagship section>div:nth-child(2) {padding:16px}
+  .gl-home #flagship section>div:nth-child(2)>div:nth-child(3) {padding:14px}
+  .gl-home #flagship h2, .gl-home #flagship h3 {overflow-wrap:anywhere}
+  .gl-home #platform-universe h2, .gl-home #ai-boundaries h2 {font-size:clamp(27px,8.6vw,38px)}
+  .gl-home #system-map h3 {font-size:clamp(22px,7vw,32px)}
+}
+
+/* Keep the homepage section bar attached to the viewport. The app header
+   scrolls with its wrapper, so it does not need a permanent offset. */
+.overflow-x-hidden:has(>main>.gl-home) { overflow-x:clip }
+.gl-home [aria-label="Homepage sections"] {background-color:rgba(2,7,19,.96)}
+.gl-home #top {scroll-margin-top:98px}
+.gl-home #flagship {scroll-margin-top:60px}
+.gl-home:not(.gl-past-intro) [aria-label="Back to top"] {display:none}
+.gl-home #system-map article a {white-space:normal}
+.gl-home #top .gl-orbit-node a:focus-visible {outline-offset:5px}
+@media(min-width:1024px) and (max-width:1400px) {
+  .gl-home #top [class*="gap-x-5"] {column-gap:12px}
+  .gl-home #top [class*="gap-x-5"] span {font-size:9px;letter-spacing:.06em}
+}
+
+.gl-home #system-map article {min-width:0;overflow-wrap:anywhere}
+.gl-home #ai-workflow img[alt="Meet the Dream Team"] {aspect-ratio:1;object-fit:contain}
+@media (max-width:1023px) {
+  .gl-home [aria-label="Homepage sections"] {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:5px}
+  .gl-home [aria-label="Homepage sections"] a {display:flex;justify-content:center;align-items:center;padding:0 2px;margin:0;min-height:35px;font-size:10px;letter-spacing:.03em}
+  .gl-home [aria-label="Homepage sections"] a:first-child>span:first-child {display:none}
+}
+@media (max-width:699px) {
+  .gl-home [aria-label="Homepage sections"] {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gl-home .gl-home-section,.gl-home #flagship {scroll-margin-top:94px}
+  .gl-home #system-map article {padding:14px}
+  .gl-home #system-map article button {padding-inline:7px}
+  .gl-home #system-map [class*="tracking-"] {letter-spacing:.065em}
+  .gl-home #system-map .gl-layer-content {padding-inline:12px}
+  .gl-home #flagship .grid-cols-2>div {padding:9px;overflow-wrap:anywhere}
+  .gl-home #flagship .grid-cols-2 {gap:7px}
+  .gl-home #ai-workflow img[alt="Meet the Dream Team"] {width:174px}
+  .gl-home #ai-workflow>div {padding-inline:16px}
+}

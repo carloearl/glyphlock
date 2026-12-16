@@ -66,6 +66,7 @@ export default function SystemModuleCard({ module: m, color, index }) {
       </div>
 
       <button
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className="relative mt-5 flex w-full items-center justify-between rounded-xl border border-white/[.07] bg-black/25 px-3 py-2.5 text-left transition-colors hover:border-white/20"
       >

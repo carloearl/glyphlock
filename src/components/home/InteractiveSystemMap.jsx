@@ -1,13 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
 import { Activity, MousePointerClick } from 'lucide-react';
 import { layers, modules } from '@/components/home/systemMapData';
 import SystemLayerRail from '@/components/home/SystemLayerRail';
 import SystemModuleCard from '@/components/home/SystemModuleCard';
 
-export default function InteractiveSystemMap() {
+export default function InteractiveSystemMap({ selection }) {
+  const map = useRef(null);
+  const rail = useRef(null);
+  const visibleOnScreen = useInView(rail, { margin: '-100px 0px -50px 0px' });
+  const reduced = useReducedMotion();
   const [activeLayer, setActiveLayer] = useState('OPERATE');
-  const [autoPlay, setAutoPlay] = useState(true);
+  const [autoPlay, setAutoPlay] = useState(() => !reduced);
 
   const visible = useMemo(() => modules.filter(m => m.layer === activeLayer), [activeLayer]);
   const active = layers.find(l => l.id === activeLayer) || layers[0];
@@ -21,9 +25,16 @@ export default function InteractiveSystemMap() {
 
   const select = (id) => { setAutoPlay(false); setActiveLayer(id); };
 
+  useEffect(() => {
+    if (!selection) return;
+    setAutoPlay(false);
+    setActiveLayer(selection.id);
+    map.current?.focus({ preventScroll: true });
+  }, [selection]);
+
   // Guided tour — advances until the visitor takes over.
   useEffect(() => {
-    if (!autoPlay) return;
+    if (!autoPlay || !visibleOnScreen) return;
     const t = setInterval(() => {
       setActiveLayer(prev => {
         const i = layers.findIndex(l => l.id === prev);
@@ -31,11 +42,14 @@ export default function InteractiveSystemMap() {
       });
     }, 4200);
     return () => clearInterval(t);
-  }, [autoPlay]);
+  }, [autoPlay, visibleOnScreen]);
 
   return (
     <section
       id="system-map"
+      ref={map}
+      onFocus={e => { if (e.target.closest('article')) setAutoPlay(false); }}
+      onPointerDown={e => { if (e.target.closest('article')) setAutoPlay(false); }}
       tabIndex={-1}
       onKeyDown={(e) => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
@@ -52,7 +66,7 @@ export default function InteractiveSystemMap() {
           <span className="bg-gradient-to-r from-cyan-200 via-blue-400 to-violet-400 bg-clip-text text-transparent">ONE RUNNING SYSTEM.</span>
         </h2>
         <p className="mx-auto mt-5 max-w-3xl text-slate-300 md:text-lg">
-          The tour is already moving. Take control of any layer to see what it runs, what it connects to, and the evidence behind every claim.
+          Select any layer to explore its tools and connections. Open a card to inspect the evidence, or turn on the guided tour.
         </p>
         <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/[.06] px-3.5 py-1.5 font-mono text-[9px] tracking-[.16em] text-cyan-100">
           <MousePointerClick className="h-3.5 w-3.5" /> CLICK A LAYER TO TAKE OVER
@@ -72,8 +86,9 @@ export default function InteractiveSystemMap() {
           />
         </div>
 
-        <div className="relative grid lg:grid-cols-[262px_1fr]">
-          <div className="border-b border-white/10 lg:border-b-0 lg:border-r">
+        <div className="relative grid grid-cols-1 lg:grid-cols-[262px_minmax(0,1fr)]">
+          <div className="min-w-0 border-b border-white/10 lg:border-b-0 lg:border-r">
+            <div ref={rail}>
             <SystemLayerRail
               layers={layers}
               modules={modules}
@@ -82,9 +97,10 @@ export default function InteractiveSystemMap() {
               autoPlay={autoPlay}
               onToggleAutoPlay={() => setAutoPlay(a => !a)}
             />
+            </div>
           </div>
 
-          <div className="relative min-h-[560px] p-5 md:p-8 lg:p-10">
+          <div className="gl-layer-content relative min-w-0 min-h-[560px] p-5 md:p-8 lg:p-10">
             <AnimatePresence mode="wait">
               <motion.div key={activeLayer} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
                 <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-7 md:flex-row md:items-start">
@@ -100,7 +116,7 @@ export default function InteractiveSystemMap() {
                   </div>
                 </div>
 
-                <div className="mt-7 grid gap-4 xl:grid-cols-2">
+                <div className="mt-7 grid grid-cols-1 gap-4 xl:grid-cols-2">
                   {visible.map((m, i) => (
                     <SystemModuleCard key={m.name} module={m} color={active.color} index={i} />
                   ))}
