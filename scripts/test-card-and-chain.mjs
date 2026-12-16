@@ -10,7 +10,7 @@ function endpoint(name,{client={},fetch=()=>{throw Error('Unexpected network acc
   let handler;
   const context=vm.createContext({crypto, Request, Response, URL, TextEncoder, TextDecoder, AbortSignal, fetch, btoa, atob,
     Deno:{serve:fn=>{handler=fn;},env:{get:()=>key}},exports:{}});
-  context.require=()=>{createClientFromRequest:()=>client};
+  context.require=()=>({createClientFromRequest:()=>client});
   vm.runInContext(compile(source('functions/'+name+'/entry.ts')),context);
   return async data=>{
     const response=await handler(new Request('https://example.org',{method:'POST',body:JSON.stringify(data)}));
