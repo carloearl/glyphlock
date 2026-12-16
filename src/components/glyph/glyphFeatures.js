@@ -4,7 +4,7 @@ export const PHASE_FEATURES = [
   { phase: 0, id: "nodes", name: "NODES", what: "Five quick asks around the emblem: consult, what we do, secure QR, surprise, this page." },
   { phase: 1, id: "next", name: "FOLLOW-UPS", what: "Three suggested next questions under each answer. Tap one to ask it." },
   { phase: 2, id: "copy", name: "COPY", what: "Copy any answer with one tap." },
-  { phase: 3, id: "voice", name: "VOICE", what: "Glyph reads an answer out loud." },
+  { phase: 3, id: "voice", name: "AUTO READ", what: "Turn on automatic playback for each new reply. Listen is available from the first answer." },
   { phase: 4, id: "jump", name: "PAGE JUMP", what: "Every GlyphLock page an answer mentions shows as a jump button." },
   { phase: 5, id: "depth", name: "DEPTH DIAL", what: "Switch answers between Brief and Deep." },
   { phase: 6, id: "pins", name: "PINS", what: "Pin answers you want to keep and open them any time on this device." },
