@@ -45,5 +45,8 @@ export const publicSources = [
     'Consult the published pricing page or ask the team for current terms. Do not estimate charges.'),
   reference('developer','Developer documentation','/SDKDocs','sdk developer documentation api connection',
     'Use the SDK documentation to check integration examples. Availability of a provider or permission cannot be inferred from the presence of a logo.'),
+  reference('services','Services','/Services','services integration implementation installation onsite design business tools website development', knowledge.services.join('. ') + '.'),
+  reference('policy','Privacy policy','/Privacy','privacy personal information policy','The privacy page describes data handling. Refer to the current policy for details.'),
+  reference('governance','Governance Hub','/GovernanceHub','master covenant governance protocol','The Master Covenant documents GlyphLock governance concepts. It does not establish legal rights, guarantees or certification.'),
   ...mapSources
 ];

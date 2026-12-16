@@ -26,7 +26,7 @@ const index = publicSources.map(source => {
 });
 const avg = index.reduce((n,x)=>n+x.length,0)/index.length;
 const idf = t => Math.log(1+(index.length-(df.get(t)||0)+.5)/((df.get(t)||0)+.5));
-const generic = new Set('ai image email phone create code generate support account chat team price price service system software website site search audit build security generate sale file document review public text plan release feature tool model live action data'.split(' '));
+const generic = new Set('ai image email phone create code generate support account chat team service system software website site search audit build security generate sale file document review public text plan release feature tool model live action data'.split(' '));
 const MAX_MATCHES=3;
 
 export function resolveSources(ids) {
@@ -37,6 +37,9 @@ export function resolveSources(ids) {
 function rank(query) {
   const unique = [...new Set(words(query))].slice(0,48);
   if (!unique.length) return [];
+  if (unique.length===1 && unique[0]==='glyphlock') return ['overview'];
+  if (unique.length===1 && unique[0]==='qr') return ['qr-create'];
+  if (unique.includes('contact') && !unique.some(t=>['card','vcard','qr'].includes(t))) return ['contact'];
   const terms = unique.length>1 ? unique.filter(w=>w!=='glyphlock') : unique;
   const ranked = [];
   for (const doc of index) {
@@ -53,6 +56,7 @@ function rank(query) {
       score += bm25 * (inTitle?1.8:tagged?1.25:1);
     }
     if (!specific && (matches<2 || !direct)) continue;
+    if (!doc.source.id.startsWith('map-')) score *= 1.12;
     if (doc.title.length && doc.title.every(term=>terms.includes(term))) score+=3;
     if (score>1.3) ranked.push({source:doc.source,score});
   }
@@ -62,11 +66,10 @@ function rank(query) {
     if (score<ranked[0].score*.32 || results.length===MAX_MATCHES) break;
     if (!paths.has(source.path)) { results.push(source.id); paths.add(source.path); }
   }
-  if (!results.length && unique.includes('glyphlock') && /^(what is |tell me about |who is )?glyphlock( llc)?$/.test(normalize(query))) return ['overview'];
   return results;
 }
 
-const prefix = /^\[(EXPLAIN|BUILD|DEBUG|REVIEW|SCAN|REPORT|PLAN|AUDIT|DESIGN|ANALYZE|RESEARCH) MODE\] /;
+const prefix = /^\[(EXPLAIN|BUILD|REFACTOR|DEBUG|REVIEW|SCAN|REPORT|PLAN|AUDIT|DESIGN|ANALYZE|RESEARCH) MODE\] /;
 const marker = '\n\n[GLYPHLOCK REFERENCES v1 ';
 const messageText = m => typeof m?.content==='string' ? m.content : typeof m?.text==='string' ? m.text : '';
 
