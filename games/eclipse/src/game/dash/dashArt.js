@@ -303,6 +303,11 @@ function paintSkyline(W, H, stageNo, layer) {
 
 export function drawSkyline(g, v, camX, stageNo) {
   const { W, playH, S } = v;
+  g.save();
+  g.globalAlpha = .68;
+  // Keep the authored vistas and long sightlines above the moving silhouette.
+  g.translate(0, playH * .34);
+  g.scale(1, .66);
   [0, 1].forEach((layer) => {
     const { canvas, span } = paintSkyline(Math.round(W), Math.round(playH), stageNo, layer);
     const par = layer === 0 ? 0.18 : 0.38;
@@ -311,6 +316,7 @@ export function drawSkyline(g, v, camX, stageNo) {
     g.drawImage(canvas, off, 0);
     if (off + span < W) g.drawImage(canvas, off + span, 0);
   });
+  g.restore();
 }
 
 /* ---------- the pilot ---------- */
@@ -398,6 +404,15 @@ function pilot(g, x, y, S, f, pose, p, accent, t, ghost) {
   g.beginPath();
   g.arc(x, hy, S * 0.22, 0, Math.PI * 2);
   g.fill();
+  // Split brow plate and respirator cheeks frame the pilot's visor.
+  g.fillStyle = '#334656';
+  g.beginPath();
+  for (const [u,w] of [[-.24,-.02],[-.16,-.19],[.12,-.21],[.26,-.09],[.13,-.05],[-.07,-.02],[-.11,.12],[-.19,.1]])
+    g.lineTo(x+f*S*u,hy+S*w);
+  g.closePath();
+  g.fill();
+  limb(g,x-f*S*.14,hy-S*.18,x+f*S*.11,hy-S*.19,S*.036,'#cfdee8');
+  limb(g,x+f*S*.04,hy+S*.13,x+f*S*.16,hy+S*.085,S*.07,'#868f9c');
   // visor glow
   g.save();
   g.globalCompositeOperation = 'lighter';
@@ -453,7 +468,7 @@ export function drawHero(g, run, v, camX, camY, t, accent, trail) {
     pilot(g, x, y, S, p.facing, tp.run, p, accent, t, true);
   });
   g.globalAlpha = 1;
-  if (p.inv > 0 && Math.floor(t * 18) % 2) return;
+  const shielding = p.inv > 0 || p.aegisUntil > run.t;
   const [x, y] = at(p.x, p.y);
   // contact shadow
   if (p.onGround) {
@@ -461,6 +476,18 @@ export function drawHero(g, run, v, camX, camY, t, accent, trail) {
     g.beginPath();
     g.ellipse(x, y, S * 0.36, S * 0.07, 0, 0, Math.PI * 2);
     g.fill();
+  }
+  if (shielding) {
+    g.save();
+    g.strokeStyle = p.aegisUntil > run.t ? '#a1ffc8' : '#9be5ff';
+    g.fillStyle = '#7cf5ff14';
+    g.lineWidth = Math.max(1,S*.035);
+    g.globalAlpha = .7 + .23*Math.sin(t*9);
+    g.beginPath();
+    g.ellipse(x,y-S*.82,S*.76,S*.94,0,0,2*Math.PI);
+    g.fill();
+    g.stroke();
+    g.restore();
   }
   pilot(g, x, y, S, p.facing, p.run, p, accent, t, false);
 }
@@ -686,7 +713,7 @@ export function drawBolts(g, run, v, camX, camY) {
     const y = (s.y - camY) * S;
     const tx = x - s.vx * 0.03 * S,
       ty = y - s.vy * 0.03 * S;
-    g.strokeStyle = s.kind === 'A' ? 'rgba(80,228,255,.75)' : 'rgba(255,170,70,0.45)';
+    g.strokeStyle = s.kind === 'R' ? '#f67aff' : s.kind === 'A' ? 'rgba(80,228,255,.75)' : 'rgba(255,170,70,0.45)';
     g.lineWidth = Math.max(4, S * 0.22);
     g.beginPath();
     g.moveTo(x, y);

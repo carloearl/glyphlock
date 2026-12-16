@@ -7,7 +7,7 @@ import { createSkyscape } from './skyscape';
  * Skyline Sprint). It adds the same far sky as the worlds (ringed planet, capital ships,
  * orbital ring, fly-bys) and renders through the same post stack as the shooter: bloom,
  * ambient occlusion on high, anti-aliasing, film tone mapping and a soft vignette.
- * On the low setting it keeps a plain render, so slow phones stay fast.
+ * Phones use the cheaper edge filter and skip ambient occlusion.
  */
 const LOOK = { sky: { glow: 0xffb070, zenith: 0x1a1846 } };
 
@@ -21,6 +21,8 @@ export function createStageLook(engine, scene, camera, { sunDir, follow = false,
   // Open space pushes the far sky out so stations and planets fit in front of it.
   if (scale !== 1) scape.root.scale.setScalar(scale);
   const toneBefore = renderer.toneMapping;
+  const exposureBefore = renderer.toneMappingExposure;
+  renderer.toneMappingExposure = 1.08;
   const composer = createComposer(renderer, scene, camera, tier);
   const size = new THREE.Vector2();
   let w = 0;
@@ -48,6 +50,7 @@ export function createStageLook(engine, scene, camera, { sunDir, follow = false,
       composer?.dispose();
       scape.dispose();
       renderer.toneMapping = toneBefore;
+      renderer.toneMappingExposure = exposureBefore;
     },
   };
 }

@@ -318,6 +318,22 @@ export function wrapAlbedo(wrap) {
     ctx.stroke();
     ctx.restore();
   }
+  if (wrap.id === 'emberwave' || wrap.id === 'ionweave') {
+    ctx.fillStyle = base;
+    ctx.fillRect(0,0,size,size);
+    for (let row = -1; row <= 16; row++) {
+      ctx.beginPath();
+      for (let x=0; x<=size; x+=2) {
+        const phase = x*Math.PI/64 + row*.22;
+        const curve = wrap.id === 'emberwave' ? Math.sin(phase)*15 + Math.sin(phase*2)*4 :
+          Math.abs(((x+(row%2)*16)%32)-16)*.7;
+        ctx.lineTo(x, row*16+curve);
+      }
+      ctx.strokeStyle = row%4 === 0 ? stripe : panel;
+      ctx.lineWidth = row%4 === 0 ? 3 : 9;
+      ctx.stroke();
+    }
+  }
   for (let i = 0; i < 680; i += 1) {
     const x = (i * 103 + Math.floor(i / 9) * 13) % size;
     const y = (i * 47 + Math.floor(i / 11) * 5) % size;

@@ -460,7 +460,7 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
 
   useEffect(() => {
     if (!engine) return undefined;
-    const view = mountHub(engine, { onNear: setNear });
+    const view = mountHub(engine, { onNear: setNear, tuning: loadProgress().reach?.tuning });
     viewRef.current = view;
     return () => {
       view.dispose();

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, SelectiveBloomEffect, SMAAEffect, SMAAPreset, FXAAEffect, BrightnessContrastEffect, HueSaturationEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, ChromaticAberrationEffect, SSAOEffect, NormalPass } from 'postprocessing';
+import { EffectComposer, RenderPass, EffectPass, SelectiveBloomEffect, SMAAEffect, SMAAPreset, FXAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, SSAOEffect, NormalPass } from 'postprocessing';
 
 export const QUALITY_TIERS = ['low', 'medium', 'high'];
 const STORAGE_KEY = 'eclipse-quality';
@@ -56,9 +56,7 @@ export function shadowSizeFor(tier, mobile) {
 }
 
 export function createComposer(renderer, scene, camera, tier) {
-  // Every tier, phones included, gets the cinematic finish: glow on lights and muzzle fire,
-  // filmic tone, a touch more contrast and colour, and a soft vignette. Low phones skip
-  // ambient occlusion and colour fringing and use the cheapest edge smoothing.
+  // Each scene receives bloom, a display transform and edge smoothing.
   renderer.toneMapping = THREE.NoToneMapping;
   const low = tier === 'low';
   const composer = new EffectComposer(renderer, {frameBufferType: THREE.HalfFloatType});
@@ -70,20 +68,18 @@ export function createComposer(renderer, scene, camera, tier) {
   }
   const bloom = new SelectiveBloomEffect(scene,camera,{intensity:low?.8:.85,luminanceThreshold:.28,luminanceSmoothing:.18,mipmapBlur:true,radius:.72,resolutionScale:low?.35:.5});
   bloom.ignoreBackground=true;
-  const grade=[
-    new ToneMappingEffect({mode:ToneMappingMode.ACES_FILMIC}),
-    new BrightnessContrastEffect({brightness:.0,contrast:.14}),
-    new HueSaturationEffect({saturation:.12}),
-    new VignetteEffect({darkness:low?.3:.34,offset:.28}),
-  ];
-  if (low) {
-    composer.addPass(new EffectPass(camera,bloom,...grade));
-    composer.addPass(new EffectPass(camera,new FXAAEffect()));
-  } else {
-    composer.addPass(new EffectPass(camera,bloom));
-    composer.addPass(new EffectPass(camera,new SMAAEffect({preset:tier==='high'?SMAAPreset.HIGH:SMAAPreset.MEDIUM})));
-    composer.addPass(new EffectPass(camera,new ChromaticAberrationEffect({offset:new THREE.Vector2(.00035,.0002),radialModulation:true,modulationOffset:.25}),...grade));
-  }
+  // Keep dark linear values nonnegative before the display transfer. A linear
+  // contrast offset used to turn the entire unlit deck into negative RGB.
+  // Tone-map once, after bloom, then run edge smoothing on the mapped image.
+  const finish = new EffectPass(camera,
+    new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
+    new VignetteEffect({ darkness:.19, offset:.25 }),
+  );
+  composer.addPass(new EffectPass(camera, bloom));
+  composer.addPass(finish);
+  const aa = low ? new FXAAEffect() :
+    new SMAAEffect({preset: tier === 'high' ? SMAAPreset.HIGH : SMAAPreset.MEDIUM});
+  composer.addPass(new EffectPass(camera, aa));
   // Membership updates on scene changes, including newly equipped guns and wave enemies.
   let untilRefresh=0;
   return {

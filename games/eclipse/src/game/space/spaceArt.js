@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { upgradeRank } from '../vehicleUpgrades';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /*
@@ -117,7 +118,7 @@ const glassMat = () => new THREE.MeshStandardMaterial({ color: 0x0b1420, metalne
 
 /* ---------------- The Halcyon ---------------- */
 
-export function buildHalcyon(accent = 0xffb254) {
+export function buildHalcyon(accent = 0xffb254, tuning) {
   const tex = hullTextures(11, '#d4d8de');
   tex.map.repeat.set(2, 2);
   tex.rough.repeat.set(2, 2);
@@ -214,6 +215,32 @@ export function buildHalcyon(accent = 0xffb254) {
     g.add(f);
   });
 
+  // The fitted bulkheads, side pods and drive collars follow the same ranks
+  // used for flight stats. All parts share the hull's existing materials.
+  const modules = [];
+  const addModule = (id, rank, geo, mat, x, y, z, angle = 0) => {
+    const part = new THREE.Mesh(geo, mat);
+    part.position.set(x, y, z);
+    part.rotation.y = angle;
+    g.add(part);
+    modules.push({ part, id, rank });
+  };
+  for (const side of [-1, 1]) {
+    for (let rank = 1; rank <= 3; rank++) {
+      const z = rank * .64 - .1;
+      addModule('armor',rank,new THREE.BoxGeometry(.42,.2,.58),trim,side*.73,.42,z,side*.07);
+      addModule('armor',rank,new THREE.BoxGeometry(.08,.025,.47),paint,side*.73,.53,z);
+      addModule('drive',rank,new THREE.TorusGeometry(.474,.04,6,18),glow,side*1.55,-.12,3.16-rank*.18);
+      const x = side * (2.02 + rank*.46);
+      addModule('freight',rank,new THREE.BoxGeometry(.4,.45,1.04),trim,x,.12,1.64);
+      addModule('freight',rank,new THREE.BoxGeometry(.35,.12,.94),paint,x,.38,1.64);
+    }
+  }
+  function setTuning(value) {
+    for (const { part, id, rank } of modules) part.visible = upgradeRank(value,id) >= rank;
+  }
+  setTuning(tuning);
+
   // Engine flames (scaled by thrust).
   const flames = [-1, 1].map((side) => {
     const s = glowSprite(0x8fd0ff, 1.6);
@@ -234,6 +261,7 @@ export function buildHalcyon(accent = 0xffb254) {
 
   return {
     object: g,
+    setTuning,
     flames,
     lights,
     dispose() {

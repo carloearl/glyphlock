@@ -56,7 +56,7 @@ export function mountSpace(engine, { accent = 0xffb254, reach: startReach, onEve
   scene.add(rim);
 
   // The player ship.
-  const halcyon = buildHalcyon(accent);
+  const halcyon = buildHalcyon(accent, startReach.tuning);
   scene.add(halcyon.object);
   const dust = buildDust(mobile ? 380 : 700, 260);
   scene.add(dust.object);
@@ -153,6 +153,7 @@ export function mountSpace(engine, { accent = 0xffb254, reach: startReach, onEve
 
   function setReach(next, quiet = false) {
     reach = next;
+    halcyon.setTuning(reach.tuning);
     stats = shipStats(reach.standing, reach.tuning);
     if (mode === 'docked') {
       ship.hull = stats.hull;

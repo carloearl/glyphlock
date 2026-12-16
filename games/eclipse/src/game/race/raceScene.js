@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pbrSurface, surface } from '../story/materials';
 import { makeHorizon } from '@/game/story/environment';
 import { skyMaterial } from '@/game/hub/hubScene';
 import { createStageLook } from '@/game/stageLook';
@@ -30,25 +31,41 @@ const RIVALS = [
 ];
 const COUNTDOWN = 3.2;
 
+// A repeating 16 m section with brushed aggregate, drainage slots, joints and
+// alternating reflective curbs. The normal and roughness come from a road scan.
 function roadTexture() {
   const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 256;
+  c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = '#1d1826';
-  g.fillRect(0, 0, 64, 256);
-  for (let i = 0; i < 400; i += 1) {
-    g.fillStyle = `rgba(255,255,255,${0.02 + (i % 5) * 0.008})`;
-    g.fillRect((i * 37) % 64, (i * 91) % 256, 1, 1);
+  let seed = 204;
+  const roll = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
+  function rect(color, x, y, w, h) {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
   }
-  g.fillStyle = '#ff9a4a';
-  g.fillRect(0, 0, 3, 256);
-  g.fillRect(61, 0, 3, 256);
-  g.fillStyle = 'rgba(255,226,160,0.55)';
-  g.fillRect(31, 0, 2, 110);
-  g.fillStyle = 'rgba(111,215,255,0.18)';
-  g.fillRect(16, 0, 1, 256);
-  g.fillRect(47, 0, 1, 256);
+  rect('#44464c',0,0,1024,1024);
+  for (let i = 0; i < 4000; i++) {
+    rect(i % 3 === 0 ? '#1312180d' : '#fff5dd08',roll()*1024,roll()*1024,roll()*5,roll()*290);
+  }
+  for (let x = 0; x < 1024; x += 128) {
+    rect('#17191e',x,0,2,1024);
+    rect('#66666a',x+2,0,1,1024);
+  }
+  for (const x of [0, 972]) {
+    rect('#25232a',x,0,52,1024);
+    for (let i=0;i<16;i++) {
+      rect(i%2 ? '#b64925':'#ddd1b2',x+3,64*i,32,62);
+      for (let j=0;j<4;j++) rect('#080e18',x+38,64*i+16*j,12,8);
+    }
+  }
+  for (const x of [60,952]) rect('#ebac4d',x,0,9,1024);
+  for (const x of [284,734]) rect('#e7dfd4',x,32,7,216);
+  for (const y of [0,512]) {
+    rect('#202029',0,y,1024,5);
+    rect('#898683',0,y+5,1024,1);
+    for (let x=12;x<984;x+=32) rect('#15171b',x,y,16,5);
+  }
+  for (let i=0;i<62000;i++) rect(roll()<.5?'#0a0c1545':'#e5decc35',roll()*1024,roll()*1024,1+roll()*2,roll()*4);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
@@ -129,6 +146,28 @@ function strip(track, edge, step = 2, vScale = 8) {
   return geo;
 }
 
+// Eroded ledges on a shared instanced mesh. The radius stays inside the old
+// collision envelope, including the cap and apron.
+function sandstone(mobile) {
+  const geo = new THREE.CylinderGeometry(1,1,1,mobile ? 16 : 24,mobile ? 19 : 31);
+  const p = geo.attributes.position;
+  const colors = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = p.getY(i) + .5;
+    const a = Math.atan2(z,x);
+    const crack = Math.sin(a*7+.56*Math.sin(y*6))*.042 + Math.sin(3*a+y)*.08;
+    const layer = Math.cos(32*y + Math.sin(a*2)*.65);
+    const lip = Math.sin(66*y+.29*Math.sin(a*3));
+    const radius = Math.min(1,.91-.31*y + crack + layer*.052 + lip*.024 - .13*Math.pow(y,14));
+    p.setXYZ(i,x*radius, y-.5 + .037*y*Math.sin(4*a)*Math.hypot(x,z),z*radius);
+    const tone = .61 + layer*.13 + lip*.054 + .12*Math.sin(y*9.6) + .12*y;
+    colors.push(tone,tone*(.85+.15*layer),tone*(.78+.22*layer));
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
   const e = engine;
   e.pause?.();
@@ -136,7 +175,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
   const scene = new THREE.Scene();
   scene.environment = studioEnv(renderer);
   scene.environmentIntensity = 0.58;
-  scene.fog = new THREE.Fog(0x4a2440, 120, 620);
+  scene.fog = new THREE.FogExp2(0xca9070, .0076);
   const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 1500);
   const disposables = [];
   const keep = (x) => {
@@ -152,6 +191,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
   scene.add(sky);
   const ridgeline = new THREE.Group();
   ridgeline.scale.setScalar(3);
+  ridgeline.position.y = -68;
   scene.add(ridgeline);
   const horizon = makeHorizon(ridgeline);
   horizon.set(4);
@@ -166,6 +206,16 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     keep(new THREE.CircleGeometry(900, 48)),
     keep(new THREE.MeshStandardMaterial({ color: 0x5a2e2a, roughness: 1 }))
   );
+  keep(surface('ballast', 80, 80)).apply(floor.material, .65);
+  // Feather the far edge into the painted horizon instead of a hard seam.
+  floor.material.transparent = true;
+  floor.material.depthWrite = false;
+  floor.material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+      'diffuseColor.a *= 1.0 - smoothstep(86.0, 215.0, length(vViewPosition));\n#include <opaque_fragment>');
+  };
+  floor.renderOrder = -4;
+  floor.material.color.set(0xb7927d);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(120, -4, -60);
   scene.add(floor);
@@ -183,6 +233,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     ),
     keep(new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.7, metalness: 0.2, side: THREE.DoubleSide }))
   );
+  keep(pbrSurface('concrete', 4, 3)).apply(road.material, { keepMap:true, normal:.63, rough:1.04, metal:.06 });
   scene.add(road);
   const railMaterials = [0x46deff, 0xff994a].map((color) => keep(
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.78, side: THREE.DoubleSide, toneMapped: false })
@@ -192,12 +243,22 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
       keep(
         strip(track, (i) => {
           const p = track.pos[i].clone().addScaledVector(track.side[i], sign * (W + 0.15));
-          return [p, p.clone().add(new THREE.Vector3(0, 0.75, 0))];
+          return [p, p.clone().add(new THREE.Vector3(0, .115, 0))];
         })
       ),
       railMaterials[sign < 0 ? 0 : 1]
     );
+    rail.position.y = .65;
     scene.add(rail);
+    const wall = new THREE.Mesh(
+      keep(strip(track, i => {
+        const pt = track.pos[i].clone().addScaledVector(track.side[i], sign * (W + .15));
+        return [pt.clone().add(new THREE.Vector3(0,-.46,0)),pt.add(new THREE.Vector3(0,.65,0))];
+      }, 2, 4)),
+      keep(new THREE.MeshStandardMaterial({ color:0x94a2a9, side:THREE.DoubleSide }))
+    );
+    keep(surface('steel')).apply(wall.material,.68);
+    scene.add(wall);
   });
   const padTex = keep(chevronTexture());
   const padMat = keep(
@@ -232,8 +293,9 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
   scene.add(pylons);
 
   // Mesas and spires around the loop, kept clear of the road
-  const mesaGeo = keep(new THREE.CylinderGeometry(0.75, 1, 1, 7));
-  const mesaMat = keep(new THREE.MeshStandardMaterial({ color: 0x8a4a3a, roughness: 0.95, flatShading: true }));
+  const mesaGeo = keep(sandstone(e.mobile));
+  const mesaMat = keep(new THREE.MeshStandardMaterial({ color: 0xffbd94, roughness: .99, vertexColors:true }));
+  keep(surface('ballast', 6, 5)).apply(mesaMat,.87);
   const spots = [];
   for (let k = 0; k < 160 && spots.length < 90; k += 1) {
     const i = (k * 53) % track.samples;
@@ -243,7 +305,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     let clear = true;
     for (let j = 0; j < track.samples; j += 8) {
       const t = track.pos[j];
-      if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 < 15 * 15) {
+      if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 < 23 * 23) {
         clear = false;
         break;
       }
@@ -262,7 +324,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
   scene.add(mesas);
 
   // Glowing arches over the road, the first one is the start line
-  const archGeo = keep(new THREE.TorusGeometry(W + 1.6, 0.32, 8, 32, Math.PI));
+  const archGeo = keep(new THREE.TorusGeometry(W + 1.6, 0.13, 8, 32, Math.PI));
   const archMat = keep(new THREE.MeshBasicMaterial({ color: 0xffc070 }));
   const startMat = keep(new THREE.MeshBasicMaterial({ color: 0x6fd7ff, toneMapped: false }));
   const gantrySteel = keep(new THREE.MeshStandardMaterial({
@@ -284,6 +346,10 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     const shell = new THREE.Mesh(gantryShell, gantrySteel);
     shell.position.z = -0.58;
     gate.add(shell, arch);
+    const housing = new THREE.Mesh(gantryShell, gantrySteel);
+    housing.position.set(0, 0, .03);
+    housing.scale.set(1.055,1.055,.7);
+    gate.add(housing);
     for (const side of [-1, 1]) {
       const foot = new THREE.Mesh(gantryFoot, gantrySteel);
       foot.position.set(side * (W + 2), 0.3, -0.4);
@@ -306,7 +372,13 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     ...RIVALS.map((r, i) => makeRacer({ ...r, slot: i, ai: true })),
   ];
   const bikes = racers.map((r) => {
-    const b = makeBike(falloff, r.color, r.motor);
+    const b = makeBike(falloff, r.color, r.motor, r.cell, r.gyro);
+    const shade = new THREE.Mesh(keep(new THREE.PlaneGeometry(2.7,5.4).rotateX(-Math.PI/2)),
+      keep(new THREE.MeshBasicMaterial({map:falloff, color:0x100f19, transparent:true, opacity:.82, depthWrite:false})));
+    shade.renderOrder = 1;
+    b.under.renderOrder = 2;
+    b.shadow = shade;
+    scene.add(shade);
     scene.add(b.group);
     if (r.ai) {
       const tag = textSprite(r.name, '#' + new THREE.Color(r.color).getHexString());
@@ -367,6 +439,9 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
       b.group.rotation.y = Math.atan2(-f.tan.x, -f.tan.z) - r.heading;
       b.group.rotation.x = Math.asin(Math.max(-1, Math.min(1, f.tan.y)));
       b.tilt.rotation.z = -r.steer * 0.42;
+      b.shadow.position.copy(f.pos);
+      b.shadow.position.y += .055;
+      b.shadow.quaternion.copy(b.group.quaternion);
       b.glowMat.opacity = r.boosting ? 0.85 : 0.42 + Math.sin(clock * 20 + i) * 0.05;
       b.under.scale.z = r.boosting ? 1.6 : 1;
       b.flames?.update(clock, r.boosting, Math.min(1, (r.v || 0) / 58));
@@ -379,8 +454,8 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const bikePos = bikes[0].group.position;
     const portrait = w < h;
-    const back = portrait ? 7.6 : 5.8;
-    const want = bikePos.clone().addScaledVector(fwd, -back).add(new THREE.Vector3(0, portrait ? 3.4 : 2.7, 0));
+    const back = portrait ? 7 : 5.05;
+    const want = bikePos.clone().addScaledVector(fwd, -back).add(new THREE.Vector3(0, portrait ? 3.22 : 2.26, 0));
     const look = bikePos.clone().addScaledVector(fwd, 7).add(new THREE.Vector3(0, 0.9, 0));
     const k = camReady ? 1 - Math.exp(-dt * 7) : 1;
     camPos.lerp(want, k);
@@ -392,7 +467,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
       if (bike.nameTag) bike.nameTag.visible = camera.position.distanceToSquared(bike.group.position) > 20;
     }
     const speedFov = Math.min(18, me.v * 0.18) + (me.boosting ? 7 : 0);
-    const base = portrait ? 78 : 66;
+    const base = portrait ? 76 : 61;
     camera.fov += (base + speedFov - camera.fov) * Math.min(1, dt * 4);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -477,6 +552,7 @@ export function mountRace(engine, { color = 0xffb254, tuning, onEvent } = {}) {
     });
     updateCamera(dt, w, h);
     ridgeline.position.copy(camera.position);
+    ridgeline.position.y -= 68;
     look.render(dt);
   }
 
