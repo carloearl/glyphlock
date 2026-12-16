@@ -100,7 +100,7 @@ export default function InteractiveSystemMap({ selection }) {
             </div>
           </div>
 
-          <div className="relative min-w-0 min-h-[560px] p-5 md:p-8 lg:p-10">
+          <div className="gl-layer-content relative min-w-0 min-h-[560px] p-5 md:p-8 lg:p-10">
             <AnimatePresence mode="wait">
               <motion.div key={activeLayer} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
                 <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-7 md:flex-row md:items-start">

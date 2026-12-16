@@ -1,7 +1,7 @@
 
 .gl-home {margin-top:-1rem}
 .gl-home :is(a,button):focus-visible {outline:2px solid #a5f3fc;outline-offset:3px}
-.gl-home #top {scroll-margin-top:80px;min-height:calc(100svh - 75px)}
+.gl-home #top {min-height:calc(100svh - 75px)}
 .gl-home .gl-home-section {scroll-margin-top:68px}
 .gl-home #scan {margin:24px 0;border-block:1px solid #283f62;background-color:#030917}
 .gl-home #scan .gp-copy h2 {font-size:clamp(42px,5.4vw,80px);line-height:1;letter-spacing:-.047em}
@@ -59,7 +59,7 @@
   .gl-home #system-map article {padding:14px}
   .gl-home #system-map article button {padding-inline:7px}
   .gl-home #system-map [class*="tracking-"] {letter-spacing:.065em}
-  .gl-home #system-map .min-h-\[560px\] {padding-inline:12px}
+  .gl-home #system-map .gl-layer-content {padding-inline:12px}
   .gl-home #flagship .grid-cols-2>div {padding:9px;overflow-wrap:anywhere}
   .gl-home #flagship .grid-cols-2 {gap:7px}
   .gl-home #ai-workflow img[alt="Meet the Dream Team"] {width:174px}

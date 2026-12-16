@@ -16,7 +16,7 @@ export default function PlatformStrip({ label, rows, featured = false }) {
       <button type="button" className="gs-play" hidden={expanded} aria-label={(paused ? 'Play ' : 'Pause ')+label} onClick={()=>setPaused(p=>!p)}>
         {paused ? <Play size={17}/> : <Pause size={17}/>}
       </button>
-      <button type="button" className="gs-expand" aria-expanded={expanded} onClick={() => {expand(!expanded); search('');}}>
+      <button type="button" className="gs-expand" aria-label={(expanded ? 'Collapse ' : 'View all ') + label} aria-expanded={expanded} onClick={() => {expand(!expanded); search('');}}>
         {expanded ? 'Collapse' : 'View all'}
       </button>
     </div>
