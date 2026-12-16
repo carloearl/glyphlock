@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '@/lib/AuthContext';
 import { base44 } from '@/api/base44Client';
 import { glyphlockWrite } from '@/lib/glyphlock/glyphlockWriteGateway';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,24 +36,10 @@ import QrDiagnosticsPanel from './QrDiagnosticsPanel';
 
 
 export default function QrStudio({ activeTab = 'create', setActiveTab }) {
-  const [currentUser, setCurrentUser] = useState(null);
+  const {user:currentUser} = useAuth();
   const [vaultedItems, setVaultedItems] = useState([]);
   const [vaultLoading, setVaultLoading] = useState(false);
 
-  // Load current user
-  useEffect(() => {
-    (async () => {
-      try {
-        const isAuth = await base44.auth.isAuthenticated();
-        if (isAuth) {
-          const user = await base44.auth.me();
-          setCurrentUser(user);
-        }
-      } catch (err) {
-        console.error('Auth check failed:', err);
-      }
-    })();
-  }, []);
 
   // Preview storage hook
   const {
@@ -567,7 +554,7 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
 
           {/* Mobile Tabs - Optimized Scroll */}
           <div className="lg:hidden mb-6 -mx-4 px-4 relative">
-            <div className="flex gap-2 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide bg-black/60 backdrop-blur-sm border border-cyan-500/20 p-2 rounded-lg">
+            <div className="flex flex-wrap gap-1 pb-2 bg-black/60 backdrop-blur-sm border border-cyan-500/20 p-2 rounded-lg">
               {[
                 { value: 'create', icon: Wand2, label: 'Create', num: '01' },
                 { value: 'customize', icon: Layers, label: 'Customize', num: '02' },
@@ -583,7 +570,7 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
                     key={tab.value}
                     aria-pressed={activeTab === tab.value}
                     onClick={() => setActiveTab(tab.value)}
-                    className={`flex flex-col items-center justify-center px-4 py-2 whitespace-nowrap text-xs font-mono uppercase tracking-wider transition-all min-h-[52px] min-w-[80px] rounded-lg snap-center flex-shrink-0 ${
+                    className={`flex flex-col items-center justify-center px-2 py-2 whitespace-nowrap text-xs font-medium transition-all min-h-[52px] min-w-0 rounded-lg flex-auto ${
                       activeTab === tab.value
                         ? 'bg-gradient-to-b from-cyan-500/30 to-transparent text-cyan-300 border-2 border-cyan-400 shadow-lg'
                         : 'text-gray-500 hover:text-gray-300 border-2 border-transparent'
@@ -599,7 +586,7 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
               })}
             </div>
             {/* Scroll hint */}
-            <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-black via-black/80 to-transparent pointer-events-none" />
+            
           </div>
 
           {/* ========== 01_CREATE TAB ========== */}
@@ -801,7 +788,7 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
                           {/* CanvasQRRenderer - Real-time updates with full styling */}
                           <CanvasQrRenderer
                             text={getCurrentPayload()}
-                            size={280}
+                            size={size}
                             errorCorrectionLevel={errorCorrectionLevel}
                             customization={customization}
                             onDataUrlReady={handleQrDataUrlReady}

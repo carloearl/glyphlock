@@ -309,7 +309,7 @@ const AuthenticatedApp = () => {
 
   return (
     <LayoutWrapper currentPageName={mainPageKey}>
-      <GlobalBackButton />
+      {!['/', '/home','/dce','/glyphbot','/imagelab','/interactiveimagestudio','/secureqrstudio','/sitebuilder'].includes(currentPathLower.replace(/\/$/,'') || '/') && <GlobalBackButton />}
       <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/SecureQRStudio" element={<SecureQRStudio />} />

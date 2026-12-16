@@ -53,7 +53,7 @@ export default function SecureQRStudio() {
         title="Secure QR Studio Guide"
         sections={[
           { title: 'Basics', content: [
-            { heading: 'What This Does', text: 'Generate QR codes with customizable designs, payload types, and security features. Supports URLs, text, email, phone, WiFi, and contact and event formats.' },
+            { heading: 'What This Does', text: 'Generate QR codes with customizable designs, payload types, and security features. Supports URLs, text, email, phone, WiFi, contacts and events.' },
             { heading: 'Quick Start', text: 'Select a payload type, enter its data, customize the design, generate the QR code, then download it as PNG.' },
             { heading: 'Scan Accuracy', text: 'Error correction levels range from L (7%) to H (30%). Higher levels allow scanning when a code is partially damaged.' }
           ]},

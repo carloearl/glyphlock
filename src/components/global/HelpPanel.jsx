@@ -3,7 +3,7 @@ import { HelpCircle, X, ChevronRight, ChevronLeft, Sparkles, Target, CheckCircle
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function HelpPanel({ title = "System Guide", sections = [], autoPopup = true }) {
+export default function HelpPanel({ title = "System Guide", sections = [], autoPopup = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -12,10 +12,11 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
 
   // Auto-popup on first visit OR keyboard shortcut
   useEffect(() => {
+    let timer;
     if (autoPopup && sections.length > 0) {
       const hasSeenHelp = sessionStorage.getItem('glyphlock_help_seen');
       if (!hasSeenHelp) {
-        setTimeout(() => {
+        timer = setTimeout(() => {
           setIsOpen(true);
           sessionStorage.setItem('glyphlock_help_seen', 'true');
         }, 2000);
@@ -24,7 +25,8 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
 
     // Keyboard shortcut: ? to open help
     const handleKeyPress = (e) => {
-      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      if (e.key === 'Escape') { setIsOpen(false); return; }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target?.isContentEditable) {
         const target = e.target;
         if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
           e.preventDefault();
@@ -34,7 +36,7 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
     };
 
     document.addEventListener('keydown', handleKeyPress);
-    return () => document.removeEventListener('keydown', handleKeyPress);
+    return () => { clearTimeout(timer); document.removeEventListener('keydown', handleKeyPress); };
   }, [autoPopup, sections.length]);
 
   useEffect(() => {
@@ -100,9 +102,8 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
     <>
       {/* Help Sidebar - Right Edge */}
       <div
-        className="fixed right-0 z-[9997] group"
+        className="relative z-[9997] flex justify-end px-4 md:fixed md:right-0 md:bottom-52 md:px-0 group"
         style={{ 
-          bottom: '220px',
           pointerEvents: 'auto',
           touchAction: 'manipulation',
           WebkitTapHighlightColor: 'transparent'
@@ -111,13 +112,11 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Collapsed Sidebar Tab */}
-        <div
+        <button type="button" aria-label={'Open '+title} aria-expanded={isOpen}
           onClick={() => setIsOpen(true)}
-          className="absolute right-0 w-14 h-36 rounded-l-2xl bg-gradient-to-br from-cyan-500/70 to-blue-600/70 backdrop-blur-xl border-2 border-r-0 border-cyan-400/80 transition-all duration-300 shadow-[0_0_40px_rgba(6,182,212,0.7)] flex flex-col items-center justify-center gap-2 cursor-pointer group-hover:w-16"
-        >
-          <HelpCircle className="w-7 h-7 text-cyan-100 drop-shadow-[0_0_12px_rgba(6,182,212,1)]" />
-          <span className="text-xs text-white font-bold -rotate-90 whitespace-nowrap tracking-wider">HELP</span>
-        </div>
+          className="inline-flex items-center gap-2 rounded-lg border border-sky-700 bg-slate-900 px-3 py-2 text-sm font-bold text-cyan-200 md:rounded-r-none md:px-2 md:py-3">
+          <HelpCircle size={18}/><span className="md:hidden">Help</span>
+        </button>
 
         {/* Hover Sidebar Preview */}
         <AnimatePresence>
@@ -127,12 +126,12 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 320, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="absolute right-14 bottom-0 w-72 h-96 rounded-l-2xl bg-slate-900/98 backdrop-blur-2xl border-2 border-r-0 border-cyan-500/50 shadow-[0_0_60px_rgba(6,182,212,0.6)] overflow-hidden"
+              className="hidden md:block absolute right-9 bottom-0 w-72 h-96 rounded-l-2xl bg-slate-900/98 backdrop-blur-2xl border-2 border-r-0 border-cyan-500/50 shadow-[0_0_60px_rgba(6,182,212,0.6)] overflow-hidden"
               onClick={() => setIsOpen(true)}
             >
               <div className="p-4 border-b border-cyan-500/30 bg-gradient-to-r from-cyan-600/20 to-blue-600/20">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border-2 border-cyan-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.6)]">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border-2 border-cyan-400/60 items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.6)]">
                     <HelpCircle className="w-5 h-5 text-cyan-300" />
                   </div>
                   <div>
@@ -193,7 +192,7 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="relative w-full max-w-7xl max-h-[92vh] overflow-hidden"
+              className="relative w-full max-w-7xl max-h-[92dvh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border-2 border-cyan-500/40 rounded-2xl overflow-hidden shadow-[0_0_80px_rgba(6,182,212,0.5),inset_0_0_60px_rgba(168,85,247,0.15)] h-full">
@@ -202,17 +201,17 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
                 <div className="relative overflow-hidden border-b-2 border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-blue-500/10">
                   <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA0MCAwIEwgMCAwIDAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSg2LDE4MiwyMTIsMC4xKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30" />
                   
-                  <div className="relative flex items-center justify-between p-6">
+                  <div className="relative flex flex-wrap items-center justify-between p-3 md:p-6 gap-2">
                     <div className="flex items-center gap-4">
                       <motion.div 
                         animate={{ rotate: [0, 5, -5, 0] }}
                         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                        className="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/30 to-purple-600/30 border-2 border-cyan-400/60 flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.6),inset_0_0_20px_rgba(168,85,247,0.3)]"
+                        className="hidden md:flex w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/30 to-purple-600/30 border-2 border-cyan-400/60 flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.6),inset_0_0_20px_rgba(168,85,247,0.3)]"
                       >
                         <HelpCircle className="w-7 h-7 text-cyan-300 drop-shadow-[0_0_10px_rgba(6,182,212,1)]" />
                       </motion.div>
                       <div>
-                        <h2 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-300 to-purple-300">
+                        <h2 className="text-lg md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-300 to-purple-300">
                           {title}
                         </h2>
                         <p className="text-xs text-cyan-400/80 uppercase tracking-[0.3em] font-semibold">
@@ -234,6 +233,7 @@ export default function HelpPanel({ title = "System Guide", sections = [], autoP
                         </motion.button>
                       )}
                       <button
+                        aria-label="Close guide"
                         onClick={() => setIsOpen(false)}
                         className="p-3 rounded-xl hover:bg-white/10 transition-all border border-transparent hover:border-red-500/50"
                       >

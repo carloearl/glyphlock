@@ -3,7 +3,7 @@ import { Volume2, Wifi, FileSearch, Braces, Layout, Trash2, Settings2, ChevronDo
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
 // Using native HTML inputs for reliability
-import { PERSONAS, MODEL_OPTIONS } from '../config';
+import { PERSONAS } from '../config';
 
 function ModeToggle({ active, icon: Icon, label, onClick, color = 'cyan' }) {
   const colors = {
@@ -51,8 +51,7 @@ function ModeToggle({ active, icon: Icon, label, onClick, color = 'cyan' }) {
 export default function ControlBar({
   persona,
   setPersona,
-  provider,
-  setProvider,
+  activeModel,
   modes,
   onToggleMode,
   onClear,
@@ -75,12 +74,13 @@ export default function ControlBar({
   };
 
   return (
-    <div className="px-4 py-4 border-b border-purple-500/30 bg-transparent backdrop-blur-xl">
+    <div className="px-3 py-2 border-b border-slate-700 bg-[#0b172c]">
       <div className="flex flex-wrap items-center gap-4 justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="flex flex-col gap-1">
             <label className="text-[9px] uppercase tracking-[0.25em] text-cyan-400/80 font-bold">Persona</label>
             <select
+              aria-label="Persona"
               value={persona}
               onChange={(e) => setPersona(e.target.value)}
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', pointerEvents: 'auto', minHeight: '44px' }}
@@ -92,18 +92,9 @@ export default function ControlBar({
             </select>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label className="text-[9px] uppercase tracking-[0.25em] text-purple-400/80 font-bold">Model</label>
-            <select
-              value={provider}
-              onChange={(e) => setProvider(e.target.value)}
-              style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', pointerEvents: 'auto', minHeight: '44px' }}
-              className="min-w-[160px] text-xs bg-slate-900/80 border-2 border-cyan-500/40 rounded-xl px-3 py-2 text-purple-200 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-400 transition-all shadow-[0_0_15px_rgba(6,182,212,0.2)] hover:shadow-[0_0_20px_rgba(168,85,247,0.3)]"
-            >
-              {MODEL_OPTIONS.map((m) => (
-                <option key={m.id} value={m.id} className="bg-slate-900 text-slate-200">{m.label}</option>
-              ))}
-            </select>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-[10px] uppercase tracking-widest text-sky-300">Model</span>
+            <span className="max-w-36 truncate py-3 text-xs text-slate-200" title={activeModel || 'Automatic selection'}>{activeModel || 'Automatic'}</span>
           </div>
         </div>
 

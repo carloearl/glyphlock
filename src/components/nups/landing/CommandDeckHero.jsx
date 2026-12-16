@@ -85,7 +85,7 @@ export default function CommandDeckHero({ onEnter }) {
         .cd-workflow h3 { margin:0; color:#fff; font-size:14px; }
         .cd-workflow p { margin:4px 0 0; color:#94a3b8; font-size:12px; line-height:1.45; }
         .cd-audience { margin-top:16px; display:flex; align-items:center; gap:8px; color:#c4b5fd; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
-        @media (max-width: 900px) { .cd-grid { grid-template-columns:1fr; gap:34px; } .cd-topbar { margin-bottom:30px; } .cd-bands { grid-template-columns:1fr; } }
+        @media (max-width: 900px) { .cd-grid { grid-template-columns:1fr; gap:34px; } .cd-topbar { margin-bottom:30px; } .cd-inner { display:flex; flex-direction:column; } .cd-grid { order:1; } .cd-bands { order:2; grid-template-columns:1fr; margin:24px 0 0; } }
         @media (max-width: 640px) { .cd-hero { min-height:auto; padding:20px 14px 44px; } .cd-copy p { font-size:16px; } .cd-actions { flex-direction:column; } .cd-btn { width:100%; } }
       `}</style>
 

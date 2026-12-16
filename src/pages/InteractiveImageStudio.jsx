@@ -68,6 +68,7 @@ function InteractiveImageStudioContent() {
 
   if (!user) return (
     <section className="mx-auto grid max-w-6xl gap-10 px-6 py-16 text-white md:grid-cols-2 md:items-center">
+      <SEOHead title="Interactive Image Studio | GlyphLock" description="Try an interactive floor plan, then add clickable hotspots to your own image." />
       <div>
         <p className="font-mono text-sm uppercase tracking-widest text-cyan-300">Interactive Image Studio</p>
         <h1 className="my-5 text-4xl font-bold tracking-tight md:text-6xl">Turn a picture into a guide</h1>

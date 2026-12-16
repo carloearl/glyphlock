@@ -688,7 +688,7 @@ export default function GlyphBotPage() {
             { heading: 'Voice Mode', text: 'Toggle voice icon to enable text-to-speech. Adjust speed, pitch, emotion, and voice profile in settings. GlyphBot reads responses aloud.' },
             { heading: 'Live Mode', text: 'Enable real-time web search for current information. GlyphBot searches Google, analyzes sources, and provides up-to-date answers.' },
             { heading: 'Audit Mode', text: 'Run comprehensive security audits on websites, businesses, or individuals. Open audit panel to configure and start audits. Results saved to history.' },
-            { heading: 'Provider Selection', text: 'AUTO (recommended): chains multiple AI providers for best results. Manual: select specific provider (Gemini, OpenAI, etc.).' }
+            { heading: 'Model selection', text: 'GlyphBot chooses a model automatically. After a reply the model field shows the model used.' }
           ]
         },
         {
@@ -701,7 +701,7 @@ export default function GlyphBotPage() {
         }
       ]}
     />
-    <div className="min-h-screen text-white flex flex-col pt-16 pb-0 relative" style={{ color: '#ffffff', background: 'transparent', zIndex: 200, position: 'relative', pointerEvents: 'auto' }}>
+    <div className="h-[calc(100dvh-142px)] md:h-[calc(100dvh-100px)] min-h-[650px] text-white flex flex-col pb-0 relative" style={{ color: '#ffffff', background: 'transparent', zIndex: 200, position: 'relative', pointerEvents: 'auto' }}>
       <SEOHead
         title="GlyphBot | Governed AI Assistant for Connected Workflows"
         description="Use GlyphBot to build, inspect, explain, and audit connected GlyphLock workflows with explicit direction, recorded context, and human review."
@@ -709,9 +709,9 @@ export default function GlyphBotPage() {
         url="/glyphbot"
       />
       
-      <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full">
+      <div className="flex-1 min-h-0 flex flex-col max-w-7xl mx-auto w-full">
         {/* Main Console Container */}
-        <div className="flex-1 flex flex-col bg-transparent border-x border-white/5 overflow-hidden" style={{ position: 'relative', zIndex: 300, pointerEvents: 'auto' }}>
+        <div className="flex-1 min-h-0 flex flex-col bg-[#060e1d] border-x border-white/5 overflow-hidden" style={{ position: 'relative', zIndex: 300, pointerEvents: 'auto' }}>
           
           {/* Header */}
           <header className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-transparent backdrop-blur-md">
@@ -723,7 +723,7 @@ export default function GlyphBotPage() {
               <div>
                 <h1 className="text-sm font-bold text-white">GlyphBot</h1>
                 <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                  <span className="text-emerald-400">Online</span>
+                  <span className="text-cyan-300">{isSending ? 'Working…' : 'Ready'}</span>
                   {lastMeta?.providerLabel && (
                     <>
                       <span className="text-slate-600">·</span>
@@ -789,8 +789,7 @@ export default function GlyphBotPage() {
           <UI.ControlBar
               persona={persona}
               setPersona={setPersona}
-              provider={provider}
-              setProvider={setProvider}
+              activeModel={lastMeta?.model}
               modes={modes}
               onToggleMode={handleToggleMode}
               onClear={handleClear}
@@ -981,7 +980,7 @@ export default function GlyphBotPage() {
                             ['Understand DCE','Explain how a venue manager can trace a DCE agreement back to a receipt. Use only public information.'],
                             ['Design an interactive image','Help me choose hotspots for a venue floor plan. Suggest clear labels and actions for a phone screen.'],
                             ['Check a QR workflow','Explain how to test a QR code before printing and recover hidden text from the original GlyphLock PNG.']
-                          ].map(([label,draft])=><button key={label} type="button" className="min-h-12 rounded-xl border border-sky-800/60 bg-sky-950/40 px-4 py-3 text-left font-medium text-sky-100 hover:bg-sky-900/50" onClick={()=>setInput(draft)}>{label}</button>)}
+                          ].map(([label,draft])=><button key={label} type="button" className="min-h-12 rounded-xl border border-sky-800/60 bg-sky-950/40 px-4 py-3 text-left font-medium text-sky-100 hover:bg-sky-900/50" onClick={()=>{setInput(draft); document.querySelector("main textarea")?.focus();}}>{label}</button>)}
                         </div>
                       )}
                       {isSending && !messages.some(m => m.streaming) && <TypingIndicator />}
