@@ -86,16 +86,10 @@ function InteractiveImageStudioContent() {
         {
           title: 'Getting Started',
           content: [
-            { heading: 'What This Does', text: 'Create interactive images with clickable hotspots. Add hidden links, media, or actions to any image. Finalize to cryptographically secure the image and hotspot configuration.' },
-            { heading: 'Add hotspots', text: 'Select Add Hotspot and drag a rectangle over the image. Select the region to edit its label and action.' }
-            { heading: 'Add Hotspots', text: 'Click anywhere on the image. AI detects what you clicked and creates a bounding box. Set a URL or action for each hotspot.' }
-          ]
-        },
-        {
+            { heading: 'Upload', text: 'Choose a PNG, JPEG or WebP up to 10 MB and 16 megapixels.' },
+            { heading: 'Add hotspots', text: 'Select Add Hotspot and drag a rectangle. Select the region to edit its label and action.' },
             { heading: 'Actions', text: 'Choose a link, redirect, text, tooltip or event from the properties panel.' },
             { heading: 'Save and verify', text: 'Save your hotspots, then use Finalize & Hash. Review the recorded details in Verify.' }
-            { heading: 'Finalize & Lock', text: 'Generates a cryptographic hash of the image + hotspot configuration. Once finalized, the image cannot be altered without invalidating the hash.' },
-            { heading: 'Share Links', text: 'Create hosted share URLs or downloadable packages. Hotspots remain hidden until user hovers/taps. Clicks trigger the configured action.' }
           ]
         }
       ]}

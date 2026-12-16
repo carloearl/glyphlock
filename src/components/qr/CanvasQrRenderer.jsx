@@ -16,6 +16,8 @@ export default function CanvasQrRenderer({
   showDownload = false
 }) {
   const canvasRef = useRef(null);
+  const generation = useRef(0);
+  const [failed,setFailed] = useState(false);
   const [dataUrl, setDataUrl] = useState(null);
   const [isRendering, setIsRendering] = useState(false);
 
@@ -292,13 +294,15 @@ export default function CanvasQrRenderer({
   const renderQR = useCallback(async () => {
     if (!canvasRef.current || !text) return;
     
+    const revision = ++generation.current;
+    setFailed(false);
     setIsRendering(true);
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     
     try {
       // Generate QR matrix
-      const qrData = await QRCode.create(text, {
+      const qrData = QRCode.create(text, {
         errorCorrectionLevel: errorCorrectionLevel
       });
       
@@ -309,7 +313,7 @@ export default function CanvasQrRenderer({
       const margin = qrShape?.margin === 'none' ? 0 
         : qrShape?.margin === 'small' ? 10 
         : qrShape?.margin === 'large' ? 40 
-        : 20;
+        : Math.ceil(size * 4 / (moduleCount + 8));
       
       const availableSize = size - margin * 2;
       const cellSize = availableSize / moduleCount;
@@ -369,7 +373,11 @@ export default function CanvasQrRenderer({
       if (logo?.url) {
         const logoImg = new Image();
         logoImg.crossOrigin = 'anonymous';
+        logoImg.onerror = () => {
+          if (revision === generation.current) { setFailed(true); onDataUrlReady?.(null); }
+        };
         logoImg.onload = () => {
+          if (revision !== generation.current) return;
           const logoSize = (size * (logo.size || 20)) / 100;
           const logoX = (size - logoSize) / 2;
           const logoY = (size - logoSize) / 2;
@@ -417,7 +425,10 @@ export default function CanvasQrRenderer({
       }
       
     } catch (err) {
-      console.error('QR render error:', err);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      setFailed(true);
+      setDataUrl(null);
+      onDataUrlReady?.(null);
     } finally {
       setIsRendering(false);
     }
@@ -435,6 +446,7 @@ export default function CanvasQrRenderer({
   // Render on changes
   useEffect(() => {
     renderQR();
+    return ()=>{ generation.current++; };
   }, [renderQR]);
 
   // Download handlers
@@ -470,7 +482,8 @@ export default function CanvasQrRenderer({
         </div>
       )}
 
-      {showDownload && dataUrl && (
+      {failed && <p role="alert" className="rounded-lg bg-red-950 p-3 text-white">Unable to render this code. Shorten the content or check the logo.</p>}
+      {showDownload && dataUrl && !failed && (
         <div className="flex gap-2 mt-4 justify-center">
           <button
             onClick={downloadPNG}

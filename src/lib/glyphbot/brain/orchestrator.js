@@ -17,9 +17,15 @@ import { renderKnowledgeContext } from './knowledgeBase';
  * A4 — in-session memory. Keep full history within the char budget;
  * oldest messages are truncated into a running summary line block.
  */
-function buildHistoryBlock(messages) {
+export function buildHistoryBlock(messages) {
   const budget = BRAIN_CONFIG.HISTORY_CHAR_BUDGET;
-  const lines = messages.map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content || m.text || ''}`);
+  const lines = messages.filter(m => m && !m.isError && !m.streaming).map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content || m.text || ''}`);
+
+  // A long source appendix must never evict the actual user question.
+  const last = lines.length - 1;
+  if (last >= 0 && lines[last].length >= budget) {
+    return { transcript: lines[last].slice(0, budget), truncated: lines[last].length > budget };
+  }
 
   let total = 0;
   let cut = lines.length; // index of first KEPT line
@@ -36,7 +42,9 @@ function buildHistoryBlock(messages) {
     const max = BRAIN_CONFIG.SUMMARY_LINE_MAX_CHARS;
     summary = '[Earlier conversation summary]\n' + dropped.map((l) => l.slice(0, max)).join('\n') + '\n[End summary]\n\n';
   }
-  return { transcript: summary + kept.join('\n'), truncated: dropped.length > 0 };
+  const transcript = kept.join('\n');
+  const room = Math.max(0,budget-transcript.length);
+  return { transcript: (summary.length<=room ? summary : '') + transcript, truncated: dropped.length > 0 };
 }
 
 /**
@@ -89,7 +97,8 @@ export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraC
     file_urls: fileUrls && fileUrls.length > 0 ? fileUrls : undefined,
   });
 
-  const text = typeof response === 'string' ? response : (response?.text || String(response));
+  const text = typeof response === 'string' ? response : (response?.text || '');
+  if (!text.trim()) throw new Error('No reply was returned. Please retry.');
   if (onChunk) await streamReveal(text, onChunk);
 
   return { text, model, personaId, truncated };
