@@ -136,7 +136,6 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
   const [size, setSize] = useState(512);
   const [errorCorrectionLevel, setErrorCorrectionLevel] = useState('H');
   const [qrGenerated, setQrGenerated] = useState(false);
-  const defaultPayload = 'https://glyphlock.io';
   const [isScanning, setIsScanning] = useState(false);
   const [securityResult, setSecurityResult] = useState(null);
   const [codeId, setCodeId] = useState(null);
@@ -295,6 +294,8 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
     setIsScanning(true);
     setSecurityResult(null);
     setQrGenerated(false);
+    setQrAssetDraft(null);
+    setCodeId(null);
 
     try {
       const needsSecurity = currentTypeConfig?.needsSecurity;
@@ -573,20 +574,18 @@ export default function QrStudio({ activeTab = 'create', setActiveTab }) {
                     className={`flex flex-col items-center justify-center px-2 py-2 whitespace-nowrap text-xs font-medium transition-all min-h-[52px] min-w-0 rounded-lg flex-auto ${
                       activeTab === tab.value
                         ? 'bg-gradient-to-b from-cyan-500/30 to-transparent text-cyan-300 border-2 border-cyan-400 shadow-lg'
-                        : 'text-gray-500 hover:text-gray-300 border-2 border-transparent'
+                        : 'text-slate-300 hover:text-white border-2 border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-1 mb-1">
                       <Icon className="w-4 h-4" />
                       <span className="text-[10px] opacity-60">{tab.num}</span>
                     </div>
-                    <span className="text-[10px]">{tab.label}</span>
+                    <span className="text-xs">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
-            {/* Scroll hint */}
-            
           </div>
 
           {/* ========== 01_CREATE TAB ========== */}

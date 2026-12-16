@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SEOHead from "@/components/SEOHead";
@@ -29,42 +30,14 @@ function HotspotExample() {
 }
 
 function InteractiveImageStudioContent() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const {user} = useAuth();
   const { state, dispatch } = useStudio();
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const isAuth = await base44.auth.isAuthenticated();
-        if (isAuth) {
-          const userData = await base44.auth.me();
-          setUser(userData);
-        } else {
-          setUser(null);
-        }
-      } catch (error) {
-        console.error("Auth error:", error);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
 
   const handleFinalizeSuccess = () => {
     dispatch({ type: "SET_TAB", tab: "verify" });
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-cyan-400 mx-auto mb-4"></div>
-          <p className="text-white/70">Loading...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (!user) return (
     <section className="mx-auto grid max-w-6xl gap-10 px-6 py-16 text-white md:grid-cols-2 md:items-center">

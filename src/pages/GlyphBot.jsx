@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useAuth } from '@/lib/AuthContext';
 import { Link } from 'react-router-dom';
 import { UI, Logic, Config } from '@/components/glyphlock/bot';
 import ChatMessageMemo from '@/components/glyphlock/bot/ui/ChatMessageMemo';
@@ -46,7 +47,7 @@ export default function GlyphBotPage() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showAuditHistory, setShowAuditHistory] = useState(false);
   const [selectedAuditView, setSelectedAuditView] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
+  const {user:currentUser} = useAuth();
   const [isProcessingAudit, setIsProcessingAudit] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState('none');
   const [showLiveFeed, setShowLiveFeed] = useState(false);
@@ -157,23 +158,6 @@ export default function GlyphBotPage() {
     loadArchivedAudits
   } = useGlyphBotAudit(currentUser);
 
-  // Load current user
-  useEffect(() => {
-    (async () => {
-      try {
-        const isAuth = await base44.auth.isAuthenticated();
-        if (isAuth) {
-          const user = await base44.auth.me();
-          console.log('[GlyphBot] Current user loaded:', user?.email || 'no email');
-          setCurrentUser(user);
-        } else {
-          console.warn('[GlyphBot] User not authenticated');
-        }
-      } catch (e) {
-        console.error('[GlyphBot] Auth check failed:', e);
-      }
-    })();
-  }, []);
 
   useEffect(() => {
     const cleanup = injectSoftwareSchema(
@@ -256,7 +240,7 @@ export default function GlyphBotPage() {
       ts: Date.now(),
       files: files.map(f => ({ name: f.name, size: f.size, type: f.type }))
     };
-    const updatedMessages = [...messages, newUserMsg];
+    const updatedMessages = [...messages.filter(msg=>!msg.streaming && !msg.isError), newUserMsg];
     setMessages(updatedMessages);
     setInput('');
     setIsSending(true);

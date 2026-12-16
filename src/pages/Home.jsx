@@ -9,6 +9,8 @@ import '@/components/home/product.css';
 
 const SystemMap = lazy(() => import('@/components/home/InteractiveSystemMap'));
 const TechnologyMarquee = lazy(() => import('@/components/TechnologyMarquee'));
+const OnSiteServices = lazy(() => import('@/components/home/OnSiteServices'));
+const WordOfTheDay = lazy(() => import('@/components/home/WordOfTheDay'));
 const ServicesGrid = lazy(() => import('@/components/home/ServicesGrid'));
 
 const products = [
@@ -68,7 +70,9 @@ export default function Home() {
         </div>
       </section>
       <details className="gp-wrap gp-map"><summary>Explore the interactive system map</summary><DeferredRender minHeight={320}><SystemMap /></DeferredRender></details>
+      <details className="gp-wrap gp-map"><summary>On-site installation and support</summary><DeferredRender minHeight={300}><OnSiteServices /></DeferredRender></details>
       <div id="services"><DeferredRender minHeight={400}><ServicesGrid /></DeferredRender></div>
+      <DeferredRender minHeight={96}><WordOfTheDay /></DeferredRender>
       <DeferredRender minHeight={90}><TechnologyMarquee /></DeferredRender>
       <section className="gp-wrap gp-section">
         <div className="gp-kicker">Custom software</div>

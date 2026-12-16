@@ -4,12 +4,12 @@ import QRCode from 'qrcode';
 import { ArrowRight, ArrowUpRight, ScanLine, Layers, Bot } from 'lucide-react';
 
 // Render the actual destination matrix. Flatten the plate on demand for scanning.
-const destinations = [
+export const destinations = [
   ['GlyphBot','/GlyphBot'], ['Images','/InteractiveImageStudio'], ['QR Studio','/SecureQRStudio'],
   ['NUPS','/NUPSLanding'], ['DCE','/DCE']
 ];
 
-function GlyphPlate({ path }) {
+export function GlyphPlate({ path }) {
   const { size, drawing } = useMemo(() => {
     const { modules } = QRCode.create('https://glyphlock.io' + path, { errorCorrectionLevel: 'M' });
     let drawing = '';

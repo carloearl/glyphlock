@@ -24,6 +24,7 @@ export default function PropertiesPanel({
     actionValue: ''
   });
   const [saving, setSaving] = useState(false);
+  const [finalizing,setFinalizing] = useState(false);
   const [finalizeModalOpen, setFinalizeModalOpen] = useState(false);
   const [finalizeResult, setFinalizeResult] = useState(null);
 
@@ -58,11 +59,14 @@ export default function PropertiesPanel({
 
   const handleFinalize = async () => {
     try {
+      setFinalizing(true);
       const result = await onFinalize();
       setFinalizeResult(result);
       setFinalizeModalOpen(true);
     } catch (error) {
       alert('Failed to finalize: ' + error.message);
+    } finally {
+      setFinalizing(false);
     }
   };
 
@@ -228,7 +232,7 @@ export default function PropertiesPanel({
           
           <Button
             onClick={handleSave}
-            disabled={saving || hotspots.length === 0}
+            disabled={finalizing || saving || hotspots.length === 0}
             className="w-full bg-cyan-600 hover:bg-cyan-700 text-white"
           >
             <Save className="w-4 h-4 mr-2" />
@@ -237,11 +241,11 @@ export default function PropertiesPanel({
 
           <Button
             onClick={handleFinalize}
-            disabled={hotspots.length === 0}
+            disabled={finalizing || saving || hotspots.length === 0}
             className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-black font-bold shadow-lg shadow-cyan-500/50"
           >
             <CheckCircle2 className="w-4 h-4 mr-2" />
-            Finalize & Hash
+            {finalizing ? 'Finalizing…' : 'Finalize & Hash'}
           </Button>
         </CardContent>
       </Card>
