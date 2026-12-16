@@ -30,8 +30,9 @@ export default function UploadZone({ onUpload, loading }) {
   };
 
   const handleFile = async (file) => {
-    if (!file.type.startsWith('image/')) {
-      setError('Please upload an image file (PNG, JPG, etc.)');
+    if (loading) return;
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 10*1024*1024) {
+      setError('Choose a PNG, JPEG or WebP file up to 10 MB.');
       return;
     }
 
@@ -45,6 +46,7 @@ export default function UploadZone({ onUpload, loading }) {
 
   const handleFileInput = async (e) => {
     const file = e.target.files[0];
+    e.target.value = '';
     if (file) {
       await handleFile(file);
     }
@@ -60,7 +62,7 @@ export default function UploadZone({ onUpload, loading }) {
       onDrop={handleDrop}
     >
       <div className={`
-        border-2 border-dashed rounded-xl p-16 text-center transition-all
+        border-2 border-dashed rounded-xl p-6 md:p-16 text-center transition-all
         ${dragActive ? 'border-cyan-400 bg-cyan-500/10' : 'border-cyan-500/50 bg-cyan-900/10'}
         ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
       `}>
@@ -71,7 +73,7 @@ export default function UploadZone({ onUpload, loading }) {
         </h3>
         
         <p className="text-white/60 mb-6">
-          Drag & drop an image here, or
+          Drop a PNG, JPEG or WebP here (up to 10 MB). Use only images you can share publicly.
         </p>
         
         <Button
@@ -85,7 +87,7 @@ export default function UploadZone({ onUpload, loading }) {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp"
           onChange={handleFileInput}
           className="hidden"
         />

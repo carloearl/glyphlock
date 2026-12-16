@@ -109,7 +109,7 @@ export default function QrPreviewPanel({
     );
   }
 
-  const riskScore = qrAssetDraft?.riskScore ?? securityResult?.final_score ?? 0;
+  const riskScore = securityResult ? 100 - securityResult.final_score : null;
   const riskFlags = qrAssetDraft?.riskFlags || securityResult?.phishing_indicators || [];
   const displayPayload = qrPayload || qrAssetDraft?.payload || 'https://glyphlock.io';
 
@@ -185,7 +185,7 @@ export default function QrPreviewPanel({
               {/* Security Score */}
               <div>
                 <h4 className="text-sm font-semibold text-gray-400 mb-3">Security Score</h4>
-                <QrSecurityBadge riskScore={riskScore} riskFlags={riskFlags} />
+                {riskScore == null ? <span className="text-slate-300">No current scan</span> : <QrSecurityBadge riskScore={riskScore} riskFlags={riskFlags} />}
               </div>
 
               {/* Metadata Summary */}

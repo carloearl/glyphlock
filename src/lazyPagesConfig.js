@@ -14,6 +14,8 @@ export const Pages = Object.fromEntries(
     pageName(path),
     React.lazy(async () => {
       const module = await loader();
+      // Retired page files can be empty. Let visitors recover through the normal 404.
+      if (!module.default) return import("./lib/PageNotFound");
       return { default: module.default };
     }),
   ]),

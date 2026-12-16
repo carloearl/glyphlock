@@ -309,14 +309,26 @@ const AuthenticatedApp = () => {
 
   return (
     <LayoutWrapper currentPageName={mainPageKey}>
-      <GlobalBackButton />
+      {!['/', '/home','/dce','/glyphbot','/imagelab','/interactiveimagestudio','/secureqrstudio','/sitebuilder'].includes(currentPathLower.replace(/\/$/,'') || '/') && <GlobalBackButton />}
       <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/SecureQRStudio" element={<SecureQRStudio />} />
         <Route path="/DCE" element={<DCE />} />
         <Route path="/dce" element={<DCE />} />
         <Route path="/Qr" element={<Navigate to="/SecureQRStudio" replace />} />
-        <Route path="/qr" element={<Navigate to="/SecureQRStudio" replace />} />
+        <Route path="/Timeline" element={<Navigate to="/Roadmap" replace />} />
+        <Route path="/AgentBrain" element={<Navigate to="/SiteBuilder?view=brain" replace />} />
+        <Route path="/InteractiveImages" element={<Navigate to="/InteractiveImageStudio" replace />} />
+        <Route path="/NUPS" element={<Navigate to="/NUPSLanding" replace />} />
+        <Route path="/ChatStudio" element={<Navigate to="/GlyphBot" replace />} />
+        <Route path="/SecurityOperations" element={<Navigate to="/SecurityOperationsCenter" replace />} />
+        {Object.entries({
+          QRGenerator: '/SecureQRStudio', QrGeneratorCreate: '/SecureQRStudio',
+          QrGeneratorStego: '/SecureQRStudio?tab=stego', Steganography: '/SecureQRStudio?tab=stego',
+          QrGeneratorPreview: '/SecureQRStudio?tab=preview', QrGeneratorCustomize: '/SecureQRStudio?tab=customize',
+          QrGeneratorBulk: '/SecureQRStudio?tab=bulk', QrGeneratorSecurity: '/SecureQRStudio?tab=security',
+          QrGeneratorAnalytics: '/SecureQRStudio?tab=analytics', QrGeneratorHotzones: '/InteractiveImageStudio',
+        }).map(([alias, target]) => <Route key={alias} path={'/'+alias} element={<Navigate to={target} replace />} />)}
         {/* Retired public case-study aliases converge on the canonical evidence library. */}
         <Route path="/CaseStudies" element={<Navigate to="/TechnicalEvidence" replace />} />
         <Route path="/casestudies" element={<Navigate to="/TechnicalEvidence" replace />} />

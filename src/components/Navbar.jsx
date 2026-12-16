@@ -71,16 +71,26 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
       className="relative"
       onMouseEnter={() => { setIsHovered(true); onToggle(section.label); }}
       onMouseLeave={() => { setIsHovered(false); onToggle(null); }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) onToggle(null); }}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          onToggle(null);
+          event.currentTarget.querySelector("button")?.focus();
+        }
+      }}
     >
       <motion.button
-        className={`group relative flex items-center gap-2 h-10 px-4 whitespace-nowrap text-[13px] font-semibold uppercase tracking-wide rounded-lg transition-colors duration-200 ${
+        type="button"
+        aria-expanded={isOpen}
+        onClick={event => onToggle(isOpen && (!isHovered || event.detail === 0) ? null : section.label)}
+        className={`group relative flex items-center gap-2 h-10 px-2.5 whitespace-nowrap text-[14px] font-semibold rounded-lg transition-colors duration-200 ${
           isOpen || isHovered ? 'text-white bg-white/[0.08]' : 'text-blue-100/90 hover:text-white hover:bg-white/[0.06]'
         }`}
         whileTap={{ scale: 0.97 }}
       >
         {/* Subtle border + active underline */}
         <span className={`pointer-events-none absolute inset-0 rounded-lg border transition-colors duration-200 ${
-          isOpen || isHovered ? 'border-cyan-400/40' : 'border-white/10'
+          isOpen || isHovered ? 'border-cyan-400/40' : 'border-transparent'
         }`} />
         <motion.span
           className="pointer-events-none absolute bottom-0 left-1/2 h-[2px] rounded-full"
@@ -207,7 +217,7 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
                 {/* Ambient glow - Brighter */}
                 <div className="absolute -inset-1 bg-gradient-to-br from-blue-500/30 via-blue-600/25 to-indigo-500/30 blur-xl -z-10"></div>
 
-                <div className="relative p-2">
+                <div className="relative p-2 max-h-[calc(100dvh-110px)] overflow-y-auto overscroll-contain">
                  {section.items.filter(item => {
                    // Filter out admin-only items for non-admin users
                    if (item.visibility === 'admin' && (!user || user.role !== 'admin')) {
@@ -219,11 +229,12 @@ const NavItem = ({ section, isOpen, onToggle, index, user }) => {
                      key={item.page}
                      initial={{ opacity: 0, x: -30, filter: "blur(8px)" }}
                      animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                     transition={{ delay: idx * 0.06, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                     transition={{ delay: idx * 0.012, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                    >
                      <Link
                        to={createPageUrl(item.page)}
                        onClick={() => {
+                         onToggle(null);
                          if (item.requiresAccessToken) {
                            sessionStorage.setItem("nups_access_token", crypto.randomUUID());
                          }
@@ -342,27 +353,13 @@ export default function Navbar({ user, onLogin, onLogout }) {
       initial={{ y: -100 }}
       animate={{ y: hidden ? -100 : 0 }}
       transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`w-full text-white sticky top-0 transition-all duration-500 ${
-        scrolled 
-          ? 'bg-gradient-to-r from-blue-950/95 via-indigo-950/98 to-blue-950/95 backdrop-blur-2xl shadow-[0_4px_60px_rgba(59,130,246,0.5),0_0_100px_rgba(37,99,235,0.3)]' 
-          : 'bg-gradient-to-r from-blue-950/90 via-indigo-950/95 to-blue-950/90 backdrop-blur-xl'
-      }`}
+      className="w-full text-white sticky top-0 bg-[#080f1d]/95 backdrop-blur-xl"
       style={{ 
         zIndex: 10000, 
         pointerEvents: 'auto',
         borderBottom: scrolled ? '1px solid rgba(59,130,246,0.5)' : '1px solid rgba(59,130,246,0.3)'
       }}
     >
-      {/* Animated top line - Vivid Royal Blue */}
-      <motion.div
-        className="absolute top-0 left-0 right-0 h-[2px] shadow-[0_0_15px_rgba(59,130,246,0.8)]"
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(59,130,246,0.8) 20%, rgba(96,165,250,0.9) 50%, rgba(59,130,246,0.8) 80%, transparent)'
-        }}
-        animate={{
-          opacity: scrolled ? 1 : 0.7
-        }}
-      />
 
       <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-10 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Logo with hover effects */}
@@ -398,7 +395,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-2 flex-1 justify-center">
+        <div className="hidden min-[1440px]:flex items-center gap-2 flex-1 justify-center">
           {NAV && NAV.map((section, idx) => (
             <NavItem
               key={section.label}
@@ -412,7 +409,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden min-[1440px]:flex items-center gap-2">
           <a
             href="/usedaw-studio.html"
             target="_blank"
@@ -531,7 +528,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         </div>
 
         {/* Mobile/Tablet action cluster — always-visible Sign In + hamburger */}
-        <div className="lg:hidden flex items-center gap-2">
+        <div className="min-[1440px]:hidden flex items-center gap-2">
           {!user && (
             <motion.button
               whileTap={{ scale: 0.95 }}
@@ -586,7 +583,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="lg:hidden border-t border-white/10 bg-slate-950/98 backdrop-blur-2xl overflow-hidden"
+            className="min-[1440px]:hidden border-t border-white/10 bg-slate-950/98 backdrop-blur-2xl overflow-hidden"
           >
             <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain">
               {NAV && NAV.map((section, sectionIdx) => (

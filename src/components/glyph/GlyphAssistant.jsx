@@ -117,7 +117,7 @@ export default function GlyphAssistant({ currentPageName = "" }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (HIDE_ON.has(currentPageName)) return null;
+  if (HIDE_ON.has(currentPageName) || /^\/(glyphbot|sitebuilder|interactiveimagestudio|secureqrstudio)\/?$/i.test(location.pathname)) return null;
 
   const dismissHello = () => { setHello(false); writeFlag(HELLO_KEY); };
   const showLauncher = desktop || !open;
@@ -139,10 +139,10 @@ export default function GlyphAssistant({ currentPageName = "" }) {
       {showLauncher && (
         <div
           className="fixed z-[99996] flex flex-col items-end gap-2"
-          style={{ right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", pointerEvents: "none" }}
+          style={{ right: desktop ? 16 : 6, bottom: "calc(16px + env(safe-area-inset-bottom))", pointerEvents: "none" }}
         >
           <AnimatePresence>
-            {hello && !open && (
+            {desktop && hello && !open && (
               <motion.div
                 initial={{ opacity: 0, y: 10, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -188,12 +188,12 @@ export default function GlyphAssistant({ currentPageName = "" }) {
               aria-label={open ? "Close Glyph" : "Open Glyph, the GlyphLock assistant"}
               aria-expanded={open}
               whileTap={{ scale: 0.92 }}
-              animate={hello && !open ? { rotate: [0, -6, 6, -3, 0] } : { rotate: 0 }}
-              transition={hello && !open ? { duration: 0.9, repeat: Infinity, repeatDelay: 1.6 } : { duration: 0.2 }}
-              className={`gml-btn rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70${open ? " is-open" : ""}`}
+              animate={desktop && hello && !open ? { rotate: [0, -6, 6, -3, 0] } : { rotate: 0 }}
+              transition={desktop && hello && !open ? { duration: 0.9, repeat: Infinity, repeatDelay: 1.6 } : { duration: 0.2 }}
+              className={`${desktop ? "gml-btn rounded-xl" : "rounded-full"} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70${open ? " is-open" : ""}`}
               style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
             >
-              <MiniCard phase={phase} />
+              {desktop ? <MiniCard phase={phase} /> : <span className="grid h-11 w-11 place-items-center rounded-full border border-cyan-300/60 bg-slate-950"><GlyphEmblem size={32} phase={phase}/></span>}
             </motion.button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { embedPayload, readPayload } from './pngPayload.js';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Upload, Download, Eye, EyeOff, Image as ImageIcon, Scan, AlertCircle } from "lucide-react";
@@ -7,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from 'sonner';
 
-export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded }) {
+export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded, onCreate }) {
   const [coverImage, setCoverImage] = useState(null);
   const [coverImageUrl, setCoverImageUrl] = useState(null);
   const [coverImageLoaded, setCoverImageLoaded] = useState(false);
@@ -25,13 +26,15 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please upload an image file (PNG, JPG, etc.)');
+    e.target.value = '';
+    if (!['image/png','image/jpeg'].includes(file.type) || file.size > 10*1024*1024) {
+      setError('Choose a PNG or JPEG up to 10 MB.');
       toast.error('Invalid file type');
       return;
     }
 
     setError(null);
+    setStegoImage(null);
     setCoverImage(file);
     setCoverImageLoaded(false);
     
@@ -57,18 +60,6 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
     toast.error('Image load failed');
   };
 
-  const stringToBinary = (str) => {
-    return str.split('').map(char => {
-      return char.charCodeAt(0).toString(2).padStart(8, '0');
-    }).join('');
-  };
-
-  const binaryToString = (binary) => {
-    const bytes = binary.match(/.{8}/g);
-    if (!bytes) return '';
-    return bytes.map(byte => String.fromCharCode(parseInt(byte, 2))).join('');
-  };
-
   const encodeQRInImage = async () => {
     if (!coverImage || !qrPayload || !coverImageUrl || !coverImageLoaded) {
       setError('Please wait for the image to fully load before encoding');
@@ -88,7 +79,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
       const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth || img.width;
       canvas.height = img.naturalHeight || img.height;
-      
+      if (canvas.width * canvas.height > 16000000) throw new Error('Choose an image under 16 megapixels.');
       if (canvas.width === 0 || canvas.height === 0) {
         throw new Error('Invalid image dimensions');
       }
@@ -98,36 +89,12 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
         throw new Error('Could not get canvas context');
       }
       
+      // Transparent pixels cannot retain arbitrary low bits through canvas premultiplication.
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.drawImage(img, 0, 0);
-
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const pixels = imageData.data;
-
-      const delimiter = '<<<END>>>';
-      const dataToHide = qrPayload + delimiter;
-      const binaryData = stringToBinary(dataToHide);
-      
-      const maxCapacity = (pixels.length / 4) * 3;
-      if (binaryData.length > maxCapacity) {
-        throw new Error(`Image is too small. Need ${Math.ceil(binaryData.length / 3)} pixels but only have ${Math.floor(maxCapacity / 3)}`);
-      }
-
-      let dataIndex = 0;
-      for (let i = 0; i < pixels.length && dataIndex < binaryData.length; i += 4) {
-        if (dataIndex < binaryData.length) {
-          pixels[i] = (pixels[i] & 0xFE) | parseInt(binaryData[dataIndex]);
-          dataIndex++;
-        }
-        if (dataIndex < binaryData.length) {
-          pixels[i + 1] = (pixels[i + 1] & 0xFE) | parseInt(binaryData[dataIndex]);
-          dataIndex++;
-        }
-        if (dataIndex < binaryData.length) {
-          pixels[i + 2] = (pixels[i + 2] & 0xFE) | parseInt(binaryData[dataIndex]);
-          dataIndex++;
-        }
-      }
-
+      embedPayload(imageData.data, qrPayload);
       ctx.putImageData(imageData, 0, 0);
       
       canvas.toBlob((blob) => {
@@ -178,6 +145,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
       const canvas = document.createElement('canvas');
       canvas.width = img.width;
       canvas.height = img.height;
+      if (canvas.width * canvas.height > 16000000) throw new Error('Choose an image under 16 megapixels.');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       
       if (!ctx) {
@@ -189,23 +157,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const pixels = imageData.data;
 
-      let binaryData = '';
-      for (let i = 0; i < pixels.length; i += 4) {
-        binaryData += (pixels[i] & 1).toString();
-        binaryData += (pixels[i + 1] & 1).toString();
-        binaryData += (pixels[i + 2] & 1).toString();
-      }
-
-      const extractedText = binaryToString(binaryData);
-      
-      const delimiter = '<<<END>>>';
-      const delimiterIndex = extractedText.indexOf(delimiter);
-      
-      if (delimiterIndex === -1) {
-        throw new Error('No hidden QR data found in this image');
-      }
-
-      const hiddenData = extractedText.substring(0, delimiterIndex);
+      const hiddenData = readPayload(pixels);
       setDecodedData(hiddenData);
       setExtractedImage(dataUrl);
       setIsDecoding(false);
@@ -223,8 +175,10 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please upload an image file');
+    e.target.value = '';
+    setDecodedData(null);
+    if (file.type !== 'image/png' || file.size > 64*1024*1024) {
+      setError('Use an original PNG up to 64 MB.');
       toast.error('Invalid file type');
       return;
     }
@@ -253,11 +207,11 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
       <CardHeader>
         <CardTitle className="text-white flex items-center gap-2">
           <EyeOff className="w-5 h-5" />
-          Steganographic QR (Hidden in Image)
+          PNG payload
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="encode">
+        <Tabs defaultValue="encode" onValueChange={()=>setError(null)}>
           <TabsList className="grid w-full grid-cols-2 bg-gray-800">
             <TabsTrigger value="encode" className="text-white data-[state=active]:text-blue-400">
               Encode (Hide)
@@ -271,7 +225,8 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
             {!qrGenerated && (
               <Alert className="bg-yellow-500/10 border-yellow-500/30">
                 <AlertDescription className="text-white">
-                  Generate a QR code first to enable steganographic encoding
+                  Generate a code first, or choose Decode to read an existing PNG.
+                  <Button className="mt-3 block bg-cyan-200 text-slate-950 hover:bg-white" onClick={onCreate}>Create a QR code</Button>
                 </AlertDescription>
               </Alert>
             )}
@@ -331,7 +286,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
                     >
                       <Upload className="w-12 h-12 text-gray-500 mx-auto mb-3" />
                       <p className="text-white">Click to upload cover image</p>
-                      <p className="text-xs text-gray-500 mt-1">PNG or JPG - Larger images recommended (min 500x500px)</p>
+                      <p className="text-xs text-gray-300 mt-1">PNG or JPG up to 10 MB and 16 MP. Transparent areas become white.</p>
                     </button>
                   )}
                 </div>
@@ -363,9 +318,9 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
                   <div className="space-y-3">
                     <Alert className="bg-green-500/10 border-green-500/30">
                       <AlertDescription className="text-white">
-                        <strong>✓ QR Code Hidden Successfully!</strong>
+                        <strong>QR text embedded in PNG</strong>
                         <p className="text-xs text-gray-400 mt-1">
-                          The image looks identical but contains your QR data in the least significant bits
+                          Keep this PNG at its original size. You can test it in Decode.
                         </p>
                       </AlertDescription>
                     </Alert>
@@ -378,7 +333,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
                         className="max-w-full max-h-48 mx-auto rounded mb-3"
                       />
                       <p className="text-xs text-gray-400 text-center">
-                        Looks normal, but contains hidden QR data
+                        Contains hidden text. A standard QR scanner cannot read this layer.
                       </p>
                     </div>
 
@@ -417,7 +372,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
               <input
                 ref={decodeInputRef}
                 type="file"
-                accept="image/png,image/jpeg,image/jpg"
+                accept="image/png"
                 onChange={handleDecodeUpload}
                 className="hidden"
               />
@@ -436,7 +391,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
                   <>
                     <Scan className="w-12 h-12 text-gray-500 mx-auto mb-3" />
                     <p className="text-white">Click to upload steganographic image</p>
-                    <p className="text-xs text-gray-500 mt-1">Must be a PNG/JPG with hidden QR data</p>
+                    <p className="text-xs text-gray-300 mt-1">Use the exported PNG. Compression and resizing can damage its hidden text.</p>
                   </>
                 )}
               </button>
@@ -472,7 +427,7 @@ export default function SteganographicQR({ qrPayload, qrGenerated, onEmbedded })
 
             <Alert className="bg-blue-500/10 border-blue-500/30">
               <AlertDescription className="text-xs text-white">
-                <strong>Security Note:</strong> This extraction only works on images created with LSB encoding. Regular images won't contain hidden data.
+                Hidden text can be read by others. Treat extracted links as untrusted.
               </AlertDescription>
             </Alert>
           </TabsContent>

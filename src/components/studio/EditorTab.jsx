@@ -10,7 +10,7 @@ import { selectImage, selectImageId, selectImageName, selectHotspots, selectSele
 
 export default function EditorTab({ user, onFinalizeSuccess }) {
   const { state, dispatch } = useStudio();
-  const [activeTool, setActiveTool] = useState("select");
+  const [activeTool, setActiveTool] = useState("hotspot");
   
   const imageId = selectImageId(state);
   const imageUrl = selectImage(state);
@@ -23,6 +23,10 @@ export default function EditorTab({ user, onFinalizeSuccess }) {
     try {
       dispatch({ type: "UPLOAD_START" });
       
+      const bitmap = await createImageBitmap(file);
+      const { width, height } = bitmap;
+      bitmap.close();
+      if (width * height > 16000000) throw new Error('Choose a picture up to 16 megapixels.');
       const uploadResult = await base44.integrations.Core.UploadFile({ file });
       
       const image = await glyphlockWrite('interactive_image_create', {
@@ -30,8 +34,8 @@ export default function EditorTab({ user, onFinalizeSuccess }) {
           name: file.name,
           fileUrl: uploadResult.file_url,
           source: 'uploaded',
-          width: 0,
-          height: 0,
+          width,
+          height,
         },
         intent: 'studio_upload_interactive_image',
       });
@@ -129,7 +133,7 @@ export default function EditorTab({ user, onFinalizeSuccess }) {
         <ToolbarPanel activeTool={activeTool} onToolChange={setActiveTool} />
       </div>
 
-      <div className="lg:col-span-7">
+      <div className="lg:col-span-7 min-w-0">
         <CanvasPanel
           imageUrl={imageUrl}
           imageName={imageName}
@@ -141,7 +145,7 @@ export default function EditorTab({ user, onFinalizeSuccess }) {
         />
       </div>
 
-      <div className="lg:col-span-4">
+      <div className="lg:col-span-4 min-w-0">
         <PropertiesPanel
           selectedHotspot={selectedHotspot}
           hotspots={hotspots}

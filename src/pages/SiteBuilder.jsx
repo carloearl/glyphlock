@@ -24,7 +24,7 @@ export default function SiteBuilder() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [mode, setMode] = useState('chat');
-  const [viewMode, setViewMode] = useState('visual');
+  const [viewMode, setViewMode] = useState(() => new URLSearchParams(window.location.search).get('view') === 'brain' ? 'brain' : 'visual');
   const scrollRef = useRef(null);
 
   const safeMessages = Array.isArray(messages) ? messages : [];
