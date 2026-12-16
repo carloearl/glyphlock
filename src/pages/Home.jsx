@@ -1,6 +1,6 @@
-import React, { lazy, useState } from 'react';
+import React, { lazy, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import {
   ArrowRight,
   Play,
@@ -34,13 +34,13 @@ import DreamTeamBallButton from '@/components/home/DreamTeamBallButton';
 import GlyphHoverEngine from '@/components/home/GlyphHoverEngine';
 import DeferredRender from '@/components/shared/DeferredRender';
 
-const FlagshipNUPSShowcase = lazy(() => import('@/components/home/FlagshipNUPSShowcase'));
-const FeaturedIntegrationsMarquee = lazy(() => import('@/components/home/FeaturedIntegrationsMarquee'));
-const ServicesGrid = lazy(() => import('@/components/home/ServicesGrid'));
-const TechnologyMarquee = lazy(() => import('@/components/TechnologyMarquee'));
-const TechServicesPreview = lazy(() => import('@/components/home/TechServicesPreview'));
-const OnSiteServices = lazy(() => import('@/components/home/OnSiteServices'));
-const PlatformCapabilities = lazy(() => import('@/components/home/PlatformCapabilities'));
+import FlagshipNUPSShowcase from '@/components/home/FlagshipNUPSShowcase';
+import FeaturedIntegrationsMarquee from '@/components/home/FeaturedIntegrationsMarquee';
+import ServicesGrid from '@/components/home/ServicesGrid';
+import TechnologyMarquee from '@/components/TechnologyMarquee';
+import TechServicesPreview from '@/components/home/TechServicesPreview';
+import OnSiteServices from '@/components/home/OnSiteServices';
+import PlatformCapabilities from '@/components/home/PlatformCapabilities';
 const CTASection = lazy(() => import('@/components/home/CTASection'));
 const WordOfTheDay = lazy(() => import('@/components/home/WordOfTheDay'));
 
@@ -208,15 +208,15 @@ function CommandRail() {
   ];
 
   return (
-    <div className="sticky top-[68px] md:top-[76px] z-[70] px-3 md:px-5 -mt-px">
+    <div className="sticky top-0 z-[170] px-3 md:px-5 -mt-px">
       <nav
         aria-label="Homepage sections"
         className="max-w-6xl mx-auto flex items-center gap-1.5 overflow-x-auto rounded-b-2xl border-x border-b border-cyan-300/25 bg-[#020713]/[.78] backdrop-blur-2xl px-2 py-2 shadow-[0_18px_55px_rgba(0,0,0,.45),0_0_35px_rgba(34,211,238,.10)] [scrollbar-width:none]"
       >
-        <div className="hidden sm:flex items-center gap-2 px-3 mr-1 font-mono text-[9px] tracking-[.24em] text-emerald-300 whitespace-nowrap">
+        <a href="#top" aria-label="Return to the platform orbit" className="hidden sm:flex items-center gap-2 px-3 mr-1 font-mono text-[9px] tracking-[.24em] text-emerald-300 whitespace-nowrap">
           <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_14px_#6ee7b7] animate-pulse" />
-          GLYPHLOCK
-        </div>
+          GLYPHLOCK ↑
+        </a>
         {items.map(([label, href], index) => (
           <a
             key={label}
@@ -539,11 +539,13 @@ function CommandCTA() {
 
 export default function Home() {
   const [chosenLayer, chooseLayer] = useState(null);
+  const intro = useRef(null);
+  const atTop = useInView(intro, { initial: true });
   return (
     <>
       <SEOHead />
 
-      <main className="gl-home min-h-screen overflow-clip bg-transparent text-white">
+      <div className={'gl-home min-h-screen overflow-clip bg-transparent text-white' + (atTop ? '' : ' gl-past-intro')}>
         <GlyphHoverEngine />
         <style>{`
           html { scroll-behavior: smooth; }
@@ -635,21 +637,21 @@ export default function Home() {
           }
         `}</style>
 
-        <HeroSection />
+        <div ref={intro}><HeroSection /></div>
         <CommandRail />
 
         <section id="flagship" className="gl-home-section gl-home-stage relative pt-6 md:pt-10">
           <div id="nups" className="gl-home-section">
-            <DeferredRender minHeight={720}><FlagshipNUPSShowcase /></DeferredRender>
+            <FlagshipNUPSShowcase />
           </div>
           <BuildStageRail onSelect={id => chooseLayer({ id })} />
         </section>
 
         <section className="relative border-y border-white/10 bg-black/10 py-3 backdrop-blur-sm">
-          <DeferredRender minHeight={88}><FeaturedIntegrationsMarquee /></DeferredRender>
+          <FeaturedIntegrationsMarquee />
         </section>
 
-        <DeferredRender minHeight={96}><WordOfTheDay /></DeferredRender>
+        <div className="min-h-[96px]"><DeferredRender minHeight={96}><WordOfTheDay /></DeferredRender></div>
 
         <InteractiveSystemMap selection={chosenLayer} />
         <ScanShowcase />
@@ -660,23 +662,23 @@ export default function Home() {
         <EvidenceBoundaryShowcase />
 
         <section id="services" className="gl-home-section gl-home-stage relative py-8 md:py-14">
-          <DeferredRender minHeight={640}><ServicesGrid /></DeferredRender>
+          <ServicesGrid />
         </section>
 
         <section className="gl-home-stage relative py-4 md:py-10">
-          <DeferredRender minHeight={640}><PlatformCapabilities /></DeferredRender>
+          <PlatformCapabilities />
         </section>
 
         <section className="gl-home-stage relative py-8 md:py-12">
-          <DeferredRender minHeight={560}><TechServicesPreview /></DeferredRender>
+          <TechServicesPreview />
         </section>
 
         <section id="on-site" className="gl-home-section gl-home-stage relative py-8 md:py-12">
-          <DeferredRender minHeight={560}><OnSiteServices /></DeferredRender>
+          <OnSiteServices />
         </section>
 
         <section className="relative py-5 md:py-10">
-          <DeferredRender minHeight={100}><TechnologyMarquee /></DeferredRender>
+          <TechnologyMarquee />
         </section>
 
         <CommandCTA />
@@ -687,7 +689,7 @@ export default function Home() {
         <a href="#top" aria-label="Back to top" className="fixed bottom-5 left-5 z-[80] hidden md:flex h-11 w-11 items-center justify-center rounded-full border border-cyan-300/30 bg-[#020713]/[.72] backdrop-blur-xl text-cyan-200 shadow-[0_0_25px_rgba(34,211,238,.18)] transition-all hover:-translate-y-1 hover:border-cyan-200/[.65] hover:shadow-[0_0_38px_rgba(34,211,238,.4)]">
           <ChevronDown className="h-5 w-5 rotate-180" />
         </a>
-      </main>
+      </div>
     </>
   );
 }

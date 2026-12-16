@@ -2,7 +2,7 @@
 .gl-home {margin-top:-1rem}
 .gl-home :is(a,button):focus-visible {outline:2px solid #a5f3fc;outline-offset:3px}
 .gl-home #top {scroll-margin-top:80px;min-height:calc(100svh - 75px)}
-.gl-home .gl-home-section {scroll-margin-top:148px}
+.gl-home .gl-home-section {scroll-margin-top:68px}
 .gl-home #scan {margin:24px 0;border-block:1px solid #283f62;background-color:#030917}
 .gl-home #scan .gp-copy h2 {font-size:clamp(42px,5.4vw,80px);line-height:1;letter-spacing:-.047em}
 .gl-home #scan .gp-mode {position:absolute}
@@ -30,4 +30,18 @@
   .gl-home #flagship h2, .gl-home #flagship h3 {overflow-wrap:anywhere}
   .gl-home #platform-universe h2, .gl-home #ai-boundaries h2 {font-size:clamp(27px,8.6vw,38px)}
   .gl-home #system-map h3 {font-size:clamp(22px,7vw,32px)}
+}
+
+/* Keep the homepage section bar attached to the viewport. The app header
+   scrolls with its wrapper, so it does not need a permanent offset. */
+.overflow-x-hidden:has(>main>.gl-home) { overflow-x:clip }
+.gl-home [aria-label="Homepage sections"] {background-color:rgba(2,7,19,.96)}
+.gl-home #top {scroll-margin-top:98px}
+.gl-home #flagship {scroll-margin-top:10px}
+.gl-home:not(.gl-past-intro) [aria-label="Back to top"] {display:none}
+.gl-home #system-map article a {white-space:normal}
+.gl-home #top .gl-orbit-node a:focus-visible {outline-offset:5px}
+@media(min-width:1024px) and (max-width:1400px) {
+  .gl-home #top [class*="gap-x-5"] {column-gap:12px}
+  .gl-home #top [class*="gap-x-5"] span {font-size:9px;letter-spacing:.06em}
 }

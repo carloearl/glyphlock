@@ -26,9 +26,20 @@
   .gs-tech .gs-belt li {width:111px;height:86px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .gl-strip .gs-name button,.gs-belt ul[aria-hidden=true] {display:none}
+  .gl-strip .gs-name .gs-play,.gs-belt ul[aria-hidden=true] {display:none}
   .gs-window {mask-image:none}
   .gs-lane {overflow-x:auto;scrollbar-color:#436683 #081428}
   .gs-belt {animation:none!important}
   .gs-belt li {transition:none}
 }
+
+.gs-name {flex-wrap:wrap}
+.gs-name .gs-expand {width:auto;border-radius:26px;padding:0 16px;font:600 13px 'Space Grotesk',sans-serif;letter-spacing:normal}
+.gs-name button[hidden] {display:none}
+.gs-expanded {mask-image:none;padding:12px max(4%,calc(50% - 640px))}
+.gs-expanded .gs-lane {overflow:visible}
+.gs-expanded .gs-belt {width:100%;animation:none}
+.gs-expanded .gs-belt ul {width:100%;min-width:0;justify-content:center;flex-wrap:wrap;gap:12px}
+.gs-featured .gs-expanded li {width:min(315px,100%)}
+.gs-featured .gs-expanded small {white-space:normal}
+.gs-name button:focus-visible,.gl-strip input:focus-visible {outline:2px solid #67e8f9;outline-offset:4px}
