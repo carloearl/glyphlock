@@ -12,7 +12,7 @@ export function exhaustFalloff() {
   return new THREE.CanvasTexture(c);
 }
 
-export function makeBike(falloff,color,motor=0) {
+export function makeBike(falloff,color,motor=0,cell=0,gyro=0) {
   // Slipjack interceptor: a jet motorcycle. One narrow body on the centre line with a long
   // nose, a raised tail seat, a rider tucked over the tank, hover rings where the wheels
   // would be, and two jet nozzles under the tail. Front is -z, rear is +z.
@@ -80,6 +80,19 @@ export function makeBike(falloff,color,motor=0) {
       rig.rod(lens,P(.45,-.12,z+.065),P(.45,-.12,z+.078),.052,.052,16);
       nozzles.push(P(.45,-.12,z+.08));
     }
+    // The waist fairing, ceramic expansion joints and swept stabilizers
+    // stay with the tilting body. A light strip marks each installed cell.
+    rig.plate(paint,P(.365,.04,.89),[.12,.18,.87],[.08,s*.22,s*.29],.042);
+    rig.plate(alloy,P(.407,.02,1.12),[.07,.12,.56],[.11,s*.21,s*.27],.02);
+    rig.plate(ceramic,P(.36,.11,.68),[.16,.09,.64],[.04,s*.15,s*.14],.018);
+    rig.plate(paint,P(.47,.13,1.0),[.19+gyro*.058,.045,.72],[-.2,s*.27,s*.44],.02);
+    rig.plate(lens,P(.52+gyro*.022,.21,1.34),[.14+gyro*.044,.036,.038],[0,0,s*.44],.014);
+    for (let i=0; i<cell; i++) rig.plate(ring,P(.44,.155,.62+i*.12),[.046,.036,.071],[.03,0,0]);
+    for (let i=0; i<motor; i++) {
+      rig.put(heatShield,new THREE.TorusGeometry(.094,.012,5,16),P(.45,-.12,1.28+i*.08));
+    }
+    rig.plate(paint,P(.204,.704,-.43),[.16,.16,.24],[.22,s*-.18,s*-.44],.065);
+    rig.plate(ceramic,P(.249,.60,-.62),[.155,.14,.18],[.21,0,0],.05);
     // Rider: knees tucked against the tank, boots on the rear pegs, hands on the grips.
     rig.rod(suit,P(.17,.40,.12),P(.27,.24,-.36),.11,.09);
     rig.rod(ceramic,P(.27,.24,-.36),P(.25,-.04,.14),.085,.065);
@@ -93,6 +106,10 @@ export function makeBike(falloff,color,motor=0) {
   rig.put(ceramic,hull([[-.48,.09,.58,.66],[-.20,.15,.60,.78],[.10,.12,.50,.68],[.22,.05,.44,.52]]),[0,0,0],[.15,0,0]);
   shell(paint,[0,.80,-.64],[.17,.17,.21],-.35);
   shell(glass,[0,.79,-.76],[.15,.10,.12],-.35);
+  for (let i=0;i<4;i++) {
+    rig.plate(i===0 ? paint : alloy,[0,.78-i*.046,-.34+i*.123],[.32-i*.029,.061,.14],[.36,0,0],.027);
+  }
+  rig.plate(lens,[0,.86,-.456],[.17,.026,.032],[.27,0,0],.01);
   const tilt=rig.finish('Slipjack interceptor');group.add(tilt);
   // Ship look: glossy clear-coated paint, dark carbon fairings, a faint cool rim on the edges,
   // running lights that bloom, and twin jet flames out of the back (heroFinish.js).

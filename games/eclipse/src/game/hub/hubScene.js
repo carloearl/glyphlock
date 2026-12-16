@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { cloneModel, findClip } from '../assets';
 import { NEBULA_GLSL, nebulaTexture } from '../skyscape';
 import { createStageLook } from '../stageLook';
+import { buildHalcyon } from '../space/spaceArt';
+import { buildMeridianCore, groundShade } from './meridianCore';
+import { pbrSurface } from '../story/materials';
+import { studioEnv } from '../gunskin';
 import { createHubAudio } from './hubAudio';
 import { dressEnemy } from '../armor';
 import { addMeridianArchitecture } from './meridianArchitecture';
@@ -76,7 +80,7 @@ export function skyMaterial() {
       nebula: { value: nebulaTexture() },
       nebulaA: { value: new THREE.Color(0xffb070).multiplyScalar(0.55) },
       nebulaB: { value: new THREE.Color(0x1a1846).lerp(new THREE.Color(0x6a4cff), 0.5).multiplyScalar(2.2) },
-      nebulaAmt: { value: 0.75 },
+      nebulaAmt: { value: 0.36 },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `
@@ -84,9 +88,9 @@ export function skyMaterial() {
       ${NEBULA_GLSL}
       void main(){
         float h = clamp(vDir.y, -1.0, 1.0);
-        vec3 top = vec3(0.05, 0.04, 0.16);
-        vec3 mid = vec3(0.42, 0.18, 0.36);
-        vec3 low = vec3(1.0, 0.55, 0.28);
+        vec3 top = vec3(0.016, 0.036, 0.095);
+        vec3 mid = vec3(0.12, 0.13, 0.22);
+        vec3 low = vec3(.84, .42, .24);
         vec3 col = mix(low, mid, smoothstep(-0.05, 0.25, h));
         col = mix(col, top, smoothstep(0.25, 0.85, h));
         float d = acos(clamp(dot(normalize(vDir), sunDir), -1.0, 1.0));
@@ -166,12 +170,14 @@ export function figure(color, modelKey = 'trooper') {
   };
 }
 
-export function mountHub(engine, { onNear } = {}) {
+export function mountHub(engine, { onNear, tuning } = {}) {
   const e = engine;
   e.pause?.();
   const renderer = e.renderer;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x3a293f, 46, 164);
+  scene.fog = new THREE.FogExp2(0xb78780, .0082);
+  scene.environment = studioEnv(renderer);
+  scene.environmentIntensity = .34;
   const camera = new THREE.PerspectiveCamera(74, 1, 0.1, 600);
   camera.rotation.order = 'YXZ';
   const disposables = [];
@@ -185,9 +191,20 @@ export function mountHub(engine, { onNear } = {}) {
   const sky = new THREE.Mesh(keep(new THREE.SphereGeometry(520, 32, 16)), keep(skyMaterial()));
   scene.add(sky);
   const look = createStageLook(e, scene, camera, { sunDir: sky.material.uniforms.sunDir.value });
-  scene.add(new THREE.HemisphereLight(0xb9a6ff, 0x2a1626, 0.9));
-  const sun = new THREE.DirectionalLight(0xffc28a, 1.7);
-  sun.position.set(30, 40, -70);
+  scene.add(new THREE.HemisphereLight(0xc2dbff, 0x936f67, 1.03));
+  const sun = new THREE.DirectionalLight(0xffd6a5, 2.24);
+  sun.position.set(17, 21, -34);
+  if (!e.mobile && e.quality !== 'low') {
+    sun.castShadow = true;
+    sun.shadow.mapSize.setScalar(e.quality === 'high' ? 2048 : 1024);
+    Object.assign(sun.shadow.camera, { left:-25, right:25, top:25, bottom:-25, near:.5, far:84 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.normalBias = .035;
+    sun.shadow.bias = -.0003;
+    keep(sun.shadow);
+    renderer.shadowMap.needsUpdate = true;
+  }
+  const shade = groundShade(keep);
   scene.add(sun);
 
   // Cloud sea below the deck
@@ -215,25 +232,8 @@ export function mountHub(engine, { onNear } = {}) {
   }
   scene.add(puffs);
 
-  // Floating rocks in the distance
-  const rockGeo = keep(new THREE.DodecahedronGeometry(1, 0));
-  const rockMat = keep(new THREE.MeshStandardMaterial({ color: 0x3b3045, roughness: 0.9, flatShading: true }));
-  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, 14);
-  for (let i = 0; i < 14; i += 1) {
-    const a = (i / 14) * Math.PI * 2 + 0.3;
-    const r = 70 + (i % 4) * 22;
-    const s = 3 + (i % 5) * 2.2;
-    m4.compose(
-      new THREE.Vector3(Math.cos(a) * r, -6 + (i % 3) * 7, Math.sin(a) * r),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 2, i * 0.5)),
-      new THREE.Vector3(s, s * 1.4, s)
-    );
-    rocks.setMatrixAt(i, m4);
-  }
-  scene.add(rocks);
-
   // The deck
-  const deckMat = keep(new THREE.MeshStandardMaterial({ color: 0x22252a, metalness: 0.33, roughness: 0.78 }));
+  const deckMat = keep(new THREE.MeshStandardMaterial({ color: 0xb9c8d7, metalness: 0.33, roughness: 0.78 }));
   const deck = new THREE.Mesh(keep(new THREE.CylinderGeometry(DECK_RADIUS, DECK_RADIUS - 3, 1.6, 64)), deckMat);
   deck.position.y = -0.8;
   deck.receiveShadow = true;
@@ -250,15 +250,15 @@ export function mountHub(engine, { onNear } = {}) {
     keep(new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, toneMapped: false }));
   for (const [r, c] of [
     [6.2, 0xffb254],
-    [KIOSK_RADIUS - 4.5, 0x6fd7ff],
+    [KIOSK_RADIUS - 4.5, 0x70c5d5],
     [WALK_RADIUS, 0xffb254],
   ]) {
-    const ring = new THREE.Mesh(keep(new THREE.RingGeometry(r - 0.08, r + 0.08, 96)), glowMat(c));
+    const ring = new THREE.Mesh(keep(new THREE.RingGeometry(r - .027, r + .027, 96)), glowMat(c));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.012;
     scene.add(ring);
   }
-  const stripGeo = keep(new THREE.PlaneGeometry(0.12, KIOSK_RADIUS - 4.5 - 6.4));
+  const stripGeo = keep(new THREE.PlaneGeometry(.034, KIOSK_RADIUS - 4.5 - 6.4));
   const stripMat = glowMat(0x9fb8ff);
   for (let i = 0; i < 16; i += 1) {
     const a = (i / 16) * Math.PI * 2 + Math.PI / 16;
@@ -285,21 +285,10 @@ export function mountHub(engine, { onNear } = {}) {
 
   // Central spire with floating rings
   const spire = new THREE.Group();
-  const spireMat = keep(new THREE.MeshStandardMaterial({ color: 0x333b42, metalness: 0.4, roughness: 0.69 }));
-  const bandMat = glowMat(0xffb254);
-  [
-    [3.2, 2.6, 1.2, 0.6],
-    [2.4, 1.9, 5, 3.6],
-    [1.6, 1.0, 9, 10.6],
-    [0.9, 0.2, 6, 18],
-  ].forEach(([r1, r2, h, y]) => {
-    const part = new THREE.Mesh(keep(new THREE.CylinderGeometry(r2, r1, h, 8)), spireMat);
-    part.position.y = y;
-    spire.add(part);
-    const band = new THREE.Mesh(keep(new THREE.CylinderGeometry(r2 + 0.03, r2 + 0.03, 0.18, 8)), bandMat);
-    band.position.y = y + h / 2 - 0.2;
-    spire.add(band);
-  });
+  const spireMat = keep(new THREE.MeshStandardMaterial({ color: 0x92a6b6, metalness: 0.4, roughness: 0.69 }));
+  keep(pbrSurface('worn', .62, .62)).apply(spireMat, { normal:.42, rough:.86, metal:.61 });
+  buildMeridianCore(spire, spireMat, keep);
+  shade(spire, 10.6, 10.6);
   const halo = new THREE.Mesh(keep(new THREE.TorusGeometry(3.6, 0.12, 8, 64)), glowMat(0xffd7a0));
   halo.position.y = 13;
   spire.add(halo);
@@ -311,17 +300,31 @@ export function mountHub(engine, { onNear } = {}) {
   spire.add(beacon);
   scene.add(spire);
 
-  const braceGeo = keep(new THREE.BoxGeometry(.55, 12, .75));
-  for (let index = 0; index < 6; index += 1) {
-    const brace = new THREE.Group();
-    brace.rotation.y = index * Math.PI / 3;
-    const rib = new THREE.Mesh(braceGeo, spireMat);
-    rib.position.set(0, 6, 2.28);
-    rib.rotation.x = -.14;
-    brace.add(rib);
-    spire.add(brace);
+  // A service berth beyond the playable rail opposite the Exchange.
+  const berth = new THREE.Group();
+  berth.position.set(-21.8, -.7, -23.2);
+  berth.rotation.y = -.76;
+  scene.add(berth);
+  const pad = new THREE.Mesh(keep(new THREE.CylinderGeometry(7.4, 6.45, 1.4, 12)), spireMat);
+  pad.position.y = -.71;
+  berth.add(pad);
+  const threshold = new THREE.Mesh(keep(new THREE.TorusGeometry(6.5,.073,6,48)),glowMat(0xffaa49));
+  threshold.rotation.x = Math.PI / 2;
+  berth.add(threshold);
+  const guide = keep(new THREE.BoxGeometry(.1,.038,1.35));
+  const guideLight = glowMat(0xa6f4ff);
+  for (const s of [-1,1]) {
+    for (let n=0;n<5;n++) {
+      const lamp = new THREE.Mesh(guide, guideLight);
+      lamp.position.set(s*4.45,.025,(n-2)*1.9);
+      berth.add(lamp);
+    }
   }
-
+  const docked = keep(buildHalcyon(0xd66730, tuning));
+  docked.object.scale.setScalar(1.50);
+  docked.object.rotation.y = -.63;
+  berth.add(docked.object);
+  shade(berth, 12, 9);
   // Kiosks
   const kiosks = KIOSKS.map((k) => {
     const g = new THREE.Group();
@@ -332,6 +335,8 @@ export function mountHub(engine, { onNear } = {}) {
     const marker = glowMat(k.color);
     const canopy = district.canopy(k.color);
     g.add(canopy);
+    shade(g, 8.7, 6.8, -.24);
+    shade(g, 5.2, 2.55, .86, .053);
     function box(w, h, d, x, y, z, material = spireMat) {
       const mesh = new THREE.Mesh(keep(new THREE.BoxGeometry(w, h, d)), material);
       mesh.position.set(x, y, z);
@@ -380,6 +385,12 @@ export function mountHub(engine, { onNear } = {}) {
     sign.position.set(0, 4.3, 0.6);
     g.add(sign);
     sprites.push(sign);
+    g.traverse(o => {
+      if (o.isMesh && o.material.isMeshStandardMaterial) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
     scene.add(g);
     return { ...k, group: g, vendor, pos: new THREE.Vector2(x, z), front: new THREE.Vector2(x * 0.82, z * 0.82) };
   });
@@ -395,6 +406,7 @@ export function mountHub(engine, { onNear } = {}) {
     const r = KIOSK_RADIUS - 3.2;
     f.root.position.set(Math.sin(a) * r + Math.cos(a) * off, 0, Math.cos(a) * r - Math.sin(a) * off);
     f.root.rotation.y = a + Math.PI;
+    shade(f.root, 1.44, 1.05);
     scene.add(f.root);
     const tag = labelSprite(name, null, color);
     tag.position.set(0, 2.25, 0);
@@ -440,7 +452,7 @@ export function mountHub(engine, { onNear } = {}) {
   }
 
   // You
-  const me = { x: 0, z: -(KIOSK_RADIUS - 5.5), yaw: Math.PI, pitch: -0.04 };
+  const me = { x: 0, z: -(KIOSK_RADIUS - 5.5), yaw: Math.PI - .32, pitch: .093 };
   const input = { mx: 0, mz: 0 };
   let nearId = null;
   let clock = 0;
@@ -516,8 +528,9 @@ export function mountHub(engine, { onNear } = {}) {
     halo2.rotation.z = -clock * 0.4;
     beacon.intensity = 26 + Math.sin(clock * 2) * 6;
     district.update(clock);
+    docked.object.position.y = 3.48 + .13 * Math.sin(clock * 1.2);
+    docked.object.rotation.z = .024 * Math.sin(clock * .72);
     puffs.rotation.y = clock * 0.004;
-    rocks.rotation.y = -clock * 0.006;
     kiosks.forEach((k) => {
       if (!k.vendor) return;
       k.vendor.update(dt);
@@ -549,9 +562,9 @@ export function mountHub(engine, { onNear } = {}) {
     for (const peer of peers.values()) peer.f.dispose();
     peers.clear();
     look.dispose();
+    renderer.shadowMap.needsUpdate = true;
     sprites.forEach((s) => s.userData.dispose?.());
     puffs.dispose();
-    rocks.dispose();
     posts.dispose();
     disposables.forEach((x) => x.dispose?.());
   }

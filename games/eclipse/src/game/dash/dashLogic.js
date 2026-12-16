@@ -1,4 +1,4 @@
-import { DASH_POWERUPS, LEVEL_H, STAGES, buildStage } from '@/game/dash/dashLevels';
+import { DASH_POWERUPS, LEVEL_H, STAGES, buildStage } from './dashLevels.js';
 
 /*
  * Lightfall Dash rules: a fast side-scrolling run. Units are tiles; y grows downward.
@@ -188,7 +188,7 @@ function fire(run, trigger) {
     run.shots.push({ x: px + p.facing * 0.5, y: py, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
       life: 0.7, kind, damage: kind === 'A' ? 2 : 1, pierces: kind === 'A' ? 2 : 0, hit: new Set() });
   }
-  p.fireCd = kind === 'F' ? 0.27 : kind === 'A' ? 0.30 : 0.19;
+  p.fireCd = kind === 'R' ? .085 : kind === 'F' ? 0.27 : kind === 'A' ? 0.30 : 0.19;
   run.events.push({ type: 'fire', x: px + p.facing * 0.55, y: py });
 }
 

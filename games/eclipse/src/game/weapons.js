@@ -175,6 +175,8 @@ export function rollCrate(currentId) {
 /* ---------------- weapon wraps (cosmetic) ---------------- */
 
 export const WRAPS = [
+  { id: 'emberwave', name: 'Copper Current', need: null, color: 0x985332, glow: 0xffb266, metal: .68, rough: .41, pattern: ['#16232b', '#683d36', '#ffb05c'] },
+  { id: 'ionweave', name: 'Ion Weave', need: null, color: 0x326e80, glow: 0x73ffe1, metal: .51, rough: .36, pattern: ['#101e2e', '#2a5369', '#73efd8'] },
   { id: 'basalt', name: 'Basalt Split', need: null, color: 0x596673, glow: 0xff8e48, metal: 0.54, rough: 0.53, pattern: ['#181d23', '#384750', '#b24b2a'] },
   { id: 'salt', name: 'Salt Flats', need: { levels: 1 }, color: 0xd8ccb3, glow: 0xfed891, metal: 0.28, rough: 0.56, pattern: ['#69594d', '#ac9b82', '#ded1b2'] },
   { id: 'storm', name: 'Stormglass', need: { levels: 2 }, color: 0x5b95a7, glow: 0x63e9ff, metal: 0.73, rough: 0.32, pattern: ['#111e2a', '#254655', '#67aab2'] },
