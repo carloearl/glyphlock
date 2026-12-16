@@ -1,0 +1,143 @@
+{
+  "name": "EclipsePlayer",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 16,
+      "description": "Player name shown in the game."
+    },
+    "name_key": {
+      "type": "string",
+      "description": "Lower-case name used to look the player up."
+    },
+    "pin_salt": {
+      "type": "string",
+      "description": "Random salt for the PIN hash."
+    },
+    "pin_hash": {
+      "type": "string",
+      "description": "PBKDF2 hash of the PIN. The PIN itself is never stored."
+    },
+    "failed_tries": {
+      "type": "number",
+      "default": 0,
+      "description": "Wrong PINs since the last good sign-in."
+    },
+    "lock_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Lockouts in a row, used to lengthen the next one."
+    },
+    "locked_until": {
+      "type": "number",
+      "default": 0,
+      "description": "Sign-in blocked until this time (ms since 1970)."
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "description": "Hashed session tokens with expiry."
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Operator levels, XP, powers, armory and loadouts."
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Callsign, best score and wave, chosen operator."
+    },
+    "operators": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Player's operator class tweaks."
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Look sensitivity, invert Y, head bob, weapon sway."
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Lifetime totals: runs, kills, best score and wave, time played."
+    },
+    "migrated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When progress saved on a phone was moved into this player."
+    },
+    "hub": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Where the player stands on the Meridian Deck social hub and when they last checked in."
+    },
+    "weekly": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Best Eclipse Run (weekly hard run) score for the current week: week key, best score, wave, operator."
+    },
+    "trade_inbox": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "description": "In-game item trade offers waiting for this player's answer."
+    },
+    "trade_outbox": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "description": "In-game item trade offers this player has sent."
+    },
+    "trade_ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "description": "Settled trades (items out and in), applied to progress by sequence number."
+    },
+    "trade_seq": {
+      "type": "number",
+      "description": "Sequence number of the newest settled trade."
+    }
+  },
+  "required": [
+    "name",
+    "name_key",
+    "pin_salt",
+    "pin_hash"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

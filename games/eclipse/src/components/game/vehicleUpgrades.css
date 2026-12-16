@@ -1,0 +1,10 @@
+.vehicle-upgrades { color: #e4edf3; text-align: left; }
+.vehicle-budget { margin: .25rem 0 .55rem; color: #bddbf0; font-size: .8rem; }
+.vehicle-upgrades ul { list-style: none; padding: 0; margin: 0; }
+.vehicle-upgrades li { display: flex; align-items: center; gap: .8rem; justify-content: space-between; padding: .42rem 0; border-top: 1px solid #6488a347; }
+.vehicle-upgrades strong, .vehicle-upgrades small { display: block; }
+.vehicle-upgrades strong { font-size: .8rem; }
+.vehicle-upgrades small { margin-top: .16rem; line-height: 1.25; color: #b4c3d0; }
+.vehicle-upgrades button { min-width: 5rem; min-height: 2.2rem; flex: none; padding: .2rem .6rem; color: #eaf4fc; border: 1px solid #669ab9; border-radius: .3rem; background: #1a3850; font-size: .76rem; }
+.vehicle-upgrades button:disabled { opacity: .55; }
+.race-workshop { max-height: 38vh; overflow-y: auto; margin: .5rem 0; padding: .5rem .65rem; background: #0b1423; }

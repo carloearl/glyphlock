@@ -1,0 +1,103 @@
+{
+  "name": "EclipseRun",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "The EclipsePlayer who played this run."
+    },
+    "player_name": {
+      "type": "string",
+      "description": "Player name at the time of the run."
+    },
+    "played_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the run ended."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "match",
+        "training"
+      ],
+      "default": "match",
+      "description": "Live match or training."
+    },
+    "operator_id": {
+      "type": "string",
+      "description": "Operator class used."
+    },
+    "operator_name": {
+      "type": "string",
+      "description": "Operator name shown to the player."
+    },
+    "wave": {
+      "type": "number",
+      "description": "Last wave reached."
+    },
+    "kills": {
+      "type": "number",
+      "description": "Enemies destroyed."
+    },
+    "score": {
+      "type": "number",
+      "description": "Final score."
+    },
+    "accuracy": {
+      "type": "number",
+      "description": "Percent of shots that hit."
+    },
+    "duration_seconds": {
+      "type": "number",
+      "description": "Length of the run."
+    },
+    "boss_kills": {
+      "type": "number",
+      "description": "Bosses destroyed."
+    },
+    "mini_kills": {
+      "type": "number",
+      "description": "Mini bosses destroyed."
+    },
+    "best_combo": {
+      "type": "number",
+      "description": "Longest kill chain."
+    },
+    "objectives": {
+      "type": "number",
+      "description": "Wave objectives completed."
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Training finished, as opposed to a run that ended in defeat."
+    }
+  },
+  "required": [
+    "player_id",
+    "played_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

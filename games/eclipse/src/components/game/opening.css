@@ -1,0 +1,35 @@
+.ecl-boot { position:absolute; inset:0; z-index:90; overflow-y:auto; overscroll-behavior:contain; background:#07090c; color:#f1f0ed; font-family:system-ui,sans-serif; }
+.ecl-slate { display:flex; flex-direction:column; justify-content:center; box-sizing:border-box; min-height:100%; padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); }
+.ecl-credits { width:min(100%,800px); margin:0 auto; text-align:center; }
+.ecl-studio { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2vh 0 3.7vh; }
+.ecl-studio img { width:clamp(85px,19vh,210px); height:auto; }
+.ecl-studio h1 { margin:0; color:#f3f4f4; font-size:clamp(25px,5.5vh,58px); font-weight:720; line-height:1.08; letter-spacing:.19em; padding-left:.19em; }
+.ecl-studio p { margin:.65em 0 0; color:#c2a480; font-size:clamp(11px,1.65vh,17px); letter-spacing:.27em; text-transform:uppercase; }
+.ecl-production { display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap; gap:14px clamp(18px,4.3vw,60px); }
+.ecl-production>div { display:grid; justify-items:center; align-content:start; gap:8px; }
+.ecl-production>div>span { font:500 clamp(9px,1.2vh,12px)/1.25 ui-monospace,monospace; letter-spacing:.13em; text-transform:uppercase; color:#aeb7c0; }
+.ecl-base44 { width:clamp(81px,12vw,116px); height:32px; object-fit:contain; }
+.ecl-engine,.ecl-dev { min-height:32px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:clamp(15px,2.4vh,23px); }
+.ecl-engine img { width:29px; height:29px; background:#f0f1ed; padding:3px; box-sizing:border-box; border-radius:4px; }
+.ecl-dev { gap:12px; } .ecl-dev img { width:89px; height:38px; object-fit:contain; }
+.ecl-dev b { color:#e5e1db; font-size:clamp(13px,1.8vh,18px); font-weight:550; }
+.ecl-film-credit { margin:2.5vh 0 0; color:#a9b3bf; font-size:clamp(10px,1.6vh,15px); }
+.ecl-film-credit i { margin:0 .3em; font-style:normal; }
+.ecl-boot-status { width:min(100%,520px); margin:clamp(16px,4vh,45px) auto 0; }
+.ecl-boot-status progress { display:block; appearance:none; width:100%; height:3px; border:0; background:#30363e; accent-color:#d7a96c; }
+.ecl-boot-status progress::-webkit-progress-bar { background:#30363e; } .ecl-boot-status progress::-webkit-progress-value { background:#d7a96c; }
+.ecl-boot-status>div,.ecl-movie-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.ecl-boot-status small { font-size:12px; color:#c7cfd5; }
+.ecl-boot button { min-height:44px; padding:6px 13px; border:1px solid #84909c; border-radius:5px; background:#10151c; color:white; font:600 13px/1.2 system-ui,sans-serif; cursor:pointer; }
+.ecl-boot button:focus-visible { outline:3px solid #8be9f5; outline-offset:2px; }
+.ecl-boot-status button { margin-top:7px; }
+.ecl-opening-film { width:100%; height:100%; display:block; object-fit:contain; background:black; }
+.ecl-movie-tools { position:absolute; top:max(8px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); }
+@media(max-width:490px) and (orientation:portrait) { .ecl-production { gap:18px 32px; } .ecl-production>div:last-child { flex-basis:100%; } .ecl-studio { padding-bottom:6vh; } }
+@media(max-height:470px) and (orientation:landscape) { .ecl-studio { flex-direction:row; gap:14px; padding:0 0 14px; text-align:left; } .ecl-studio img { width:90px; } .ecl-studio h1 { font-size:30px; } .ecl-film-credit { margin-top:12px; } .ecl-boot-status { margin-top:16px; } }
+
+.ecl-flight-status { position:absolute; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left)); display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:6px; background:rgba(7,9,12,.82); pointer-events:none; }
+.ecl-flight-status strong,.ecl-flight-status small,.ecl-flight-status progress { display:block; }
+.ecl-flight-status strong { font-size:13px; }
+.ecl-flight-status small { font-size:11px; color:#c9cbd0; }
+.ecl-flight-status progress { margin-top:3px; width:110px; height:3px; accent-color:#d7a96c; }

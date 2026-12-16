@@ -1,0 +1,428 @@
+.pe {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  color: #eff4ed;
+  font-family: var(--font-body, system-ui);
+  pointer-events: none;
+  --edge: #88a7a057;
+  --glass: rgba(13, 26, 29, 0.94);
+  background: linear-gradient(180deg, #04111677, transparent 28%, transparent 56%, #04111688);
+}
+.pe button {
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.pe button:focus-visible {
+  outline: 2px solid #ffe09e;
+  outline-offset: 2px;
+}
+.pe button:disabled {
+  opacity: 0.39;
+  cursor: default;
+}
+.pe-head {
+  pointer-events: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: #081517ed;
+  border-bottom: 1px solid var(--edge);
+}
+.pe-back {
+  min-width: 44px;
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+}
+.pe-kicker,
+.pe-caption,
+.pe-rank,
+.pe-timeline {
+  font-family: ui-monospace, monospace;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-size: 10px;
+  color: #b1cec6;
+}
+.pe h1,
+.pe h2,
+.pe strong,
+.pe-primary,
+.pe-enemies b {
+  font-family: var(--font-heading, system-ui);
+  font-weight: 700;
+}
+.pe h1 {
+  margin: 0;
+  font-size: clamp(17px, 2.3vw, 25px);
+  line-height: 1.05;
+  color: #fff;
+}
+.pe .pe-rank {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #f2c792;
+}
+.pe-campbody {
+  pointer-events: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: safe center;
+  padding: clamp(12px, 3vw, 35px);
+  background: linear-gradient(90deg, #061213a1, transparent 82%);
+}
+.pe-panel {
+  width: min(430px, 100%);
+  padding: clamp(15px, 3vw, 26px);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-left: 3px solid #eeb676;
+  border-radius: 4px;
+}
+.pe h2 {
+  font-size: clamp(24px, 4vw, 39px);
+  line-height: 1;
+  margin: 0.22em 0;
+}
+.pe-panel p,
+.pe-workshop p {
+  margin: 7px 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #c6d3d0;
+}
+.pe-roster,
+.pe-units,
+.pe-rewards {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0;
+}
+.pe-roster > div,
+.pe-units > div {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 6px;
+  background: #172625;
+}
+.pe-roster strong,
+.pe-roster small {
+  display: block;
+  line-height: 1.2;
+}
+.pe-roster strong {
+  font-size: 13px;
+  margin: 4px 0 2px;
+}
+.pe-roster small,
+.pe-units span,
+.pe-enemies small,
+.pe-enemies span {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: #c5d1cd;
+}
+.pe .pe-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #eec18b;
+  color: #172220;
+  padding: 9px 14px;
+  border-radius: 5px;
+  font-weight: 750;
+  width: 100%;
+  min-height: 41px;
+}
+.pe-campfoot,
+.pe-timeline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pe-campfoot {
+  font-size: 11px;
+  color: #b5c8c1;
+  margin-top: 6px;
+}
+.pe-campfoot button,
+.pe-workshop button {
+  padding: 8px;
+  color: #f4d2a8;
+  text-decoration: underline;
+}
+.pe-workshop button {
+  font-size: 12px;
+}
+.pe-enemies {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 5px auto;
+  max-width: 95vw;
+}
+.pe-enemies > div {
+  background: #191d1fe8;
+  border: 1px solid #dd8e6a65;
+  border-radius: 4px;
+  padding: 4px 9px;
+  min-width: 135px;
+}
+.pe-enemies > div > div,
+.pe-units > div > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.pe-enemies b {
+  font-size: 12px;
+}
+.pe-meter {
+  display: block;
+  height: 4px;
+  border-radius: 1px;
+  background: #63716e66;
+  overflow: hidden;
+  margin: 3px 0;
+}
+.pe-meter i {
+  display: block;
+  height: 100%;
+}
+.pe-console {
+  pointer-events: auto;
+  margin: auto auto 0;
+  width: min(780px, 100%);
+  background: linear-gradient(145deg, #101f21f5, #071416fa);
+  border: 1px solid var(--edge);
+  border-radius: 9px 9px 0 0;
+  padding: 7px max(12px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom));
+}
+.pe-timeline {
+  justify-content: flex-start;
+  font-size: 9px;
+  letter-spacing: 0.025em;
+  color: #a7c3bc;
+}
+.pe-timeline span:first-child {
+  color: #eec18b;
+  border-right: 1px solid var(--edge);
+  padding-right: 7px;
+}
+.pe-units {
+  margin: 5px 0;
+}
+.pe-units > div {
+  padding: 4px 7px;
+}
+.pe-units .current {
+  border-color: var(--crew);
+  background: #253633;
+}
+.pe-units .down {
+  opacity: 0.6;
+}
+.pe-units strong {
+  margin-right: auto;
+  font-size: 13px;
+}
+.pe-units small {
+  color: var(--crew);
+  font-size: 11px;
+}
+.pe-choices {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.pe-choices button {
+  flex: 1;
+  min-width: 58px;
+  min-height: 40px;
+  padding: 4px 7px;
+  font-size: 12px;
+  line-height: 1.05;
+  font-weight: 700;
+  border: 1px solid #7b9c91;
+  border-radius: 4px;
+  background: #223933;
+}
+.pe-choices small {
+  display: block;
+  margin-top: 3px;
+  color: #bad4c9;
+  font-size: 9px;
+}
+.pe-caption {
+  margin-bottom: 4px;
+  color: #eacb9b;
+}
+.pe-intent {
+  padding: 12px 0;
+  min-height: 50px;
+}
+.pe-log {
+  font-size: 11px;
+  color: #c4d4ce;
+  line-height: 1.2;
+  margin: 4px 0 0;
+  min-height: 14px;
+}
+.pe-rewards {
+  color: #ace0c8;
+  font-size: 13px;
+}
+@media (max-height: 480px) {
+  .pe-head {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  .pe-back {
+    min-height: 33px;
+  }
+  .pe-head h1 {
+    font-size: 17px;
+  }
+  .pe-head .pe-kicker {
+    font-size: 9px;
+  }
+  .pe-campbody {
+    padding: 8px 16px;
+  }
+  .pe-panel {
+    padding: 12px 15px;
+  }
+  .pe-panel h2 {
+    font-size: 25px;
+  }
+  .pe-roster {
+    margin: 6px 0;
+  }
+  .pe-roster > div {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    column-gap: 4px;
+    align-items: center;
+  }
+  .pe-roster small {
+    grid-column: 2;
+  }
+  .pe-roster strong {
+    margin: 0;
+  }
+  .pe-console {
+    padding-top: 4px;
+  }
+  .pe-units {
+    margin: 3px 0;
+  }
+  .pe-enemies {
+    margin-top: 3px;
+  }
+  .pe-choices button {
+    min-height: 36px;
+  }
+  .pe-campfoot button {
+    padding: 5px;
+  }
+}
+@media (max-width: 450px) {
+  .pe-campbody {
+    align-items: flex-end;
+  }
+  .pe-panel {
+    margin-top: auto;
+  }
+  .pe-choices button {
+    padding: 5px;
+    min-height: 43px;
+  }
+  .pe-choices {
+    gap: 3px;
+  }
+  .pe-head {
+    gap: 7px;
+  }
+  .pe-choices button,
+  .pe-panel p {
+    font-size: 12px;
+  }
+  .pe-timeline {
+    font-size: 8px;
+  }
+}
+
+.pe-units [data-seat='pilot'] {
+  --crew: #ffc775;
+}
+.pe-units [data-seat='rill'] {
+  --crew: #70e3ce;
+}
+.pe-units [data-seat='tovan'] {
+  --crew: #a1baff;
+}
+
+/* Solo crew switch: AI companions or full command. */
+.pe-crewmode {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 9px 12px;
+  border: 1px solid rgba(112, 227, 206, 0.45);
+  border-radius: 10px;
+  background: rgba(16, 38, 34, 0.78);
+  color: #dcf2e8;
+  text-align: left;
+}
+.pe-crewmode[aria-pressed='false'] {
+  border-color: rgba(234, 203, 155, 0.45);
+  background: rgba(40, 32, 20, 0.78);
+}
+.pe-crewmode strong {
+  font-size: 13px;
+}
+.pe-crewmode small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* Shared progression with the shooter operator */
+.pe-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 178, 84, 0.4);
+  background: rgba(48, 30, 12, 0.72);
+  color: #fff;
+}
+.pe-link strong {
+  font-size: 13px;
+  color: #ffcf8a;
+}
+.pe-link small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(255, 240, 220, 0.78);
+}
