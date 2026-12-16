@@ -7,7 +7,8 @@ import SystemModuleCard from '@/components/home/SystemModuleCard';
 
 export default function InteractiveSystemMap({ selection }) {
   const map = useRef(null);
-  const visibleOnScreen = useInView(map, { amount: 'some' });
+  const rail = useRef(null);
+  const visibleOnScreen = useInView(rail, { margin: '-100px 0px -50px 0px' });
   const reduced = useReducedMotion();
   const [activeLayer, setActiveLayer] = useState('OPERATE');
   const [autoPlay, setAutoPlay] = useState(() => !reduced);
@@ -85,8 +86,9 @@ export default function InteractiveSystemMap({ selection }) {
           />
         </div>
 
-        <div className="relative grid lg:grid-cols-[262px_1fr]">
-          <div className="border-b border-white/10 lg:border-b-0 lg:border-r">
+        <div className="relative grid grid-cols-1 lg:grid-cols-[262px_minmax(0,1fr)]">
+          <div className="min-w-0 border-b border-white/10 lg:border-b-0 lg:border-r">
+            <div ref={rail}>
             <SystemLayerRail
               layers={layers}
               modules={modules}
@@ -95,9 +97,10 @@ export default function InteractiveSystemMap({ selection }) {
               autoPlay={autoPlay}
               onToggleAutoPlay={() => setAutoPlay(a => !a)}
             />
+            </div>
           </div>
 
-          <div className="relative min-h-[560px] p-5 md:p-8 lg:p-10">
+          <div className="relative min-w-0 min-h-[560px] p-5 md:p-8 lg:p-10">
             <AnimatePresence mode="wait">
               <motion.div key={activeLayer} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
                 <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-7 md:flex-row md:items-start">
@@ -113,7 +116,7 @@ export default function InteractiveSystemMap({ selection }) {
                   </div>
                 </div>
 
-                <div className="mt-7 grid gap-4 xl:grid-cols-2">
+                <div className="mt-7 grid grid-cols-1 gap-4 xl:grid-cols-2">
                   {visible.map((m, i) => (
                     <SystemModuleCard key={m.name} module={m} color={active.color} index={i} />
                   ))}

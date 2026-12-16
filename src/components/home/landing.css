@@ -37,11 +37,31 @@
 .overflow-x-hidden:has(>main>.gl-home) { overflow-x:clip }
 .gl-home [aria-label="Homepage sections"] {background-color:rgba(2,7,19,.96)}
 .gl-home #top {scroll-margin-top:98px}
-.gl-home #flagship {scroll-margin-top:10px}
+.gl-home #flagship {scroll-margin-top:60px}
 .gl-home:not(.gl-past-intro) [aria-label="Back to top"] {display:none}
 .gl-home #system-map article a {white-space:normal}
 .gl-home #top .gl-orbit-node a:focus-visible {outline-offset:5px}
 @media(min-width:1024px) and (max-width:1400px) {
   .gl-home #top [class*="gap-x-5"] {column-gap:12px}
   .gl-home #top [class*="gap-x-5"] span {font-size:9px;letter-spacing:.06em}
+}
+
+.gl-home #system-map article {min-width:0;overflow-wrap:anywhere}
+.gl-home #ai-workflow img[alt="Meet the Dream Team"] {aspect-ratio:1;object-fit:contain}
+@media (max-width:1023px) {
+  .gl-home [aria-label="Homepage sections"] {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:5px}
+  .gl-home [aria-label="Homepage sections"] a {display:flex;justify-content:center;align-items:center;padding:0 2px;margin:0;min-height:35px;font-size:10px;letter-spacing:.03em}
+  .gl-home [aria-label="Homepage sections"] a:first-child>span:first-child {display:none}
+}
+@media (max-width:699px) {
+  .gl-home [aria-label="Homepage sections"] {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gl-home .gl-home-section,.gl-home #flagship {scroll-margin-top:94px}
+  .gl-home #system-map article {padding:14px}
+  .gl-home #system-map article button {padding-inline:7px}
+  .gl-home #system-map [class*="tracking-"] {letter-spacing:.065em}
+  .gl-home #system-map .min-h-\[560px\] {padding-inline:12px}
+  .gl-home #flagship .grid-cols-2>div {padding:9px;overflow-wrap:anywhere}
+  .gl-home #flagship .grid-cols-2 {gap:7px}
+  .gl-home #ai-workflow img[alt="Meet the Dream Team"] {width:174px}
+  .gl-home #ai-workflow>div {padding-inline:16px}
 }

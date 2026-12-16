@@ -208,14 +208,14 @@ function CommandRail() {
   ];
 
   return (
-    <div className="sticky top-0 z-[170] px-3 md:px-5 -mt-px">
+    <div className="sticky top-0 z-[170] px-1 sm:px-3 md:px-5 -mt-px">
       <nav
         aria-label="Homepage sections"
         className="max-w-6xl mx-auto flex items-center gap-1.5 overflow-x-auto rounded-b-2xl border-x border-b border-cyan-300/25 bg-[#020713]/[.78] backdrop-blur-2xl px-2 py-2 shadow-[0_18px_55px_rgba(0,0,0,.45),0_0_35px_rgba(34,211,238,.10)] [scrollbar-width:none]"
       >
-        <a href="#top" aria-label="Return to the platform orbit" className="hidden sm:flex items-center gap-2 px-3 mr-1 font-mono text-[9px] tracking-[.24em] text-emerald-300 whitespace-nowrap">
+        <a href="#top" aria-label="Return to the platform orbit" className="flex items-center gap-2 px-3 mr-1 font-mono text-[9px] tracking-[.24em] text-emerald-300 whitespace-nowrap">
           <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_14px_#6ee7b7] animate-pulse" />
-          GLYPHLOCK ↑
+          <span className="hidden lg:inline">GLYPHLOCK ↑</span><span className="lg:hidden">TOP ↑</span>
         </a>
         {items.map(([label, href], index) => (
           <a
@@ -223,8 +223,9 @@ function CommandRail() {
             href={href}
             className="group relative flex-shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/[.035] px-3.5 py-2.5 font-mono text-[9px] md:text-[10px] font-bold tracking-[.14em] text-slate-300 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/[.55] hover:text-cyan-100 hover:shadow-[0_0_26px_rgba(34,211,238,.22)]"
           >
-            <span className="mr-2 text-cyan-400/[.55]">0{index + 1}</span>
-            {label}
+            <span className="hidden lg:inline mr-2 text-cyan-400/[.55]">0{index + 1}</span>
+            <span className="hidden lg:inline">{label}</span>
+            <span className="lg:hidden">{({'SYSTEM MAP':'MAP','INTELLIGENCE':'AI TEAM','START PROJECT':'PROJECT','FLAGSHIP':'NUPS'})[label] || label}</span>
             <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 transition-transform duration-300 group-hover:scale-x-100" />
           </a>
         ))}
