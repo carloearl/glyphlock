@@ -1,3 +1,4 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
 // DACO 007 Phase B — GlyphBot main message bubble.
 // Navy/gold brand, full markdown (shared MarkdownRenderer), streaming cursor,
 // hover/long-press actions (copy, voice replay), existing FeedbackButtons
@@ -39,6 +40,7 @@ const ChatMessage = React.memo(function ChatMessage({ msg, isAssistant, onReplay
         {isAssistant ? (
           <>
             <MarkdownRenderer>{msg.content || ''}</MarkdownRenderer>
+            {!msg.streaming && <ProductSources ids={msg.sourceIds} />}
             {msg.streaming && (
               <span className="inline-block w-1.5 h-4 bg-amber-300 animate-pulse ml-0.5 align-middle rounded-sm" />
             )}
@@ -110,6 +112,7 @@ const ChatMessage = React.memo(function ChatMessage({ msg, isAssistant, onReplay
   return (
     prevProps.msg.id === nextProps.msg.id &&
     prevProps.msg.content === nextProps.msg.content &&
+    prevProps.msg.sourceIds === nextProps.msg.sourceIds &&
     prevProps.msg.streaming === nextProps.msg.streaming &&
     prevProps.isAssistant === nextProps.isAssistant
   );

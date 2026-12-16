@@ -1,3 +1,5 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
+import { makeAgentText, splitAgentText } from '@/lib/glyphbot/brain/retrieval';
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -261,10 +263,9 @@ export default function AgentBrainPanel() {
       // All modes route to the live agent. The agent's own instructions
       // enforce its scope (scan / read / report — no code mutation), so the
       // mode prefix is only a context hint, not a trust boundary.
-      const modePrefix = `[${mode.toUpperCase()} MODE] `;
       const agentMessage = {
         role: 'user',
-        content: modePrefix + userInput,
+        content: makeAgentText(mode, userInput, prevMessages),
         ...(fileUrls.length > 0 && { file_urls: fileUrls })
       };
 
@@ -477,7 +478,7 @@ export default function AgentBrainPanel() {
                     {conversation ? 'Site Builder session open' : 'A Site Builder session starts when you send.'}
                   </p>
                   <p className="text-xs text-blue-300/60 mb-6">
-                    The agent scans, reads, and reports — code changes still need your approval
+                    Inspect matching public references before sending. The agent can scan, read and report. Code changes still need approval.
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
                     {[
@@ -574,6 +575,7 @@ export default function AgentBrainPanel() {
               </div>
             )}
 
+            {!sending && input.trim() && <ProductSources question={input} history={safeMessages} preview />}
             <input
               ref={fileInputRef}
               type="file"
@@ -636,6 +638,7 @@ function MessageBubble({ message }) {
   if (!message) return null;
   
   const isUser = message.role === 'user';
+  const reference = isUser ? splitAgentText(message.content) : null;
   const hasToolCalls = message.tool_calls && Array.isArray(message.tool_calls) && message.tool_calls.length > 0;
 
   return (
@@ -666,9 +669,10 @@ function MessageBubble({ message }) {
               p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>
             }}
           >
-            {message.content}
+            {isUser ? reference.question : message.content}
           </ReactMarkdown>
         )}
+        {isUser && <ProductSources ids={reference.ids} />}
 
         {hasToolCalls && (
           <div className="mt-3 space-y-2">

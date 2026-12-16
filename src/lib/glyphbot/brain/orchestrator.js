@@ -11,7 +11,7 @@
 import { base44 } from '@/api/base44Client';
 import { BRAIN_CONFIG, resolveModel } from './brainConfig';
 import { buildSystemInstructions } from './personaRegistry';
-import { renderKnowledgeContext } from './knowledgeBase';
+import { retrieveForMessages, sourcePrompt } from './retrieval';
 
 /**
  * A4 — in-session memory. Keep full history within the char budget;
@@ -74,10 +74,11 @@ export function streamReveal(fullText, onChunk) {
  * @param {boolean}  webContext   authenticated web lookup — routes to the web-capable tier
  * @param {Array}    fileUrls     uploaded attachment URLs passed to the model (§3)
  * @param {Function} onChunk      optional (partialText) => void for progressive reveal
- * @returns {Promise<{text, model, personaId, truncated}>}
+ * @returns {Promise<{text, model, personaId, truncated, sourceIds}>}
  */
 export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraContext = '', webContext = false, fileUrls = [], onChunk = null }) {
-  const knowledge = renderKnowledgeContext();
+  const sourceIds = retrieveForMessages(messages);
+  const knowledge = sourcePrompt(sourceIds);
   const system = buildSystemInstructions(personaId, knowledge);
   const { transcript, truncated } = buildHistoryBlock(messages);
   const model = resolveModel(personaId, { webContext });
@@ -101,7 +102,7 @@ export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraC
   if (!text.trim()) throw new Error('No reply was returned. Please retry.');
   if (onChunk) await streamReveal(text, onChunk);
 
-  return { text, model, personaId, truncated };
+  return { text, model, personaId, truncated, sourceIds };
 }
 
 export default { askGlyphBot, streamReveal };

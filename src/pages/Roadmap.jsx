@@ -18,6 +18,9 @@ const stages = [
     ['venues','Register, contracts and closeout','Connect guest check-in, staff activity, agreements, payouts and end-of-shift reporting.','/NUPSLanding'],
     ['platform','Integration documentation','Review the scope of the Oracle OHIP work and its validation status.','/TechnicalEvidence']
   ]],
+  ['Dec 2026','Delivered','Assistant references',[
+    ['ai','Retrieval-augmented generation','GlyphBot and Agent Brain look up public GlyphLock guides. Expand Matching references before sending to see up to three relevant passages. Private conversations, uploaded files and venue records stay out of the search index.','/GlyphBot']
+  ]],
   ['Jul – Dec 2026','In progress','Reliability and usability',[
     ['ai','GlyphBot and Agent Brain','Improve conversation continuity, stop controls and product guidance. Agent Brain remains a restricted Site Builder tool.','/GlyphBot'],
     ['media','Interactive image editing','Make it easier to place hotspots accurately with touch, mouse and zoom.','/InteractiveImageStudio'],
