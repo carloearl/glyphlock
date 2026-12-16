@@ -92,9 +92,9 @@ export default function DCE() {
         url="/DCE"
       />
 
-      <main className="relative min-h-screen overflow-hidden bg-transparent text-white">
+      <div className="relative min-h-screen overflow-hidden bg-transparent text-white">
         {/* HERO */}
-        <section className="relative flex min-h-[78vh] items-center justify-center px-5 py-20 md:py-28">
+        <section className="relative flex items-center justify-center px-5 pt-8 pb-14 md:pt-12 md:pb-20">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_14%,rgba(236,72,153,.22),transparent_58%)]" />
           <div className="absolute inset-0 -z-10 opacity-20" style={{ backgroundImage: 'linear-gradient(rgba(236,72,153,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.12) 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
           <motion.div
@@ -119,7 +119,7 @@ export default function DCE() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto w-full max-w-[560px] object-contain drop-shadow-[0_0_45px_rgba(236,72,153,.55)] md:max-w-[720px]"
+              className="mx-auto w-full max-h-[22vh] max-w-[360px] object-contain drop-shadow-[0_0_45px_rgba(236,72,153,.55)] md:max-w-[420px]"
               loading="eager"
             />
 
@@ -129,10 +129,10 @@ export default function DCE() {
               transition={{ delay: 0.12, duration: 0.8 }}
               className="mt-10 text-[clamp(2.1rem,6vw,4.4rem)] font-black leading-[.92] tracking-[-.045em] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,.9)]"
             >
-              ONE SHIFT. ONE SYSTEM.
+              FROM SALE TO CLOSEOUT.
               <br />
               <span className="bg-gradient-to-r from-pink-200 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
-                EVERY DOLLAR. EVERY ACTION. EVIDENCED.
+                FOLLOW THE RECORD.
               </span>
             </motion.h1>
 
@@ -142,9 +142,7 @@ export default function DCE() {
               transition={{ delay: 0.22, duration: 0.8 }}
               className="mx-auto mt-7 max-w-3xl text-base leading-relaxed text-white/95 drop-shadow-[0_3px_12px_rgba(0,0,0,.92)] md:text-xl"
             >
-              DCE is GlyphLock's evidence-backed venue operations layer. Door entry, identity, sales, VIP agreements,
-              staff actions, driver activity, payouts and shift closeout move through one connected operational record,
-              preserving the timestamps and evidence needed to explain what happened and where the money went.
+              DCE connects door entries, VIP agreements and payment references to the shift that produced them. Review staff actions, driver payouts and drawer differences alongside the original records.
             </motion.p>
 
             <motion.div
@@ -168,6 +166,7 @@ export default function DCE() {
               >
                 HOW IT WORKS
               </a>
+              <a className="inline-flex items-center gap-2 px-5 py-4 font-bold text-sky-200 hover:underline" href="/NUPSLanding">Explore NUPS <ArrowRight size={16}/></a>
             </motion.div>
           </div>
         </section>
@@ -275,7 +274,7 @@ export default function DCE() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

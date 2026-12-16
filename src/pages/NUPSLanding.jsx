@@ -1422,6 +1422,7 @@ export default function NUPSLanding() {
             <button type="button" onClick={() => navigate('/')}>← Back</button>
             <button type="button" onClick={() => scrollToSection('nups-video')}>Overview</button>
             <button type="button" onClick={() => scrollToSection('nups-walkthrough')}>Demo</button>
+            <button type="button" onClick={() => navigate('/DCE')}>DCE</button>
             <button type="button" onClick={() => scrollToSection('nups-architecture')}>Architecture</button>
             <button type="button" className="oracle-tab" onClick={() => scrollToSection('nups-integrations')}>Oracle OHIP</button>
             <button type="button" onClick={() => navigate('/privacy')}>Privacy</button>
@@ -1432,16 +1433,12 @@ export default function NUPSLanding() {
           </div>
         </nav>
 
+        <CommandDeckHero onEnter={() => navigate('/NUPSKiosk')} />
         <div id="nups-video" style={{ position: 'relative', zIndex: 2, width: '100%', padding: '0 16px 18px', scrollMarginTop: 150 }}>
           <NUPSBuyerVideo />
         </div>
 
-        <CommandDeckHero
-          onEnter={() => navigate('/NUPSKiosk')}
-          onExit={() => navigate('/NUPSKiosk?panel=clockIn')}
-        />
-
-        <div id="nups-walkthrough" style={{ position: 'relative', zIndex: 2, width: '100%', scrollMarginTop: 0, marginTop: 8 }}>
+        <div id="nups-walkthrough" style={{ position: 'relative', zIndex: 2, width: '100%', scrollMarginTop: 110, marginTop: 8 }}>
           <DemoRecordingSection />
         </div>
 
@@ -1476,7 +1473,7 @@ export default function NUPSLanding() {
               title="Skip the landing page and enter NUPS directly"
             >
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#00d4ff', boxShadow: '0 0 8px #00d4ff' }} />
-              Bypass → Enter NUPS
+              Open staff sign-in
             </button>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button

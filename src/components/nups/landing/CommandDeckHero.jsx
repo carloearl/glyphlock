@@ -19,13 +19,13 @@ const CYAN = "#00F0FF";
 const WORKFLOWS = [
   [Fingerprint, "Verify", "Identity, age, account, venue, role, and consent controls"],
   [ClipboardCheck, "Operate", "Register, contracts, GlyphBucks, payouts, staff workflows, reporting, and audit"],
-  [WalletCards, "Process / Integrate", "Use Stripe natively through GlyphLock/NUPS or connect an existing processor to the same transaction model"],
+  [WalletCards, "Record payment", "Keep the receipt and terminal reference with the sale for reconciliation."],
   [ShieldCheck, "Defend", "Linked receipts, approvals, identity, contracts, audit history, and dispute evidence"],
 ];
 
 const CAPABILITY_BANDS = [
   { label: "CORE OPERATIONS", value: "Identity · Register · contracts · GlyphBucks · payouts · audit · reporting", tone: "#10b981" },
-  { label: "PAYMENT CONTROL", value: "Stripe-native processing · external-processor overlay · adapter architecture", tone: "#00d4ff" },
+  { label: "DCE EVIDENCE", value: "Agreements · receipts · approvals · transaction history", tone: "#00d4ff" },
   { label: "PLATFORM EXTENSIONS", value: "DJ · messaging · marketing · offline-assisted continuity · dispute automation", tone: "#fbbf24" },
 ];
 
@@ -67,8 +67,8 @@ export default function CommandDeckHero({ onEnter }) {
         .cd-band__value { margin-top:8px; color:#e2e8f0; font-size:12px; line-height:1.4; font-weight:650; }
         .cd-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:60px; align-items:center; }
         .cd-eyebrow { display:inline-flex; align-items:center; gap:10px; color:${CYAN}; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; letter-spacing:.28em; text-transform:uppercase; }
-        .cd-copy h2 { margin:18px 0 20px; font-family:'Orbitron',sans-serif; font-size:clamp(34px,5vw,66px); line-height:1.02; letter-spacing:-.025em; color:#fff; }
-        .cd-copy h2 span { display:block; margin-top:6px; background:linear-gradient(120deg,#a5f3fc,#3b82f6,#a78bfa); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+        .cd-copy h1 { margin:18px 0 20px; font-family:'Orbitron',sans-serif; font-size:clamp(34px,5vw,66px); line-height:1.02; letter-spacing:-.025em; color:#fff; }
+        .cd-copy h1 span { display:block; margin-top:6px; background:linear-gradient(120deg,#a5f3fc,#3b82f6,#a78bfa); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
         .cd-copy p { max-width:680px; margin:0; color:rgba(203,213,225,.82); font-size:18px; line-height:1.6; }
         .cd-copy strong { color:#e0f2fe; }
         .cd-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
@@ -96,7 +96,7 @@ export default function CommandDeckHero({ onEnter }) {
             <img src="https://media.base44.com/images/public/697a087fb354faebb72df54b/77d157364_lglogo.png" alt="" />
             GLYPHLOCK
           </div>
-          <div className="cd-status"><BadgeCheck size={13} aria-hidden="true" /> 19 functional domains · 250+ backend functions · 160+ entity schemas</div>
+          <div className="cd-status"><BadgeCheck size={13} aria-hidden="true" /> NUPS · Nexus Unified Portal System</div>
         </div>
 
         <div className="cd-bands" aria-label="Current NUPS capability status">
@@ -110,20 +110,21 @@ export default function CommandDeckHero({ onEnter }) {
 
         <div className="cd-grid">
           <div className="cd-copy">
-            <div className="cd-eyebrow"><Building2 size={15} aria-hidden="true" /> Venue operating system + transaction evidence infrastructure</div>
-            <h2 id="command-deck-title">Run the venue.<span>Control the transaction record.</span></h2>
+            <div className="cd-eyebrow"><Building2 size={15} aria-hidden="true" /> NUPS venue operations</div>
+            <h1 id="command-deck-title">Run the shift.<span>Follow every sale.</span></h1>
             <p>
-              NUPS consolidates <strong>identity, access, Register, contracts, GlyphBucks, payouts, audit, reporting, messaging, DJ and entertainer workflows, and dispute evidence</strong> around one transaction model. When GlyphLock/NUPS controls the payment path, <strong>Stripe is the native processing rail</strong>. When a venue keeps its merchant account or terminal, NUPS can bind that processor&apos;s approval, reference, receipt, contract, identity, and audit evidence into the same operating record.
+              Manage check-in, staff, registers and payouts in NUPS. Use <strong>DCE</strong> to follow a transaction from the signed agreement to the receipt and shift report.
             </p>
             <div className="cd-actions">
               <button className="cd-btn primary" type="button" onClick={onEnter}>Open NUPS Gateway <ArrowRight size={16} aria-hidden="true" /></button>
-              <button className="cd-btn secondary" type="button" onClick={() => document.getElementById('nups-video')?.scrollIntoView({ behavior: 'smooth' })}>Watch capability demo <ReceiptText size={16} aria-hidden="true" /></button>
+              <button className="cd-btn secondary" type="button" onClick={() => document.getElementById('nups-video')?.scrollIntoView({ behavior: 'smooth' })}>Watch overview <ReceiptText size={16} aria-hidden="true" /></button>
+              <a className="cd-btn secondary" href="/DCE">Explore DCE <ArrowRight size={16} aria-hidden="true"/></a>
             </div>
-            <div className="cd-note"><LockKeyhole size={15} aria-hidden="true" /><span>Commercial architecture: one NUPS operating record with two payment paths. Stripe-native processing is available for GlyphLock/NUPS-controlled transactions; external processors can remain in place through evidence capture or deeper API/webhook integration.</span></div>
+            <div className="cd-note"><LockKeyhole size={15} aria-hidden="true" /><span>Staff access requires venue approval. Payment options depend on your processor and venue configuration.</span></div>
           </div>
 
           <aside className="cd-panel" aria-label="NUPS workflow summary">
-            <div className="cd-panel__head"><span>Operating value cycle</span><LayoutDashboard size={18} color={CYAN} aria-hidden="true" /></div>
+            <div className="cd-panel__head"><span>How a shift works</span><LayoutDashboard size={18} color={CYAN} aria-hidden="true" /></div>
             {WORKFLOWS.map(([Icon, title, description]) => (
               <div className="cd-workflow" key={title}>
                 <div className="cd-workflow__icon"><Icon size={19} aria-hidden="true" /></div>
