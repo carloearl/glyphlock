@@ -414,7 +414,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-2">
           <a
-            href="/usedaw.html"
+            href="/usedaw-studio.html"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open UseDAW Studio in a new tab"
@@ -641,7 +641,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
                 className="pt-6 border-t border-white/10 space-y-3"
               >
                 <a
-                  href="/usedaw.html"
+                  href="/usedaw-studio.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
