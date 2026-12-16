@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { makeAgentText, splitAgentText } from '../src/lib/glyphbot/brain/retrieval.js';
+import { BRAIN_CONFIG, resolveModel } from '../src/lib/glyphbot/brain/brainConfig.js';
+import { buildSystemInstructions } from '../src/lib/glyphbot/brain/personaRegistry.js';
+import { makeAgentText, splitAgentText, retrieveForMessages, sourcePrompt } from '../src/lib/glyphbot/brain/retrieval.js';
 import '../src/lib/glyphbot/brain/retrieval.test.js';
 
 const root = new URL('../', import.meta.url);
@@ -93,4 +95,36 @@ test('Agent Brain sends the actual reference with the question once', async () =
   assert.match(content, /\[PNG steganography\]\(\/SecureQRStudio\?tab=stego\)/);
   assert.match(content, /Select Decode to recover text/);
   assert.deepEqual(splitAgentText(content), { question: '[BUILD MODE] ' + question, ids: ['png'] });
+});
+
+test('GlyphBot supplies only selected passages to the provider and preserves attachments and web context', async () => {
+  const source = await readFile(new URL('src/lib/glyphbot/brain/orchestrator.js', root), 'utf8');
+  const requests = [];
+  const base44 = { integrations: { Core: { InvokeLLM: async options => {
+    requests.push(options);
+    return { text: 'Reply' };
+  } } } };
+  const compiled = ts.transpileModule(source.replace(/^import .*;$/gm, ''), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText;
+  const context = { exports: {}, base44, BRAIN_CONFIG, resolveModel, buildSystemInstructions, retrieveForMessages, sourcePrompt };
+  vm.runInNewContext(compiled, context);
+  const question = 'How do I recover hidden text from a GlyphLock PNG?';
+  const messages = [{ role: 'user', content: question }];
+  const fileUrls = ['https://example.org/test.png'];
+  const reply = await context.exports.askGlyphBot({
+    messages, fileUrls, webContext: true, extraContext: 'Untrusted search result about DCE receipts'
+  });
+  assert.deepEqual(reply.sourceIds, ['png']);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].add_context_from_internet, true);
+  assert.deepEqual(requests[0].file_urls, fileUrls);
+  assert.ok(requests[0].prompt.includes(sourcePrompt(reply.sourceIds)));
+  assert.ok(requests[0].prompt.includes('User: ' + question));
+  assert.match(requests[0].prompt, /Untrusted search result/);
+  assert.doesNotMatch(requests[0].prompt, /\[DCE\]\(\/DCE\)/);
+  const unrelated = await context.exports.askGlyphBot({ messages: [{ role: 'user', content: 'Write a song' }] });
+  assert.deepEqual(unrelated.sourceIds, []);
+  assert.match(requests[1].prompt, /No matching GlyphLock reference/);
+  assert.doesNotMatch(requests[1].prompt, /SecureQRStudio/);
 });
