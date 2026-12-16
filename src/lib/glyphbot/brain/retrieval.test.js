@@ -24,6 +24,9 @@ test('relevant product and task passages rank first', () => {
     ['Trace my DCE receipt and agreement','/DCE'],
     ['Make clickable hotspots on a floor plan','/InteractiveImageStudio'],
     ['Agent Brain','/Roadmap?product=ai'],
+    ['RAG','/Roadmap?product=ai'],
+    ['Explain retrieval-augmented generation','/Roadmap?product=ai'],
+    ['Image generation','/ImageLab'],
     ['Master Covenant','/GovernanceHub'],
     ['GlyphBot','/GlyphBot'],
     ['How can I contact support?','/Contact'],
@@ -40,7 +43,7 @@ test('multi-product retrieval is bounded, with distinct paths', () => {
   assert.ok(sourcePrompt(many).length<2350);
 });
 test('unrelated questions and malicious source IDs do not supply passages', () => {
-  for(const q of ['', 'Write a song', 'What is the weather in Phoenix?', 'What is the price of gold?', 'How can I recover my password?']) assert.deepEqual(retrieve(q), [], q);
+  for(const q of ['', 'Write a song', 'What is the weather in Phoenix?', 'What is the price of gold?', 'How can I recover my password?', 'show me a world map', 'business plan', 'When is my meeting?']) assert.deepEqual(retrieve(q), [], q);
   assert.deepEqual(resolveSources(['constructor','javascript:alert(1)','https://example.com']),[]);
   assert.deepEqual(resolveSources({}),[]);
   assert.match(sourcePrompt([]),/No matching/);

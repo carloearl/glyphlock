@@ -27,7 +27,7 @@ const index = publicSources.map(source => {
 });
 const avg = index.reduce((n,x)=>n+x.length,0)/index.length;
 const idf = t => Math.log(1+(index.length-(df.get(t)||0)+.5)/((df.get(t)||0)+.5));
-const generic = new Set('ai image email phone create code generate support account chat team pricing service price subscription recover recovery studio information plan check draft restore review research contact short hidden status communication schedule pre login date query data identify user link company platform development network system software website site search audit build security sale file document public text release feature tool model live action'.split(' '));
+const generic = new Set('account action active agent ai analysis audio audit brain build business button chat check code communication company contact conversation course create daily data date design development document draft email event feature file finding generate generation guide hidden history identify image information language link live login map meeting mode model network page payment phone plan platform pre price pricing project public query question record recover recovery release report research restore review sale schedule search security service short site software status studio subscription support system team text tool user venue view website workflow'.split(' '));
 const MAX_MATCHES=3;
 
 export function resolveSources(ids) {
@@ -39,6 +39,7 @@ function rank(query) {
   const unique = [...new Set(words(query))].slice(0,48);
   if (!unique.length) return [];
   if (unique.length===1 && unique[0]==='glyphlock') return ['overview'];
+  if (unique.includes('rag') || (unique.includes('retrieval') && unique.includes('augmented'))) return ['retrieval'];
   if (unique.length===1 && unique[0]==='qr') return ['qr-create'];
   if (unique.length===1 && unique[0]==='stego') return ['png'];
   if (unique.length===1 && ['support','contact'].includes(unique[0])) return ['contact'];
@@ -49,6 +50,7 @@ function rank(query) {
   const ranked = [];
   for (const doc of index) {
     // Specialized QR guides must match a task, not just "QR".
+    if (doc.source.id==='map-qr-studio' && !terms.includes('qr') && !terms.includes('payload')) continue;
     if (doc.source.id==='qr-analytics' && !terms.some(t=>['analytic','statistic','tracking'].includes(t))) continue;
     if (doc.source.id==='qr-bulk' && !terms.some(t=>['bulk','batch'].includes(t))) continue;
     if (doc.source.id==='qr-design' && !terms.some(t=>['customize','appearance','branding','color','logo','contrast','quiet','correction','scanner','scan','print','blurry'].includes(t))) continue;
