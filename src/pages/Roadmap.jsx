@@ -18,7 +18,9 @@ const stages = [
     ['venues','Register, contracts and closeout','Connect guest check-in, staff activity, agreements, payouts and end-of-shift reporting.','/NUPSLanding'],
     ['platform','Integration documentation','Review the scope of the Oracle OHIP work and its validation status.','/TechnicalEvidence']
   ]],
-  ['Dec 2026','Delivered','Assistant references',[
+  ['Dec 2026','Delivered','Assistant and verification tools',[
+    ['ai','Glyph voice and web search','Open the Glyph card to preview six voice profiles or turn on Web to explore public sources.','/'],
+    ['platform','Bitcoin and lab proofs','Look up a public transaction, inspect its inclusion proof and compare exported lab files with saved records.','/Blockchain'],
     ['ai','Retrieval-augmented generation','GlyphBot and Agent Brain look up public GlyphLock guides. Expand Matching references before sending to see up to three relevant passages. Private conversations, uploaded files and venue records stay out of the search index.','/GlyphBot']
   ]],
   ['Jul – Dec 2026','In progress','Reliability and usability',[

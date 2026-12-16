@@ -31,3 +31,9 @@
 | **Total** | **41** |
 
 A retained direct audit or telemetry append is not automatically a business-write bypass. Future reductions require entity-specific evidence that the call should move or the code is safe to retire.
+
+## 2026-12-16 · Blockchain Lab migration
+
+The current count is **116 / 287**. Four direct calls in Blockchain.jsx that saved hash generation, tree construction, simulated mining and hash comparisons moved to saveLabActivity. The account comes from the authenticated session. The handler validates the operation and digest fields, limits metadata to the relevant operation and drops input text. These remain user-reported lab results. No public-chain timestamp is implied.
+
+The direct-write check explicitly rejects reintroducing BlockchainActivity mutations anywhere in the frontend. The card and chain tests cover caller ownership, discarded plaintext, recomputed comparisons and invalid mining results. Batch 18 totals above describe the original checkpoint.

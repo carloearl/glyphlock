@@ -1,81 +1,45 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+
+// This app runs legacy isolated functions. Construct the private export here.
+// Verification independently compares the saved fields and exact digest.
+const reject=(error:string,status=400)=>Response.json({error},{status});
 
 Deno.serve(async (req) => {
+  if (req.method !== 'POST') return reject('POST required',405);
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const client = createClientFromRequest(req);
+    const user = await client.auth.me().catch(() => null);
+    if (!user?.email) return reject('Sign in to export',401);
+    const { operation_ids: ids } = await req.json().catch(() => ({})) || {};
+    if (!Array.isArray(ids) || !ids.length || ids.length>50 || new Set(ids).size!==ids.length ||
+      !ids.every(id=>typeof id==='string' && /^[a-zA-Z0-9_-]{1,96}$/.test(id))) return reject('Choose 1–50 distinct operations');
+    const operations=[];
+    for (let i=0;i<ids.length;i+=6) {
+      const group=await Promise.all(ids.slice(i,i+6).map(id=>client.entities.BlockchainActivity.get(id).catch(()=>null)));
+      for (const row of group) {
+        if (!row || row.id!==ids[operations.length] || row.created_by!==user.email ||
+          row.user_email!==user.email) return reject('An operation is unavailable',404);
+        const {id,operation_type,input_hash,output_hash,algorithm,created_date}=row;
+        if (![input_hash,output_hash].every(x=>typeof x==='string' && /^[a-f0-9]{64}$/i.test(x)) ||
+          !['hash_generation','merkle_tree','block_mining','hash_verification'].includes(operation_type) ||
+          typeof algorithm!=='string'||!algorithm||algorithm.length>100||!Number.isFinite(Date.parse(created_date)))
+          return reject('Incomplete operation data');
+        operations.push({id,operation_type,input_hash,output_hash,algorithm,timestamp:created_date});
+      }
     }
-
-    const { operation_ids = [] } = await req.json();
-    
-    if (!operation_ids || operation_ids.length === 0) {
-      return Response.json({ error: 'operation_ids required' }, { status: 400 });
-    }
-
-    // Load operations
-    const operations = await Promise.all(
-      operation_ids.map(id => base44.entities.BlockchainActivity.get(id))
-    );
-
-    // Filter out nulls and verify ownership
-    const validOps = operations.filter(op => op && op.created_by === user.email);
-    
-    if (validOps.length === 0) {
-      return Response.json({ error: 'No valid operations found' }, { status: 404 });
-    }
-
-    // Build proof bundle
-    const proofBundle = {
-      version: '1.0',
-      export_date: new Date().toISOString(),
-      exported_by: user.email,
-      operation_count: validOps.length,
-      operations: validOps.map(op => ({
-        id: op.id,
-        operation_type: op.operation_type,
-        input_data_truncated: op.input_data?.substring(0, 100) || 'N/A',
-        input_hash: op.input_hash,
-        output_hash: op.output_hash,
-        algorithm: op.algorithm,
-        timestamp: op.created_date,
-        metadata: op.metadata
-      }))
-    };
-
-    // Calculate bundle hash
-    const bundleStr = JSON.stringify(proofBundle);
-    const encoder = new TextEncoder();
-    const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(bundleStr));
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const bundleHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    // Upload bundle as JSON
-    const blob = new Blob([bundleStr], { type: 'application/json' });
-    const { file_url } = await base44.integrations.Core.UploadFile({ file: blob });
-
-    // Create export record
-    const exportRecord = await base44.entities.BlockchainProofExport.create({
-      proof_bundle_url: file_url,
-      operation_ids: validOps.map(op => op.id),
-      export_hash: bundleHash,
-      operation_count: validOps.length,
-      timestamp: new Date().toISOString()
+    const timestamp = new Date().toISOString();
+    const bundle = JSON.stringify({ version:'2.0', export_date:timestamp, operation_count:ids.length, operations });
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bundle));
+    const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    // Keep the download local. The saved reference contains no public file or input data.
+    const record = await client.entities.BlockchainProofExport.create({
+      proof_bundle_url:'urn:sha256:' + hash, operation_ids:ids,
+      export_hash:hash, operation_count:ids.length, timestamp
     });
-
-    return Response.json({
-      export_id: exportRecord.id,
-      proof_bundle_url: file_url,
-      export_hash: bundleHash,
-      operation_count: validOps.length
-    });
-
-  } catch (error) {
-    console.error('Proof export error:', error);
-    return Response.json({ 
-      error: 'Proof export failed',
-      details: error.message 
-    }, { status: 500 });
+    if (!record?.id) return reject('Could not save export reference',503);
+    return Response.json({export_id:record.id, bundle, export_hash:hash, operation_count:ids.length},
+      {headers:{'Cache-Control':'no-store'}});
+  } catch {
+    return reject('Export could not be completed',503);
   }
 });

@@ -1,3 +1,5 @@
+import NetworkPanel from "@/components/blockchain/NetworkPanel";
+import ProofDesk from "@/components/blockchain/ProofDesk";
 import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -6,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Blocks, Hash, Shield, CheckCircle2, Copy, FileCheck, Lock, AlertTriangle, Clock, Download, Upload, Loader2 } from "lucide-react";
+import { Blocks, Hash, Shield, CheckCircle2, Copy, FileCheck, Lock, AlertTriangle, Clock, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { motion, useInView } from "framer-motion";
@@ -53,16 +55,21 @@ export default function Blockchain() {
     hash: "",
     result: null
   });
-  const [exportData, setExportData] = useState(null);
-  const [isExporting, setIsExporting] = useState(false);
-  const [importData, setImportData] = useState(null);
+  const mining = useRef(0);
+  const [attempts,setAttempts] = useState(0);
+  const [saveStatus,setSaveStatus]=useState('');
+  const [file,setFile]=useState(null);
+  const picker=useRef(null);
+  const [checking,setChecking]=useState(false);
+  const updateText = value => { setInputText(value); setHashes({}); setMerkleTree(null); };
+  useEffect(()=>()=>{mining.current++;},[]);
 
   // Generate multiple hash algorithms
   const generateHashes = async () => {
-    if (!inputText) return;
+    if (!inputText && !file) return;
 
     const encoder = new TextEncoder();
-    const data = encoder.encode(inputText);
+    const data = file ? await file.arrayBuffer() : encoder.encode(inputText);
 
     const results = {};
 
@@ -83,24 +90,22 @@ export default function Blockchain() {
 
     // Generate timestamp
     results.timestamp = new Date().toISOString();
-    results.length = inputText.length;
+    results.length = file ? data.byteLength : inputText.length;
 
     setHashes(results);
 
     // LOG TO LEDGER
     if (user) {
       try {
-        await base44.entities.BlockchainActivity.create({
-          user_email: user.email,
+        await saveActivity({
           operation_type: "hash_generation",
-          input_data: inputText.substring(0, 100),
           input_hash: results.sha256,
           output_hash: results.sha256,
           algorithm: "SHA-256/SHA-512/SHA-1",
           metadata: { sha256: results.sha256, sha512: results.sha512, sha1: results.sha1 }
         });
       } catch (err) {
-        console.error("Failed to log blockchain activity:", err);
+        setSaveStatus("Calculated locally. Saving failed. Retry while signed in.");
       }
     }
   };
@@ -110,7 +115,8 @@ export default function Blockchain() {
     if (!inputText) return;
 
     const transactions = inputText.split('\n').filter(t => t.trim());
-    if (transactions.length === 0) return;
+    if (!transactions.length) { toast.error("Enter at least one transaction."); return; }
+    if (transactions.length>2048) { toast.error("Use at most 2,048 lines per tree."); return; }
 
     const leaves = await Promise.all(
       transactions.map(async (tx) => {
@@ -159,17 +165,15 @@ export default function Blockchain() {
         const inputHashArray = Array.from(new Uint8Array(inputBuffer));
         const inputHash = inputHashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-        await base44.entities.BlockchainActivity.create({
-          user_email: user.email,
+        await saveActivity({
           operation_type: "merkle_tree",
-          input_data: inputText.substring(0, 100),
           input_hash: inputHash,
           output_hash: merkleRoot,
           algorithm: "SHA-256 Merkle",
           metadata: { transactionCount: transactions.length, treeDepth: tree.length }
         });
       } catch (err) {
-        console.error("Failed to log merkle tree activity:", err);
+        setSaveStatus("Calculated locally. Saving failed. Retry while signed in.");
       }
     }
   };
@@ -177,7 +181,11 @@ export default function Blockchain() {
   // Block Mining Simulation
   const mineBlock = async () => {
     if (!blockData.data) return;
+    if (!Number.isSafeInteger(blockData.index)||blockData.index<0) { toast.error('Use a nonnegative block index.');return; }
 
+    const ticket=++mining.current;
+    setAttempts(0);
+    setBlockData({...blockData, hash:'',nonce:0,timestamp:''});
     setIsMining(true);
     const difficulty = blockData.difficulty;
     const target = '0'.repeat(difficulty);
@@ -205,15 +213,23 @@ export default function Blockchain() {
           nonce
         );
 
+        if (ticket!==mining.current) return;
         if (hash.startsWith(target)) {
           break;
         }
         nonce++;
         if (i % 1000 === 0) { // Yield control to prevent UI freeze on high iterations
+          setAttempts(nonce);
           await new Promise(resolve => setTimeout(resolve, 0));
         }
       }
 
+      if (ticket!==mining.current) return;
+      if (!hash.startsWith(target)) {
+        setIsMining(false);
+        toast.error('No matching nonce in one million attempts. Lower the difficulty or retry.');
+        return;
+      }
       setBlockData({
         ...blockData,
         timestamp,
@@ -231,27 +247,28 @@ export default function Blockchain() {
           const inputHashArray = Array.from(new Uint8Array(inputBuffer));
           const inputHash = inputHashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-          await base44.entities.BlockchainActivity.create({
-            user_email: user.email,
+          await saveActivity({
             operation_type: "block_mining",
-            input_data: blockData.data.substring(0, 100),
             input_hash: inputHash,
             output_hash: hash,
             algorithm: "SHA-256 PoW",
             metadata: { nonce, difficulty: blockData.difficulty, blockIndex: blockData.index }
           });
         } catch (err) {
-          console.error("Failed to log block mining activity:", err);
+          setSaveStatus("Calculated locally. Saving failed. Retry while signed in.");
         }
       }
     };
 
-    await mine();
+    try { await mine(); } catch { if(ticket===mining.current) { setIsMining(false); toast.error('Simulation failed.'); } }
   };
 
   // Verify Hash Integrity
   const verifyHash = async () => {
     if (!verificationData.original || !verificationData.hash) return;
+    if (!/^[a-f0-9]{64}$/i.test(verificationData.hash.trim())) {
+      toast.error('SHA-256 requires 64 hexadecimal characters.'); return;
+    }
 
     const encoder = new TextEncoder();
     const data = encoder.encode(verificationData.original);
@@ -259,96 +276,59 @@ export default function Blockchain() {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     const calculatedHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-    const isValid = calculatedHash === verificationData.hash.toLowerCase();
+    const isValid = calculatedHash === verificationData.hash.trim().toLowerCase();
 
     setVerificationData({
       ...verificationData,
       result: {
         valid: isValid,
         calculatedHash: calculatedHash,
-        providedHash: verificationData.hash.toLowerCase()
+        providedHash: verificationData.hash.trim().toLowerCase()
       }
     });
 
     // LOG TO LEDGER
     if (user) {
       try {
-        await base44.entities.BlockchainActivity.create({
-          user_email: user.email,
+        await saveActivity({
           operation_type: "hash_verification",
-          input_data: verificationData.original.substring(0, 100),
           input_hash: calculatedHash,
-          output_hash: verificationData.hash.toLowerCase(),
+          output_hash: verificationData.hash.trim().toLowerCase(),
           algorithm: "SHA-256 Verify",
-          metadata: { isValid, providedHash: verificationData.hash.toLowerCase() }
+          metadata: { isValid, providedHash: verificationData.hash.trim().toLowerCase() }
         });
       } catch (err) {
-        console.error("Failed to log verification activity:", err);
+        setSaveStatus("Calculated locally. Saving failed. Retry while signed in.");
       }
     }
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-  };
-
-  const exportProof = async () => {
-    if (!user) return;
-    setIsExporting(true);
-    try {
-      // Get recent operations
-      const activities = await base44.entities.BlockchainActivity.filter({ 
-        user_email: user.email 
-      });
-      
-      if (activities.length === 0) {
-        toast.error('No operations to export');
-        setIsExporting(false);
-        return;
-      }
-
-      const res = await base44.functions.invoke('exportBlockchainProof', {
-        operation_ids: activities.slice(0, 50).map(a => a.id)
-      });
-
-      setExportData(res.data);
-      toast.success('Proof bundle exported');
-    } catch (err) {
-      console.error('Export error:', err);
-      toast.error('Export failed');
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const downloadProof = () => {
-    if (!exportData?.proof_bundle_url) return;
-    window.open(exportData.proof_bundle_url, '_blank');
-  };
-
-  const verifyImportedProof = async (proofUrl) => {
-    try {
-      const res = await base44.functions.invoke('verifyBlockchainProof', {
-        proof_bundle_url: proofUrl
-      });
-      setImportData(res.data);
-      toast.success('Proof verified');
-    } catch (err) {
-      console.error('Verify error:', err);
-      toast.error('Verification failed');
-    }
+  async function saveActivity(data) {
+    setSaveStatus('Saving lab record…');
+    const saved=await base44.functions.invoke('saveLabActivity',data);
+    if (saved.data?.saved!==true) throw new Error('Lab record was not saved');
+    setSaveStatus('Saved to your lab history.');
+  }
+  async function calculate(fn) {
+    setChecking(true);
+    try { await fn(); } catch { toast.error('Calculation failed. Check the input and try again.'); }
+    finally { setChecking(false); }
+  }
+  const copyToClipboard = async text => {
+    try { await navigator.clipboard.writeText(text); toast.success('Copied'); }
+    catch { toast.error('Clipboard access unavailable. Select and copy the value.'); }
   };
 
   return (
       <>
-      <SEOHead />
+      <SEOHead title="Bitcoin transaction lookup and Blockchain Lab" description="Inspect Bitcoin inclusion, hash local files and compare saved GlyphLock proof bundles." url="/Blockchain" />
       <HelpPanel
         title="Blockchain Tools Guide"
         sections={[
           {
             title: 'Overview',
             content: [
-              { heading: 'What This Does', text: 'Generate cryptographic hashes, build Merkle trees, simulate proof-of-work mining, and verify data integrity. All operations are logged to an immutable ledger.' },
+              { heading: 'What This Does', text: 'Generate cryptographic hashes, build Merkle trees, simulate proof-of-work mining, and verify data integrity. Local tools do not publish to Bitcoin. Signed-in calculations save hashes and operation details to lab history.' },
               { heading: 'Use Cases', text: 'Hash sensitive data for tamper detection. Build Merkle trees for efficient verification of large datasets. Mine blocks to demonstrate proof-of-work. Verify data integrity by comparing hashes.' }
             ]
           },
@@ -364,21 +344,21 @@ export default function Blockchain() {
           {
             title: 'Export/Import',
             content: [
-              { heading: 'Export Proof Bundle', text: 'Creates a JSON file containing all your operations with hashes and metadata. Use this as cryptographic evidence of your work.' },
-              { heading: 'Verify Bundle', text: 'Import a proof bundle URL. System re-verifies all hashes and confirms integrity. Useful for auditing or sharing proofs with third parties.' }
+              { heading: 'Export Proof Bundle', text: 'Download recent operation IDs, timestamps and hashes. Keep the original file unchanged.' },
+              { heading: 'Verify Bundle', text: 'Check an exported JSON file or older saved link against your own lab records.' }
             ]
           }
         ]}
       />
-      <div className="min-h-screen bg-black text-white py-20">
+      <div className="min-h-screen bg-[#040914] text-white pt-6 pb-20">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
-            <div ref={heroRef} className="text-center mb-12">
+            <div ref={heroRef} className="text-center mb-6">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.7 }}
                 animate={heroInView ? { opacity: 1, scale: 1 } : {}}
                 transition={{ duration: 0.9, type: "spring", stiffness: 120 }}
-                className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center mx-auto mb-6"
+                className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-700 rounded-xl flex items-center justify-center mx-auto mb-3"
               >
                 <Blocks className="w-8 h-8 text-white" />
               </motion.div>
@@ -388,7 +368,7 @@ export default function Blockchain() {
                 transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 className="text-4xl md:text-5xl font-bold mb-4"
               >
-                <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">Blockchain</span> Security Suite
+                <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">Blockchain</span> Lab
               </motion.h1>
               <motion.p 
                 initial={{ opacity: 0, x: 100 }}
@@ -396,7 +376,7 @@ export default function Blockchain() {
                 transition={{ duration: 1.1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 className="text-xl text-white mb-2"
               >
-                Enterprise-grade cryptographic verification and blockchain tools
+                Check Bitcoin transactions, compare files and inspect saved proofs.
               </motion.p>
               <motion.div 
                 initial={{ opacity: 0, y: 30 }}
@@ -405,12 +385,18 @@ export default function Blockchain() {
                 className="flex items-center justify-center gap-2 text-sm text-blue-400"
               >
                 <Shield className="w-4 h-4" />
-                <span>SHA-256/512, Merkle Trees, Block Mining & Integrity Verification</span>
+                <span>Network checks are read-only. Lab calculations stay off-chain.</span>
               </motion.div>
             </div>
 
-            <Tabs defaultValue="hash" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 gap-2 bg-gray-900 p-2">
+            <NetworkPanel/>
+            <div className="mb-4 text-sm text-slate-300">
+              <h2 className="mb-1 text-xl font-semibold text-white">Local tools &amp; history</h2>
+              {user?'Your account saves hashes and operation details. Original text and files stay in this browser.':'Sign in to save lab operations and export records.'}
+              <span className="block text-cyan-200" role="status">{saveStatus}</span>
+            </div>
+            <Tabs defaultValue={window.location.hash==='#export'?'export':'hash'} className="space-y-6">
+              <TabsList className="grid !h-auto w-full grid-cols-3 md:grid-cols-5 gap-1 bg-gray-900 p-2">
                 <TabsTrigger value="hash" className="text-white data-[state=active]:text-blue-400 min-h-[52px] flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2">
                   <Hash className="w-5 h-5 md:w-4 md:h-4" />
                   <span className="text-xs md:text-sm">Hashing</span>
@@ -444,18 +430,28 @@ export default function Blockchain() {
                       <div>
                         <Label htmlFor="input" className="text-white">Input Text or Data</Label>
                         <Textarea
-                          id="input"
+                          id="input" readOnly={!!file}
                           value={inputText}
-                          onChange={(e) => setInputText(e.target.value)}
+                          disabled={checking} onChange={(e) => updateText(e.target.value)}
                           placeholder="Enter text to hash..."
                           className="bg-gray-800 border-gray-700 text-white"
                           rows={5}
                         />
                       </div>
 
+                      <label className="block text-sm text-slate-200">Or hash a local file (up to 32 MB)
+                        <input type="file" ref={picker} disabled={checking} className="mt-2 block w-full text-xs file:mr-2 file:rounded-lg file:bg-blue-200 file:p-2 file:text-slate-950"
+                          onChange={e=>{
+                            const f=e.target.files?.[0];
+                            setHashes({});setFile(null);
+                            if(f && f.size>33554432){ toast.error('Choose a file up to 32 MB');e.target.value='';return; }
+                            if(f){setFile(f);updateText('');}
+                          }}/>
+                      </label>
+                      {file && <button disabled={checking} className="text-sm text-cyan-200 underline" onClick={()=>{setFile(null);picker.current.value='';setHashes({});}}>Switch to text</button>}
                       <Button
-                        onClick={generateHashes}
-                        disabled={!inputText}
+                        onClick={()=>calculate(generateHashes)}
+                        disabled={checking || (!inputText && !file)}
                         className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
                       >
                         <Hash className="w-4 h-4 mr-2" />
@@ -468,7 +464,7 @@ export default function Blockchain() {
                           <AlertDescription className="text-white">
                             <strong>Hashes generated successfully</strong>
                             <div className="text-xs text-gray-400 mt-1">
-                              {hashes.timestamp} • {hashes.length} characters
+                              {hashes.timestamp} • {hashes.length} {file?'bytes':'characters'}
                             </div>
                           </AlertDescription>
                         </Alert>
@@ -557,7 +553,7 @@ export default function Blockchain() {
                         <Textarea
                           id="transactions"
                           value={inputText}
-                          onChange={(e) => setInputText(e.target.value)}
+                          disabled={checking} onChange={(e) => updateText(e.target.value)}
                           placeholder="Transaction 1&#10;Transaction 2&#10;Transaction 3&#10;Transaction 4"
                           className="bg-gray-800 border-gray-700 text-white"
                           rows={8}
@@ -565,8 +561,8 @@ export default function Blockchain() {
                       </div>
 
                       <Button
-                        onClick={generateMerkleTree}
-                        disabled={!inputText}
+                        onClick={()=>calculate(generateMerkleTree)}
+                        disabled={checking || !inputText}
                         className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
                       >
                         <Blocks className="w-4 h-4 mr-2" />
@@ -594,7 +590,7 @@ export default function Blockchain() {
                           <div className="flex items-center justify-between">
                             <CardTitle className="text-white">Merkle Root</CardTitle>
                             <Badge className="bg-green-500/20 text-green-400 border-green-500/50">
-                              Verified
+                              Computed
                             </Badge>
                           </div>
                         </CardHeader>
@@ -645,15 +641,15 @@ export default function Blockchain() {
                 <div className="flex flex-col gap-6 md:grid md:grid-cols-2">
                   <Card className="bg-gray-900 border-gray-800">
                     <CardHeader>
-                      <CardTitle className="text-white">Mine Block</CardTitle>
+                      <CardTitle className="text-white">Mining simulation</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                       <div>
                         <Label className="text-white">Block Index</Label>
                         <Input
                           type="number"
-                          value={blockData.index}
-                          onChange={(e) => setBlockData({...blockData, index: parseInt(e.target.value) || 0})}
+                          value={blockData.index} disabled={isMining}
+                          onChange={(e) => setBlockData({...blockData, hash:'', index: parseInt(e.target.value) || 0})}
                           className="bg-gray-800 border-gray-700 text-white"
                         />
                       </div>
@@ -661,8 +657,8 @@ export default function Blockchain() {
                       <div>
                         <Label className="text-white">Block Data</Label>
                         <Textarea
-                          value={blockData.data}
-                          onChange={(e) => setBlockData({...blockData, data: e.target.value})}
+                          value={blockData.data} disabled={isMining}
+                          onChange={(e) => setBlockData({...blockData, hash:'', data: e.target.value})}
                           placeholder="Enter block data..."
                           className="bg-gray-800 border-gray-700 text-white"
                           rows={3}
@@ -672,8 +668,8 @@ export default function Blockchain() {
                       <div>
                         <Label className="text-white">Previous Block Hash</Label>
                         <Input
-                          value={blockData.previousHash}
-                          onChange={(e) => setBlockData({...blockData, previousHash: e.target.value})}
+                          value={blockData.previousHash} disabled={isMining}
+                          onChange={(e) => setBlockData({...blockData, hash:'', previousHash: e.target.value})}
                           placeholder="0000000000000000000000000000000000000000000000000000000000000000"
                           className="bg-gray-800 border-gray-700 text-white font-mono text-xs"
                         />
@@ -686,8 +682,8 @@ export default function Blockchain() {
                             type="range"
                             min="1"
                             max="5"
-                            value={blockData.difficulty}
-                            onChange={(e) => setBlockData({...blockData, difficulty: parseInt(e.target.value)})}
+                            value={blockData.difficulty} disabled={isMining}
+                            onChange={(e) => setBlockData({...blockData, hash:'', difficulty: parseInt(e.target.value)})}
                             className="flex-1"
                           />
                           <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/50">
@@ -707,7 +703,7 @@ export default function Blockchain() {
                         {isMining ? (
                           <>
                             <Clock className="w-4 h-4 mr-2 animate-spin" />
-                            Mining Block...
+                            Trying nonce {attempts.toLocaleString()}…
                           </>
                         ) : (
                           <>
@@ -716,6 +712,7 @@ export default function Blockchain() {
                           </>
                         )}
                       </Button>
+                      {isMining && <Button variant="outline" className="w-full text-slate-950" onClick={()=>{mining.current++;setIsMining(false);}}>Stop simulation</Button>}
                     </CardContent>
                   </Card>
 
@@ -723,7 +720,7 @@ export default function Blockchain() {
                     <Card className="bg-gray-900 border-gray-800">
                       <CardHeader>
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-white">Mined Block</CardTitle>
+                          <CardTitle className="text-white">Simulated block</CardTitle>
                           <Badge className="bg-green-500/20 text-green-400 border-green-500/50">
                             <CheckCircle2 className="w-3 h-3 mr-1" />
                             Valid
@@ -763,7 +760,7 @@ export default function Blockchain() {
                         <Alert className="bg-blue-500/10 border-blue-500/30">
                           <Shield className="h-4 w-4 text-blue-400" />
                           <AlertDescription className="text-white text-xs">
-                            This block has been mined with proof-of-work. The hash starts with {blockData.difficulty} zero{blockData.difficulty > 1 ? 's' : ''}, making it cryptographically valid.
+                            The local hash meets the target of {blockData.difficulty} leading zeros. No transaction was broadcast.
                           </AlertDescription>
                         </Alert>
                       </CardContent>
@@ -783,7 +780,7 @@ export default function Blockchain() {
                       <div>
                         <Label className="text-white">Original Data</Label>
                         <Textarea
-                          value={verificationData.original}
+                          value={verificationData.original} disabled={checking}
                           onChange={(e) => setVerificationData({...verificationData, original: e.target.value, result: null})}
                           placeholder="Enter the original data..."
                           className="bg-gray-800 border-gray-700 text-white"
@@ -794,7 +791,7 @@ export default function Blockchain() {
                       <div>
                         <Label className="text-white">Hash to Verify (SHA-256)</Label>
                         <Input
-                          value={verificationData.hash}
+                          value={verificationData.hash} disabled={checking}
                           onChange={(e) => setVerificationData({...verificationData, hash: e.target.value, result: null})}
                           placeholder="Enter hash to verify..."
                           className="bg-gray-800 border-gray-700 text-white font-mono text-xs"
@@ -802,8 +799,8 @@ export default function Blockchain() {
                       </div>
 
                       <Button
-                        onClick={verifyHash}
-                        disabled={!verificationData.original || !verificationData.hash}
+                        onClick={()=>calculate(verifyHash)}
+                        disabled={checking || !verificationData.original || !verificationData.hash}
                         className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
                       >
                         <CheckCircle2 className="w-4 h-4 mr-2" />
@@ -837,14 +834,14 @@ export default function Blockchain() {
                               <>
                                 <strong>✓ Hash is valid</strong>
                                 <p className="text-xs text-gray-400 mt-1">
-                                  The provided hash matches the calculated hash. Data integrity confirmed.
+                                  The SHA-256 digest matches the supplied value.
                                 </p>
                               </>
                             ) : (
                               <>
                                 <strong>✗ Hash mismatch detected</strong>
                                 <p className="text-xs text-gray-400 mt-1">
-                                  The provided hash does not match. Data may have been tampered with.
+                                  The values differ. Check the exact text, including spaces and line breaks.
                                 </p>
                               </>
                             )}
@@ -870,129 +867,7 @@ export default function Blockchain() {
                 </div>
               </TabsContent>
 
-              {/* Proof Export/Import */}
-              <TabsContent value="export">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Card className="bg-gray-900 border-gray-800">
-                    <CardHeader>
-                      <CardTitle className="text-white">Export Proof Bundle</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <p className="text-sm text-slate-400">
-                        Export your blockchain operations as a verifiable proof bundle. Includes operation inputs (truncated), hashes, timestamps, and metadata.
-                      </p>
-
-                      <Button
-                        onClick={exportProof}
-                        disabled={isExporting}
-                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
-                      >
-                        {isExporting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Exporting...
-                          </>
-                        ) : (
-                          <>
-                            <Download className="w-4 h-4 mr-2" />
-                            Export Proof Bundle
-                          </>
-                        )}
-                      </Button>
-
-                      {exportData && (
-                        <div className="space-y-3">
-                          <Alert className="bg-green-500/10 border-green-500/30">
-                            <CheckCircle2 className="h-4 w-4 text-green-400" />
-                            <AlertDescription className="text-white">
-                              <strong>Proof bundle created</strong>
-                              <div className="text-xs text-gray-400 mt-1">
-                                {exportData.operation_count} operations • Hash: {exportData.export_hash.substring(0, 16)}...
-                              </div>
-                            </AlertDescription>
-                          </Alert>
-
-                          <Button
-                            onClick={downloadProof}
-                            variant="outline"
-                            className="w-full border-green-500/50"
-                          >
-                            <Download className="w-4 h-4 mr-2" />
-                            Download Bundle
-                          </Button>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-gray-900 border-gray-800">
-                    <CardHeader>
-                      <CardTitle className="text-white">Verify Proof Bundle</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <p className="text-sm text-slate-400">
-                        Import and verify a proof bundle. The system will re-hash all operations and confirm integrity.
-                      </p>
-
-                      <div>
-                        <Label className="text-white text-sm mb-2 block">Proof Bundle URL</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            placeholder="https://..."
-                            className="bg-gray-800 border-gray-700 text-white flex-1"
-                            id="proof-url"
-                          />
-                          <Button
-                            onClick={() => {
-                              const url = document.getElementById('proof-url').value;
-                              if (url) verifyImportedProof(url);
-                            }}
-                            className="bg-blue-600 hover:bg-blue-700"
-                          >
-                            <Upload className="w-4 h-4 mr-2" />
-                            Verify
-                          </Button>
-                        </div>
-                      </div>
-
-                      {importData && (
-                        <div className={`p-4 rounded-lg border-2 ${
-                          importData.all_operations_verified 
-                            ? 'bg-green-500/10 border-green-500/40'
-                            : 'bg-red-500/10 border-red-500/40'
-                        }`}>
-                          <div className="flex items-center gap-2 mb-3">
-                            {importData.all_operations_verified ? (
-                              <CheckCircle2 className="w-5 h-5 text-green-400" />
-                            ) : (
-                              <AlertTriangle className="w-5 h-5 text-red-400" />
-                            )}
-                            <p className="text-white font-bold">
-                              {importData.all_operations_verified ? 'Proof Valid' : 'Proof Invalid'}
-                            </p>
-                          </div>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-slate-400">Bundle Hash:</span>
-                              <span className="text-white font-mono">{importData.calculated_hash?.substring(0, 16)}...</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-400">Operations:</span>
-                              <span className="text-white">{importData.operation_count}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-400">Verified:</span>
-                              <span className={importData.all_operations_verified ? 'text-green-400' : 'text-red-400'}>
-                                {importData.verifications?.filter(v => v.verified).length || 0} / {importData.operation_count}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
+              <TabsContent value="export"><ProofDesk user={user}/></TabsContent>
             </Tabs>
 
             {/* Features Grid */}
@@ -1000,7 +875,7 @@ export default function Blockchain() {
               {[
                 { icon: Shield, title: "Traceable", desc: "Hash and provenance references" },
                 { icon: Hash, title: "Cryptographic", desc: "Industry-standard algorithms" },
-                { icon: CheckCircle2, title: "Verified", desc: "Mathematically proven" },
+                { icon: CheckCircle2, title: "Inclusion", desc: "Check a Bitcoin transaction" },
                 { icon: Blocks, title: "Merkle Trees", desc: "Efficient data structures" }
               ].map((item, idx) => (
                 <motion.div
