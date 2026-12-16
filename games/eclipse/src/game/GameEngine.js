@@ -28,6 +28,8 @@ import { AllySquad } from './allies';
 import { umbraClock } from './umbra';
 import { ARMOR_SHARE, EXPOSED_MULT, PRIMARIES, QUICK_DRAW, SIDEARM, SWAP_TIME, WRAPS, primaryFor, rollCrate } from './weapons';
 
+import { CASES,entryAt } from './story/signals.mjs';
+import { loadProgress } from './progression';
 import {createFieldRelay} from './story/fieldRelay';
 import {makeHorizon} from './story/environment';
 
@@ -3018,8 +3020,11 @@ export default class GameEngine {
     this.relay?.place(1,true,this.fieldJob);
     if(this.fieldJob){
       this.wave=1;this.queue=[];this.training=null;
-      this.spawnEnemy('drone',null,{at:this.pointAhead(19,-4)});
-      this.spawnEnemy(this.fieldJob>2?'lancer':'swarmer',null,{at:this.pointAhead(21,6)});
+      const route=this.fieldJob;
+      const patrols=[['drone'],['swarmer','swarmer'],[],['lancer','drone'],['sentinel','lancer','brute']];
+      if(route===5)this.titan=new TitanDrop(this,this.settings?.titanLoadout);
+      patrols[route-1].forEach((kind,i)=>this.spawnEnemy(kind,null,{at:this.pointAhead(18+2*i,[-6,7,2][i])}));
+      this.setBanner(CASES[route-1].title,entryAt(route,loadProgress().partyExpedition?.story?.choice),'accent');
       return;
     }
     this.wave = 1;

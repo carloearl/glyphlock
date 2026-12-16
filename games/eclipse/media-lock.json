@@ -1,7 +1,7 @@
 {
   "release": {
-    "build": "17b57ccf26",
-    "content": "f73157c06e"
+    "build": "83606d0d86",
+    "content": "fc306fb2ae"
   },
   "assets": [
     {
@@ -1188,6 +1188,11 @@
       "path": "titans/vesper.png",
       "bytes": 154038,
       "sha256": "bc10920b4a5fd0ae7249196afe01976507190fa50c65eeb045f29c1fe78a41cb"
+    },
+    {
+      "path": "story/ninth-car.webp",
+      "bytes": 259224,
+      "sha256": "470a61cea4700c68fcf4ab522dbab8ba155e45c47c395b165e416b62ec7bdb96"
     }
   ]
 }

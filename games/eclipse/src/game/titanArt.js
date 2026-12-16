@@ -30,6 +30,15 @@ function landingGear(rig,m,side) {
   const P=(x,y,z)=>[s*x,y+yOff,z+stride];
   const hip=P(.56,2.34,-.10),knee=P(.88,1.42,.30),heel=P(.87,.45,-.20);
   rig.rod(m.joint,hip,knee,.22,.17);
+  rig.put(m.dark,hull([[-.3,.15,-.14,.17],[-.07,.25,-.21,.21],[.26,.18,-.14,.11]]),P(.53,2.21,.094),[.24,0,-s*.28]);
+  for(const dir of [-1,1]){
+    rig.rod(m.steel,P(.57+dir*.177,2.21,.095),P(.82+dir*.177,1.6,.36),.058,.043);
+    rig.rod(m.dark,P(.88+dir*.18,1.18,.33),P(.87+dir*.19,.51,.02),.089,.11);
+    rig.plate(m.trim,P(.87+dir*.206,.77,.177),[.094,.495,.34],[.293,.06,0]);
+  }
+  for(let j=0;j<4;j++)rig.plate(m.steel,P(.875,.92-j*.075,.433-j*.028),[.215,.027,.045],[.31,0,0]);
+  rig.put(m.coat,hull([[-.14,.22,-.19,.13],[.045,.285,-.18,.195],[.235,.21,-.08,.06]]),P(.88,.4,.066));
+  rig.plate(m.lamp,P(.88,1.51,.843),[.112,.029,.025]);
   rig.rod(m.joint,knee,heel,.16,.12);
   // Load-bearing knee trunnion and pins are visible between floating armour shells.
   for(const [x,y,z,rad] of [[.56,2.34,-.10,.225],[.88,1.42,.30,.22],[.87,.45,-.20,.16]]) {
@@ -148,8 +157,54 @@ function makeCockpit(m, config) {
   return canopy;
 }
 
-export function buildWalker(config,spec) {
-  const l=liveries[config.frame];
+function superstructure(rig,m,frame) {
+  const broad=frame==='cairn' || frame==='kiln', scout=frame==='silt';
+  rig.put(m.dark,hull([[-.29,.4,-.13,.12],[.21,.465,-.14,.09],[.56,.19,-.11,.015]]),[0,3.54,.031]);
+  rig.put(m.lamp,hull([[.1,.402,-.036,.026],[.35,.344,-.053,.016],[.52,.218,-.046,.008]]),[0,3.347,.43]);
+  for(const s of [-1,1]){
+    const p=(x,y,z)=>[x*s,y,z];
+    // Interlocking ribs beneath the cab, shoulder trusses and lifting eyes.
+    for(let i=0;i<5;i++) rig.plate(i===0?m.trim:m.steel,p(.23+i*.005,2.46+i*.09,.555+i*.095),
+        [.435,.066,.077],[-.33,0,s*-.14],.012);
+    rig.rod(m.steel,p(.43,2.35,.32),p(.73,2.79,.57),.084,.058,10);
+    rig.put(m.coat,hull([[-.26,.13,-.19,.11],[.11,.187,-.21,.16],[.32,.147,-.08,.025]]),
+      p(.61,2.25,.33),[-.25,0,s*.32]);
+    rig.line(m.joint,[p(.45,2.52,.31),p(.89,2.36,.58),p(1.03,2.84,.48)],.058);
+    rig.line(m.brass,[p(.54,2.61,.34),p(.93,2.49,.54),p(1.10,2.92,.41)],.021);
+    const crown = broad ? 3.72 : scout ? 3.36 : 3.53;
+    const width=broad?.46:.31;
+    rig.put(m.coat,hull([[-.88,width*.56,-.34,.04],[-.68,width,-.4,.17],[-.22,width,-.27,.23],
+      [.12,width*.86,-.18,.12],[.31,width*.61,-.1,-.01]]),p(1.08,crown-.22,0),[0,s*-.1,s*-.15]);
+    rig.plate(m.trim,p(1.105,crown-.251,.315),[width*1.22,.11,.045],[.3,0,s*-.155]);
+    for(let i=0;i<5;i++){
+      rig.plate(m.dark,p(1.11,crown-.048,-.22-i*.091),[width*1.38,.09,.05],[.21,0,s*-.149],.004);
+      rig.rod(m.brass,p(1.055+i*.066,3.056,.51),p(1.055+i*.066,3.056,.544),.017,.018,6);
+    }
+    const h=scout?4.16:broad?3.99:4.33;
+    rig.rod(m.dark,p(.82,3.26,-.80),p(.93,h,-.91),scout?.067:.14,scout?.057:.12,12);
+    rig.rod(m.steel,p(.93,h,-.91),p(.94,h+.095,-.92),scout?.067:.137,scout?.067:.137,12);
+    rig.rod(m.joint,p(.94,h+.095,-.92),p(.94,h+.101,-.92),scout?.046:.101,undefined,12);
+    rig.put(m.brass,new THREE.TorusGeometry(.078,.018,6,14),p(1.18,crown-.046,.038),[0,Math.PI/2,0]);
+    if (scout) {
+      rig.plate(m.coat,p(1.32,3.52,-.54),[.135,.91,.31],[-.36,0,-s*.51]);
+      rig.plate(m.lamp,p(1.46,3.79,-.471),[.048,.255,.033],[-.36,0,-s*.51]);
+    }
+    if(frame==='vesper'){
+      for(let j=0;j<2;j++)rig.put(j?m.brass:m.lamp,new THREE.TorusGeometry(.64+j*.055,.014,6,42),
+        p(.29,3.66,-.72),[.26,s*.47,s*.21]);
+    }
+    if(frame==='kiln') {
+      for(let j=0;j<3;j++)rig.plate(m.lamp,p(1.37,2.17+j*.071,.689),[.156,.027,.058],[0,s*.047,s*.24]);
+    }
+    if(frame==='cairn') {
+      rig.plate(m.coat,p(1.48,2.66,.2),[.22,.83,.55],[-.21,0,-s*.09]);
+      rig.plate(m.trim,p(1.49,2.6,.495),[.194,.37,.052],[-.21,0,-s*.09]);
+    }
+  }
+}
+
+export function buildWalker(config,spec,finishKit) {
+  const l={...liveries[config.frame],...finishKit};
   const m={coat:finish('Ceramic armour',l.coat,.14,.89), trim:finish('Secondary plate',l.trim,.28,.77),
     steel:finish('Machined steel',0x505a60,.46,.68),dark:finish('Cast frame',0x252a31,.34,.77),
     joint:finish('Rubber and recesses',0x202429,.16,.73),brass:finish('Heat-treated alloy',0xab8261,.65,.4),
@@ -158,7 +213,7 @@ export function buildWalker(config,spec) {
   const paint=pbrSurface('paint',.92,.92);
   paint.apply(m.coat,{normal:.24,rough:.85,metal:.66});
   paint.apply(m.trim,{normal:.17,rough:.75,metal:.63});
-  const rig=metalwork();
+  const rig=metalwork(), legs=metalwork();
   rig.put(m.dark,hull([[-.69,.38,-.34,.11],[-.40,.62,-.36,.32],[.26,.68,-.26,.34],[.64,.37,-.16,.15]]),[0,2.56,0]);
   rig.rod(m.dark,[0,1.97,-.11],[0,2.44,-.11],.32,.40,16);
   for(let i=0;i<3;i++)rig.rod(m.trim,[0,2.04+i*.11,-.11],[0,2.09+i*.11,-.11],.36+i*.019,.36+i*.019,16);
@@ -174,7 +229,7 @@ export function buildWalker(config,spec) {
     rig.rod(m.dark,[s*.48,2.93,.73],[s*.48,2.93,.79],.089,.087,16);
     rig.rod(m.lamp,[s*.48,2.93,.79],[s*.48,2.93,.806],.054,.052,16);
     for(let j=0;j<5;j++)rig.plate(m.dark,[s*.59,3.22,-.53+j*.09],[.12,.055,.037],[.42,0,s*-.28],.01);
-    landingGear(rig,m,s);shoulder(rig,m,s,config.frame);
+    landingGear(legs,m,s);shoulder(rig,m,s,config.frame);
   }
   if (config.frame === 'cairn' || config.frame === 'kiln') {
     const siege = config.frame === 'cairn';
@@ -185,14 +240,29 @@ export function buildWalker(config,spec) {
   }
   equipment(rig,m,config.frame,config.module);
   armament(rig,m,config.mount);
-  const root=rig.finish(spec.name);
+  superstructure(rig,m,config.frame);
+  // Let the upper body move without sliding the hydraulic feet.
+  const root=new THREE.Group();
+  root.name=spec.name;
+  const upper=rig.finish('Pressure cabin');
+  const feet=legs.finish('Hydraulic legs');
+  const pivot=new THREE.Group();
+  pivot.position.y=2.21;
+  upper.position.y=-2.21;
+  pivot.add(upper);
+  root.add(feet,pivot);
   finishTitan(root,spec.color); // ship-style gloss, rim light and blooming lamps (heroFinish.js)
   const mark=stencil(spec,l.id);
   const badge=new THREE.Mesh(new THREE.PlaneGeometry(.61,.23),mark);
-  badge.position.set(-1.02,3.16,.502);root.add(badge);
+  badge.position.set(-1.02,3.16,.574);upper.add(badge);
   const scale=spec.height/3.60;root.scale.set(scale*l.width,scale,scale);
   const cockpit=makeCockpit(m,config);
-  return {root,cockpit,dispose(){
+  return {root,cockpit,tick(time){
+    pivot.rotation.y=.073*Math.sin(time*.7);
+    pivot.rotation.x=.019*Math.sin(time*1.7);
+    pivot.position.y=2.21+.026*Math.sin(time*1.32);
+    m.lamp.emissiveIntensity=.86+.14*Math.sin(time*2.1);
+  },dispose(){
     for(const group of [root,cockpit]){group.removeFromParent();group.traverse(o=>o.geometry?.dispose());}
     paint.dispose();mark.map.dispose();mark.dispose();Object.values(m).forEach(mat=>mat.dispose());
   }};

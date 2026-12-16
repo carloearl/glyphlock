@@ -100,7 +100,7 @@ export default function ReadyOverlay({
           </button>
           <button type="button" className="rounded-lg border border-[#8fd3d5]/60 bg-[#142427] px-3 py-3 font-heading text-xs font-bold uppercase tracking-wide text-[#b7f5ef]" onClick={onTrial}>Pilot a Titan</button>
         </div>
-        <button type="button" onClick={onParty} className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-[#bcd6a5]/60 bg-[#1c2d26] px-3 py-2 text-left text-[#dcf2cb]"><strong className="font-heading text-sm">Story campaign</strong><span className="font-mono text-[10px]">Turn-based RPG · solo with AI crew</span></button>
+        <button type="button" onClick={onParty} className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-[#bcd6a5]/60 bg-[#1c2d26] px-3 py-2 text-left text-[#dcf2cb]"><strong className="font-heading text-sm">Story campaign</strong><span className="font-mono text-[10px]">The Ninth Car · field missions and squad tactics</span></button>
         {onHub && <button type="button" onClick={onHub} className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-[#6fd7ff]/60 bg-[#14283a] px-3 py-2 text-left text-[#d4f1ff]"><strong className="font-heading text-sm">Meridian Deck</strong><span className="font-mono text-[10px]">Trade · Forge · GlyphBot card</span></button>}
         {hangar}
       </section>
@@ -381,7 +381,7 @@ function MissionRow({ campaign, onMission }) {
   return (
     <div className="w-full">
       <p className="mb-1.5 flex items-center gap-1.5 font-heading text-[9px] uppercase tracking-[0.2em] text-white/50">
-        <Flag className="h-3 w-3" /> Campaign · {MISSION_WAVES} waves, then the level boss
+        <Flag className="h-3 w-3" /> Skirmish replays · {MISSION_WAVES} waves, then the level boss
       </p>
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {levels.map((level) => {

@@ -10,6 +10,7 @@ import Hud from '@/components/game/Hud';
 import TouchControls from '@/components/game/TouchControls';
 import { TitanHangar, TitanPanel } from '@/components/game/TitanHangar';
 import { HudEditor, HudStyle } from '@/components/game/HudEditor';
+import { clearRoute } from '@/game/story/signals.mjs';
 import { getData, setData } from '@/lib/eclipseAccount';
 import ReadyOverlay from '@/components/game/ReadyOverlay';
 import PauseOverlay from '@/components/game/PauseOverlay';
@@ -100,6 +101,7 @@ function PlayScreen({ mobile, onLeave }) {
     return 'hub';
   });
   const pendingField=useRef(0);
+  const fromArchive=useRef(false);
   // The online room this match belongs to (see game/online/session.js), if any.
   const onlineRef = useRef(null);
   const endOnline = () => {
@@ -221,11 +223,13 @@ function PlayScreen({ mobile, onLeave }) {
     }
     if(summary.fieldJob) {
       const progress=getData('progress')||{}, past=progress.partyExpedition;
-      if(summary.completed&&past){
-        const next=creditFieldJob(past,summary.fieldJob);
-        if(next!==past){setData('progress',{...progress,partyExpedition:next});void flushSave();}
+      if(summary.completed){
+        const next=fromArchive.current?clearRoute(progress,summary.fieldJob):
+          past?{...progress,partyExpedition:creditFieldJob(past,summary.fieldJob)}:progress;
+        if(next!==progress){setData('progress',next);void flushSave();}
       }
-      setResult(null);setOffer(null);setReward(null);setPhase('party');
+      setProgressData(loadProgress());
+      setResult(null);setOffer(null);setReward(null);setPhase(fromArchive.current?'hub':'party');
       return;
     }
     if(summary.titanTrial) {
@@ -403,6 +407,7 @@ function PlayScreen({ mobile, onLeave }) {
   };
 
   const openParty = () => {
+    fromArchive.current=false;
     engine.pause();
     enterFullscreen();
     setPartyStation(true);
@@ -416,6 +421,7 @@ function PlayScreen({ mobile, onLeave }) {
   };
 
   const openHub = () => {
+    fromArchive.current=false;
     endOnline();
     engine?.pause();
     setResult(null);
@@ -572,9 +578,12 @@ function PlayScreen({ mobile, onLeave }) {
         />
       )}
 
-      {phase === 'party' && engine && <Suspense fallback={<ViewLoading />}><PartyExpedition engine={engine} operator={selectedOperator} onLeave={openLoadout} onFieldJob={level=>{pendingField.current=level;setPhase('field-entry');}} /></Suspense>}
+      {phase === 'party' && engine && <Suspense fallback={<ViewLoading />}><PartyExpedition engine={engine} operator={selectedOperator} onLeave={openLoadout} onFieldJob={level=>{fromArchive.current=false;pendingField.current=level;setPhase('field-entry');}} /></Suspense>}
       {phase === 'hub' && engine && (
         <Hub
+          titan={settings.titanLoadout} presets={settings.titanPresets} onTitan={saveTitan}
+          archiveReturn={fromArchive.current}
+          onReplay={level=>{fromArchive.current=true;pendingField.current=level;setPhase('field-entry');}}
           engine={engine}
           operators={operators}
           selectedId={selectedOperator.id}
@@ -640,7 +649,7 @@ function PlayScreen({ mobile, onLeave }) {
           onQuality={(q) => engine?.setQuality(q)}
           playerSlot={
             <>
-              {stats?.fieldJob>0&&<button className="w-full rounded bg-slate-700 p-3 font-bold text-white" onClick={()=>{engine.pause();setPhase('party');}}>Return to campaign</button>}
+              {stats?.fieldJob>0&&<button className="w-full rounded bg-slate-700 p-3 font-bold text-white" onClick={()=>{engine.pause();setPhase(fromArchive.current?'hub':'party');}}>{fromArchive.current?'Return to Tower':'Return to campaign'}</button>}
               <button className="w-full rounded bg-amber-200 p-3 font-bold text-black" onClick={()=>setEditingHud(true)}>Edit HUD</button>
               <TitanHangar value={settings.titanLoadout} presets={settings.titanPresets} onChange={saveTitan} />
               <LookSlider engine={engine} />

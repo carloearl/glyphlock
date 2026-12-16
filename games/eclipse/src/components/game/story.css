@@ -465,7 +465,10 @@
   text-align: left;
   border: 1px solid #92ac9477;
   border-radius: 5px;
-  background: #182922;
+  background: #182922 center/cover;
+  border-left: 3px solid #ffb95e;
+  min-height: 86px;
+  margin-bottom: 6px;
 }
 .pe-fieldjob small,
 .pe-fieldjob span {
@@ -474,7 +477,8 @@
   font-size: 11px;
 }
 .pe-fieldjob strong {
-  font-size: 14px;
+  font-size: 17px;
+  color:#ffdfa6;
 }
 
 .story-card-thumb { width: 28px; height: 40px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }

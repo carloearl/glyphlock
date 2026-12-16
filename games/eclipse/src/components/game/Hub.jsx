@@ -11,6 +11,10 @@ import OnlinePanel from './OnlinePanel';
 import PrimeForge from './PrimeForge';
 import HubMusic from './HubMusic';
 import './primeForge.css';
+import { TitanHangar } from './TitanHangar';
+import { recoverMark, MARKS, discovered } from '@/game/story/signals.mjs';
+import WalkerPreview from './WalkerPreview';
+import TowerArchive from './TowerArchive';
 import './hub.css';
 
 const PRIME_STATION = { id: 'prime', name: 'GlyphBot Prime', line: 'Meridian Deck · Card forge', color: 0x93e9ca };
@@ -108,6 +112,10 @@ function ArmoryPanel({ progress, operators, selectedId, onChange }) {
             {o.codename}
           </button>
         ))}
+      </div>
+      <div className="walker-workshop operator-studio">
+        <WalkerPreview pilot={op.accent}/>
+        <div className="crew-title"><span>{op.codename}</span> · {op.role||'Rescue detail'}</div>
       </div>
       <p className="hub-hint">
         {op.codename} · level {level}. Equipped gear:
@@ -381,12 +389,12 @@ function GatePanel({ progress, onStory, onSkirmish, onHangar, onRace, onSpace, o
         </button>
       )}
       <button type="button" onClick={onStory}>
-        <strong>Story campaign</strong>
-        <span>Turn-based RPG, solo with AI crew</span>
+        <strong>Story campaign · The Ninth Car</strong>
+        <span>Search the rail line on foot and command your crew</span>
       </button>
       <button type="button" onClick={onSkirmish}>
-        <strong>Deploy</strong>
-        <span>First-person runs, worlds and missions</span>
+        <strong>Skirmishes</strong>
+        <span>Survival waves, boss fights and loadouts</span>
       </button>
       <button type="button" onClick={onHangar}>
         <strong>Titan hangar</strong>
@@ -414,11 +422,14 @@ function GatePanel({ progress, onStory, onSkirmish, onHangar, onRace, onSpace, o
   );
 }
 
-export default function Hub({ engine, operators, selectedId, onProgress, onStory, onSkirmish, onHangar, onRace, onSpace, onDash, onWeekly, onStrike, onOnline, onLeave }) {
+export default function Hub({ archiveReturn, titan, presets, onTitan, onReplay, engine, operators, selectedId, onProgress, onStory, onSkirmish, onHangar, onRace, onSpace, onDash, onWeekly, onStrike, onOnline, onLeave }) {
   const viewRef = useRef(null);
   const pointers = useRef(new Map());
   const [near, setNear] = useState(null);
-  const [panel, setPanel] = useState(() => new URLSearchParams(window.location.search).get('station') === 'prime' ? 'prime' : null);
+  const [panel,setPanel]=useState(()=>{
+    const station=new URLSearchParams(window.location.search).get('station');
+    return archiveReturn?'archive':['prime','archive','dock','dial'].includes(station)?station:null;
+  });
   const [progress, setProgress] = useState(() => loadProgress());
   const [peers, setPeers] = useState([]);
   const [inbox, setInbox] = useState([]);
@@ -443,6 +454,19 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
     },
     [refresh]
   );
+  const [found,setFound]=useState('');
+  const notify=useRef(null);
+  /** @type {import('react').MutableRefObject<(id:string)=>void>} */
+  const find=useRef(()=>{});
+  find.current=id=>{
+    const past=loadProgress(), next=recoverMark(past,id);
+    if(next===past)return;
+    changed(saveProgress(next));
+    void flushSave();
+    setFound(MARKS.find(m=>m.id===id).name+'  /  +'+(next.parts-partsOf(past))+' parts');
+    clearTimeout(notify.current);
+    notify.current=setTimeout(()=>setFound(''),3800);
+  };
   const closePanel = () => {
     viewRef.current?.ui?.('close');
     setPanel(null);
@@ -460,9 +484,13 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
 
   useEffect(() => {
     if (!engine) return undefined;
-    const view = mountHub(engine, { onNear: setNear, tuning: loadProgress().reach?.tuning });
+    const initial=loadProgress();
+    const view = mountHub(engine, { onNear: setNear, tuning: initial.reach?.tuning,
+      progress:initial,config:engine.settings?.titanLoadout,onFind:id=>find.current(id) });
     viewRef.current = view;
+    if(panel)view.visit(panel);
     return () => {
+      clearTimeout(notify.current);
       view.dispose();
       viewRef.current = null;
       hubCall('hubLeave').catch(() => {});
@@ -504,6 +532,7 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
       if (e.target?.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       if (k === 'escape') closePanel();
+      else if(panel) return;
       else if (k === 'e' && viewRef.current?.near()) setPanel(viewRef.current.near());
       else {
         keys.add(k);
@@ -519,8 +548,9 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      viewRef.current?.setMove(0,0);
     };
-  }, []);
+  }, [panel]);
 
   // Touch: left side is a move stick, right side drags the view. Mouse drag looks around.
   const onDown = (e) => {
@@ -583,7 +613,7 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
         <div className="hub-title">
           <strong>Meridian Deck</strong>
           <span>
-            {status} · {parts} parts
+            {status} · {parts} parts · {discovered(progress).length}/14 clues
             {inbox.length ? ` · ${inbox.length} offer${inbox.length > 1 ? 's' : ''}` : ''}
           </span>
         </div>
@@ -592,22 +622,23 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
 
       <nav className="hub-quick">
         {KIOSKS.map((k) => (
-          <button key={k.id} type="button" style={{ '--accent': hexColor(k.color) }} onClick={() => openPanel(k.id)}>
+          <button key={k.id} type="button" style={{ '--accent': hexColor(k.color) }} onClick={() => {viewRef.current?.visit(k.id);openPanel(k.id);}}>
             {k.name}
             {k.id === 'exchange' && inbox.length ? <i>{inbox.length}</i> : null}
           </button>
         ))}
       </nav>
 
+      {found&&!panel&&<div role="status" className="hub-discovery">{found}</div>}
       {!panel && nearKiosk && (
         <button type="button" className="hub-use" onClick={() => openPanel(nearKiosk.id)}>
           Open {nearKiosk.name} <span>{nearKiosk.line}</span>
         </button>
       )}
-      {!panel && !nearKiosk && <p className="hub-help">Left thumb walks, right thumb looks. Walk up to a kiosk, or tap one above.</p>}
+      {!panel && !nearKiosk && <p className="hub-help">WASD or left thumb to walk · Drag to look · Find the gold fares</p>}
 
       {kiosk && (
-        <section className="hub-sheet" style={{ '--accent': hexColor(kiosk.color) }}>
+        <section data-station={panel} className="hub-sheet" style={{ '--accent': hexColor(kiosk.color) }}>
           <div className="hub-sheet-head">
             <div>
               <h2>{kiosk.name}</h2>
@@ -616,6 +647,9 @@ export default function Hub({ engine, operators, selectedId, onProgress, onStory
             <button type="button" onClick={closePanel}>Close</button>
           </div>
           <div className="hub-sheet-body">
+            {panel==='dock'&&<TitanHangar featured startOpen value={titan} presets={presets} onChange={c=>{onTitan(c);viewRef.current?.refit(c);}}/>}
+            {(panel==='archive'||panel==='dial')&&<TowerArchive key={panel} dial={panel==='dial'} progress={progress}
+              onChange={changed} onStory={onStory} onReplay={onReplay}/>}
             {panel === 'vault' && <VaultPanel progress={progress} operators={operators} onChange={changed} />}
             {panel === 'armory' && <ArmoryPanel progress={progress} operators={operators} selectedId={selectedId} onChange={changed} />}
             {panel === 'forge' && <>
