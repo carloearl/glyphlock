@@ -54,6 +54,7 @@ class GlobalAudioEngine {
       isLoading: this.state === 'FETCHING',
       lastError: this._lastError,
       activeVoiceConfig: this._personaConfig,
+      owner: this._owner,
     };
   }
 
@@ -133,6 +134,7 @@ class GlobalAudioEngine {
     cfg.speed = Math.max(0.25, Math.min(4.0, Number(cfg.speed) || 1.0));
     cfg.volume = Math.max(0, Math.min(1, Number(cfg.volume ?? 1.0)));
 
+    this._owner = cfg.owner || 'glyphbot';
     this.state = 'FETCHING';
     this._lastError = null;
     this._emit();
@@ -146,6 +148,7 @@ class GlobalAudioEngine {
         text: cleanText.slice(0, 4096),
         voice: cfg.voiceProfile,
         speed: cfg.speed,
+        emotion: cfg.emotion || 'neutral',
       });
 
       if (gen !== this._generation) return false;      // stale (R4)
@@ -181,12 +184,13 @@ class GlobalAudioEngine {
         this._emit();
       };
 
-      const blob = new Blob([bytes], { type: 'audio/mpeg' });
+      const blob = new Blob([bytes], { type: response.data.content_type === 'audio/wav' ? 'audio/wav' : 'audio/mpeg' });
       this._objectUrl = URL.createObjectURL(blob);
       audio.src = this._objectUrl;
+      audio.playbackRate = response.data.playback_rate || 1;
 
       await audio.play();
-      if (gen !== this._generation) { this._interrupt(); return false; }
+      if (gen !== this._generation) return false;
       return true;
     } catch (error) {
       if (error?.name === 'AbortError') return false;  // interrupted — expected

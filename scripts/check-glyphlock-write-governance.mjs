@@ -181,12 +181,15 @@ const dynamicWritePattern = /\bbase44\.entities\[([^\]\n]+)\]\.(create|update|de
 let totalWrites = 0;
 for (const file of walk(path.join(ROOT, 'src'))) {
   const source = fs.readFileSync(file, 'utf8');
+  assert.doesNotMatch(source, /\bbase44\.entities(?:\.BlockchainActivity|\[\s*['"]BlockchainActivity['"]\s*\])\.(?:create|update|delete|bulkCreate)\s*\(/,
+    'BlockchainActivity must remain behind the server-side lab function.');
   allWritePattern.lastIndex = 0;
   dynamicWritePattern.lastIndex = 0;
   while (allWritePattern.exec(source) !== null) totalWrites += 1;
   while (dynamicWritePattern.exec(source) !== null) totalWrites += 1;
 }
-assert.equal(totalWrites, 120, `Batch 18 expected 120 grandfathered frontend writes, found ${totalWrites}. Reclassify before changing this contract.`);
+// Four BlockchainActivity.create sites migrated to saveLabActivity after Batch 18.
+assert.equal(totalWrites, 116, `After the lab migration expected 116 grandfathered frontend writes, found ${totalWrites}. Reclassify before changing this contract.`);
 
 console.log('[check:glyphlock-write-governance] PASS');
 console.log(' - 41 live non-NUPS business mutations are absent from frontend code');

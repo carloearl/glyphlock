@@ -56,7 +56,7 @@ export default function useTTSClean(defaultSettings = {}) {
     const speed = customSettings?.speed ?? defaultSettingsRef.current?.speed ?? merged.speed ?? 1.0;
     const volume = merged.volume ?? 1.0;
 
-    return GlobalAudioEngine.get().speak(text, { voiceProfile, speed, volume });
+    return GlobalAudioEngine.get().speak(text, { voiceProfile, speed, volume, emotion: merged.emotion });
   }, [settings]);
 
   const testTTS = useCallback(async () => {

@@ -1,5 +1,8 @@
 # NUPS CONTEXT — Layer 3 Domain State
 
+> **2026-12-16 · Current direct writes**
+> The write-gateway check counts **116 / 287** remaining frontend calls. Four Blockchain Lab writes moved to the authenticated `saveLabActivity` function. It derives ownership from the session and stores hashes and operation details only. Earlier batch totals below are historical. Venue rules and operational release gates are unchanged.
+
 **System:** Nexus Unified Portal System (NUPS) inside the canonical GlyphLock application  
 **Canonical Base44 app:** `697a087fb354faebb72df54b`  
 **Canonical source repository:** `carloearl/glyphlock`  
