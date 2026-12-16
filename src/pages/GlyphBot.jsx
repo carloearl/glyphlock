@@ -1,3 +1,4 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { Link } from 'react-router-dom';
@@ -18,17 +19,17 @@ import JumpToLatest from '@/components/glyphlock/bot/ui/chat/JumpToLatest';
 import GlobalAudioEngine from '@/audio/GlobalAudioEngine';
 import { validateAuditResults } from '@/components/glyphlock/bot/logic/auditResultSchema';
 
-const { 
-  useGlyphBotPersistence, 
-  useGlyphBotAudit, 
-  glyphbotClient, 
-  GlyphProviderChain 
+const {
+  useGlyphBotPersistence,
+  useGlyphBotAudit,
+  glyphbotClient,
+  GlyphProviderChain
 } = Logic;
 
-const { 
-  STORAGE_KEYS, 
-  LIMITS, 
-  WELCOME_MESSAGE 
+const {
+  STORAGE_KEYS,
+  LIMITS,
+  WELCOME_MESSAGE
 } = Config;
 
 const MAX_MESSAGES = LIMITS.MAX_MESSAGES;
@@ -69,7 +70,7 @@ export default function GlyphBotPage() {
   // DACO 007 Phase B — autoscroll with scroll-lock (follows only while pinned to bottom)
   const lastMsgLen = messages[messages.length - 1]?.content?.length || 0;
   const { ref: chatContainerRef, pinned, onScroll, scrollToBottom } = useChatScroll(`${messages.length}-${lastMsgLen}-${isSending}`);
-  
+
   // Phase 7: TTS settings state with ENHANCED CONTROLS
   const [voiceSettings, setVoiceSettings] = useState(() => {
     try {
@@ -91,10 +92,10 @@ export default function GlyphBotPage() {
   });
 
   // GLYPHLOCK: Canonical TTS Hook (rebuilt 2026-02-14)
-  const { 
-    playText, 
-    stop: stopTTS, 
-    isSpeaking, 
+  const {
+    playText,
+    stop: stopTTS,
+    isSpeaking,
     isLoading: ttsLoading,
     lastError: ttsError,
     settings: ttsSettings,
@@ -233,9 +234,9 @@ export default function GlyphBotPage() {
     if (!trimmed || isSending) return;
     const version = ++replyVersion.current;
     const stopped = () => version !== replyVersion.current;
-    const newUserMsg = { 
-      id: `user-${Date.now()}`, 
-      role: 'user', 
+    const newUserMsg = {
+      id: `user-${Date.now()}`,
+      role: 'user',
       content: trimmed,
       ts: Date.now(),
       files: files.map(f => ({ name: f.name, size: f.size, type: f.type }))
@@ -244,7 +245,7 @@ export default function GlyphBotPage() {
     setMessages(updatedMessages);
     setInput('');
     setIsSending(true);
-    
+
     // Track user message for full history persistence
     trackMessage(newUserMsg);
 
@@ -298,13 +299,14 @@ export default function GlyphBotPage() {
       } else if (typeof response === 'string') {
         botText = response;
       }
-      
+
       if (!botText.trim()) throw new Error('No reply received. Try again.');
 
-      const botMsg = { 
+      const botMsg = {
         id: botId,
-        role: 'assistant', 
+        role: 'assistant',
         content: botText,
+        sourceIds: response.sourceIds || [],
         ts: Date.now(),
         audit: response.audit || response.data?.audit || null,
         providerId: response.providerUsed || response.data?.providerUsed || 'unknown',
@@ -319,7 +321,7 @@ export default function GlyphBotPage() {
           emotion: voiceSettings.emotion
         } : null
       };
-      
+
       setMessages(prev => prev.some(m => m.id === botId)
         ? prev.map(m => m.id === botId ? botMsg : m)
         : [...prev, botMsg]);
@@ -334,9 +336,9 @@ export default function GlyphBotPage() {
       // CRITICAL: Extract actual provider from response
       const actualProvider = response.providerUsed || response.data?.providerUsed || response.meta?.providerUsed || 'unknown';
       const actualProviderLabel = response.providerLabel || response.data?.providerLabel || response.meta?.providerLabel || actualProvider;
-      
+
       console.log('[GlyphBot] Provider used:', actualProvider, actualProviderLabel);
-      
+
       setLastMeta({
         model: response.model || actualProviderLabel,
         providerUsed: actualProvider,
@@ -373,9 +375,9 @@ export default function GlyphBotPage() {
 
     } catch (err) {
       if (stopped()) return;
-      const errorMsg = { 
-        id: `err-${Date.now()}`, 
-        role: 'assistant', 
+      const errorMsg = {
+        id: `err-${Date.now()}`,
+        role: 'assistant',
         content: `⚠️ **Error**: ${err?.message || 'Connection failed'}\n\nPlease try again or check the Provider Console for details.`,
         audit: null,
         isError: true
@@ -439,7 +441,7 @@ export default function GlyphBotPage() {
       toast.error('No messages in imported file');
       return;
     }
-    
+
     handleStop();
     setInput('');
     setMessages([WELCOME_MESSAGE, ...importedMessages]);
@@ -449,7 +451,7 @@ export default function GlyphBotPage() {
   // Phase 6: Handle audit start
   const handleStartAudit = useCallback(async (auditData) => {
     setIsProcessingAudit(true);
-    
+
     console.log('[GlyphBot] Starting audit:', auditData);
 
     try {
@@ -464,10 +466,10 @@ export default function GlyphBotPage() {
       const auditId = audit.id || audit._id || audit.entity_id;
 
       // Channel-specific message
-      const channelLabel = auditData.targetType === 'business' 
-        ? 'Business Security' 
-        : auditData.targetType === 'person' 
-          ? 'People Background' 
+      const channelLabel = auditData.targetType === 'business'
+        ? 'Business Security'
+        : auditData.targetType === 'person'
+          ? 'People Background'
           : 'Government Agency';
 
       // Add initial message to chat
@@ -485,7 +487,7 @@ export default function GlyphBotPage() {
 
       // Build channel-specific audit prompt using web search
       const auditPrompt = await runAudit(auditId, auditData);
-      
+
       if (!auditPrompt) {
         throw new Error('Failed to build audit prompt');
       }
@@ -510,7 +512,7 @@ export default function GlyphBotPage() {
         structuredMode: true,
         provider: provider === 'AUTO' ? null : provider
       });
-      
+
       console.log('[GlyphBot] LLM response received:', response);
 
       // MDL-V09 — schema-validated audit output (replaces fallback-to-text).
@@ -581,10 +583,10 @@ export default function GlyphBotPage() {
   // Phase 6/7C: Play audit summary via TTS
   const handlePlayAuditSummary = useCallback(() => {
     if (selectedAuditView?.summary) {
-      const channelLabel = selectedAuditView.targetType === 'business' 
-        ? 'Business security' 
-        : selectedAuditView.targetType === 'person' 
-          ? 'People background' 
+      const channelLabel = selectedAuditView.targetType === 'business'
+        ? 'Business security'
+        : selectedAuditView.targetType === 'person'
+          ? 'People background'
           : 'Government agency';
       const voiceText = `${channelLabel} audit for ${selectedAuditView.targetIdentifier || selectedAuditView.targetUrl}. Overall grade ${selectedAuditView.overallGrade}. ${selectedAuditView.summary}`;
       playText(voiceText);
@@ -662,7 +664,7 @@ export default function GlyphBotPage() {
           title: 'Overview',
           content: [
             { heading: 'What GlyphBot Does', text: 'AI assistant for cybersecurity analysis, code auditing, threat detection, and general technical questions. Can search the web in real-time and analyze files.' },
-            { heading: 'How to Use', text: 'Type your question or request in the input field. GlyphBot responds using AI models. Enable voice mode for audio responses. Enable live mode for real-time web search.' },
+            { heading: 'How to Use', text: 'Ask a question. Expand Matching references to inspect relevant public GlyphLock documentation before sending. The retrieved passages stay available with the reply. Enable voice mode for audio responses. Enable live mode for real-time web search.' },
             { heading: 'Persona Modes', text: 'GENERAL (all topics), SECURITY (cybersecurity focus), CODER (code analysis), CASUAL (friendly tone). Select based on your needs.' }
           ]
         },
@@ -692,11 +694,11 @@ export default function GlyphBotPage() {
         keywords="GlyphBot, governed AI assistant, workflow assistant, human review, NUPS assistant, AI audit support, GlyphLock AI"
         url="/glyphbot"
       />
-      
+
       <div className="flex-1 min-h-0 flex flex-col max-w-7xl mx-auto w-full">
         {/* Main Console Container */}
         <div className="flex-1 min-h-0 flex flex-col bg-[#060e1d] border-x border-white/5 overflow-hidden" style={{ position: 'relative', zIndex: 300, pointerEvents: 'auto' }}>
-          
+
           {/* Header */}
           <header className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-transparent backdrop-blur-md">
             <div className="flex items-center gap-3">
@@ -736,7 +738,7 @@ export default function GlyphBotPage() {
                     onClick={() => { setShowAuditPanel(!showAuditPanel); setShowHistoryPanel(false); }}
                     style={{ touchAction: 'manipulation', minHeight: '40px', minWidth: '40px' }}
                     className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
-                      showAuditPanel 
+                      showAuditPanel
                         ? 'bg-cyan-500/20 border border-cyan-400/50 text-cyan-300'
                         : 'bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:border-white/20'
                     }`}
@@ -789,7 +791,7 @@ export default function GlyphBotPage() {
                       freshSettings = { ...parsed, ...(settings || {}) };
                     }
                   } catch (e) { /* use passed settings */ }
-                  
+
                   console.log('[GlyphBot] Test voice — voiceProfile:', freshSettings.voiceProfile, 'emotion:', freshSettings.emotion);
                   stopTTS(); // Kill any currently playing audio first
                   playText(text, freshSettings);
@@ -856,9 +858,9 @@ export default function GlyphBotPage() {
             {showAuditPanel && currentUser && (
               <>
                 {/* Mobile overlay backdrop */}
-                <div 
-                  className="fixed inset-0 bg-black/60 z-40 md:hidden" 
-                  onClick={() => setShowAuditPanel(false)} 
+                <div
+                  className="fixed inset-0 bg-black/60 z-40 md:hidden"
+                  onClick={() => setShowAuditPanel(false)}
                 />
                 {/* Panel */}
                 <aside className="
@@ -990,9 +992,9 @@ export default function GlyphBotPage() {
             {showHistoryPanel && currentUser && (
               <>
                 {/* Mobile overlay backdrop */}
-                <div 
-                  className="fixed inset-0 bg-black/60 z-40 md:hidden" 
-                  onClick={() => setShowHistoryPanel(false)} 
+                <div
+                  className="fixed inset-0 bg-black/60 z-40 md:hidden"
+                  onClick={() => setShowHistoryPanel(false)}
                 />
                 <aside className="
                   fixed inset-0 z-50 flex flex-col bg-slate-950 overflow-hidden
@@ -1083,6 +1085,11 @@ export default function GlyphBotPage() {
             )}
           </div>
 
+          {!isSending && input.trim() && (
+            <div className="mx-auto w-full max-w-4xl shrink-0 px-3">
+              <ProductSources question={input} history={messages} preview />
+            </div>
+          )}
           {/* Input Bar */}
           <ChatErrorBoundary>
             <UI.ChatInput

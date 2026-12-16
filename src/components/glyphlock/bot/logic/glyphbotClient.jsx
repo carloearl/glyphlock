@@ -64,16 +64,11 @@ class GlyphBotClient {
       }
     }
 
-    const enhancedMessages = messages.map((m, i) => ({
-      role: m.role,
-      content: (realTimeContext && m.role === 'user' && i === messages.length - 1)
-        ? `${m.content || m.text}${realTimeContext}`
-        : (m.content || m.text),
-    }));
-
+    // Keep external search data out of the user question and retrieval query.
     const result = await askGlyphBot({
       personaId,
-      messages: enhancedMessages,
+      messages,
+      extraContext: realTimeContext.slice(0, 14000),
       // §3 — attached files (uploaded URLs) reach the model as input.
       fileUrls: options.fileUrls || [],
       // When web is wanted (Live toggle, audit mode, or an auditor persona),
@@ -89,9 +84,10 @@ class GlyphBotClient {
     // Legacy-compatible return shape
     return {
       text: result.text,
+      sourceIds: result.sourceIds || [],
       audit: null,
       model: result.model,
-      promptVersion: 'brain-v1',
+      promptVersion: 'brain-v2-rag',
       realTimeUsed: !!realTimeContext,
       shouldSpeak: finalOptions.tts,
       providerUsed: 'glyphlock-brain',

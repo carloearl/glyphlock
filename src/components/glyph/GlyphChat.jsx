@@ -1,3 +1,4 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { askGlyphBot } from "@/lib/glyphbot/brain/orchestrator";
@@ -62,6 +63,9 @@ const VERIFIED_PAGES = [
   { name: "FAQ", path: "/FAQ", about: "frequently asked questions" },
   { name: "Governance Hub", path: "/GovernanceHub", about: "GlyphLock's internal documentation standard (the Master Covenant); it carries no legal or outside authority" },
   { name: "Trust & Security", path: "/TrustSecurity", about: "how GlyphLock approaches security; no certifications are claimed" },
+  { name: "DCE", path: "/DCE", about: "venue transaction records" },
+  { name: "Steganography", path: "/SecureQRStudio?tab=stego", about: "embed and recover QR text in PNG files" },
+  { name: "Interactive images", path: "/InteractiveImageStudio", about: "clickable image hotspots" },
   { name: "Roadmap", path: "/Roadmap", about: "what is delivered and what is planned" },
   { name: "Privacy Policy", path: "/Privacy", about: "privacy policy" },
   { name: "Terms", path: "/Terms", about: "terms of service" },
@@ -337,7 +341,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
   useEffect(() => {
     if (busy) return;
     if (has(phase, "memory")) {
-      writeJSON("sessionStorage", MEMORY_KEY, messages.filter((m) => !m.streaming && m.text).slice(-80).map(({ role, text, id }) => ({ role, text, id })));
+      writeJSON("sessionStorage", MEMORY_KEY, messages.filter((m) => !m.streaming && m.text).slice(-80).map(({ role, text, id, sourceIds }) => ({ role, text, id, sourceIds })));
     } else {
       writeJSON("sessionStorage", MEMORY_KEY, null);
     }
@@ -361,8 +365,6 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
     setBusy(true);
 
     try {
-      const { QR_KNOWLEDGE_BASE } = await import("@/components/qr/QrKnowledgeBase");
-
       const extraContext = [
         "Your name on this site is Glyph. You are the chat assistant for the whole GlyphLock.io site, and you live in the GlyphBot Prime card.",
         `The visitor is on the page "${here}" (${pagePath || "/"}). Use that when they say "this page" or "here". Don't tell them to go to the page they are already on.`,
@@ -372,15 +374,13 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
         "End every answer with one last line in exactly this form, and nothing after it: NEXT: <question> | <question> | <question>. Those are three short questions the visitor might ask you next about GlyphLock, written in their voice.",
         "VERIFIED PAGES (the only paths you may link to):",
         VERIFIED_PAGES.map((p) => `- [${p.name}](${p.path}): ${p.about}`).join("\n"),
-        "QR Studio how-to (use for how to use the tool only; it is not proof of any security claim):",
-        String(QR_KNOWLEDGE_BASE).replace(/military-grade\s*/gi, ""),
       ].filter(Boolean).join("\n");
 
       const conversationHistory = history
         .map((msg) => ({ role: msg.role, content: msg.role === "assistant" ? splitNext(msg.text).body : msg.text }))
         .concat([{ role: "user", content: userMessage }]);
 
-      await askGlyphBot({
+      const { sourceIds } = await askGlyphBot({
         personaId: "glyphbot_jr",
         messages: conversationHistory,
         extraContext,
@@ -388,7 +388,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
           setMessages((prev) => prev.map((m) => (m.id === `a${ts}` ? { ...m, text: partial } : m)));
         },
       });
-      setMessages((prev) => prev.map((m) => (m.id === `a${ts}` ? { ...m, streaming: false } : m)));
+      setMessages((prev) => prev.map((m) => (m.id === `a${ts}` ? { ...m, sourceIds, streaming: false } : m)));
     } catch {
       setMessages((prev) => prev.map((m) => (m.id === `a${ts}` ? { ...m, streaming: false, text: m.text || "Something glitched on my end. Try that again?" } : m)));
     }
@@ -565,6 +565,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
           ) : (
             <>
               <MarkdownRenderer>{body}</MarkdownRenderer>
+              {done && <ProductSources ids={msg.sourceIds} />}
               {msg.streaming && <span className="gcd-caret" />}
               {done && <FeedbackButtons messageId={`glyph-${msg.id}`} personaId="glyphbot_jr" surface="glyph_site" responseText={body} />}
             </>

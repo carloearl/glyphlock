@@ -1,3 +1,5 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
+import { makeAgentText, splitAgentText } from '@/lib/glyphbot/brain/retrieval';
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,7 +63,7 @@ export default function AgentBrainPanel() {
 
   async function saveConversation() {
     if (!conversation) return;
-    
+
     const title = prompt('Enter conversation title:', `Agent Brain - ${new Date().toLocaleString()}`);
     if (!title) return;
 
@@ -76,7 +78,7 @@ export default function AgentBrainPanel() {
         messages: safeMessages,
         metadata: { mode }
       });
-      
+
       if (data.success) {
         toast.success('Conversation saved!');
         await loadSavedConversations();
@@ -113,7 +115,7 @@ export default function AgentBrainPanel() {
 
   async function deleteConversation(storageId) {
     if (!confirm('Delete this conversation?')) return;
-    
+
     try {
       const { data } = await base44.functions.invoke('conversationDelete', { storage_id: storageId });
       if (data.success) {
@@ -136,20 +138,20 @@ export default function AgentBrainPanel() {
         }
       }
     };
-    
+
     // Immediate scroll
     scrollToBottom();
-    
+
     // Delayed scroll for content that loads async (images, markdown rendering)
     const timer = setTimeout(scrollToBottom, 100);
-    
+
     return () => clearTimeout(timer);
   }, [safeMessages, sending]);
 
   useEffect(() => {
     // Extract plan from latest assistant message
     if (!Array.isArray(messages) || messages.length === 0) return;
-    
+
     const lastAssistant = [...messages].reverse().find(m => m && m.role === 'assistant');
     if (lastAssistant && lastAssistant.content) {
       const steps = extractPlanSteps(lastAssistant.content);
@@ -182,9 +184,9 @@ export default function AgentBrainPanel() {
     const lines = content.split('\n');
     const steps = [];
     let stepNumber = 1;
-    
+
     for (const line of lines) {
-      // Match numbered lists: 1. or 1) or - or * 
+      // Match numbered lists: 1. or 1) or - or *
       if (/^\s*(\d+[.)]\s+|-\s+|\*\s+)/.test(line)) {
         const cleanLine = line.replace(/^\s*(\d+[.)]\s+|-\s+|\*\s+)/, '').trim();
         if (cleanLine.length > 0) {
@@ -196,7 +198,7 @@ export default function AgentBrainPanel() {
         }
       }
     }
-    
+
     return steps;
   };
 
@@ -212,7 +214,7 @@ export default function AgentBrainPanel() {
         try {
           const result = await base44.integrations.Core.UploadFile({ file });
           const fileUrl = result?.file_url || result?.data?.file_url;
-          
+
           if (fileUrl) {
             uploaded.push({
               name: file.name,
@@ -252,7 +254,7 @@ export default function AgentBrainPanel() {
       if (!activeConversation) return;
 
       const fileUrls = uploadedFiles.map(f => f.url);
-    
+
       const prevMessages = Array.isArray(messages) ? messages : [];
       setMessages([...prevMessages, userMessage]);
       setInput('');
@@ -261,10 +263,9 @@ export default function AgentBrainPanel() {
       // All modes route to the live agent. The agent's own instructions
       // enforce its scope (scan / read / report — no code mutation), so the
       // mode prefix is only a context hint, not a trust boundary.
-      const modePrefix = `[${mode.toUpperCase()} MODE] `;
       const agentMessage = {
         role: 'user',
-        content: modePrefix + userInput,
+        content: makeAgentText(mode, userInput, prevMessages),
         ...(fileUrls.length > 0 && { file_urls: fileUrls })
       };
 
@@ -461,7 +462,7 @@ export default function AgentBrainPanel() {
               </ScrollArea>
             </div>
           )}
-          
+
           {/* Messages */}
           <ScrollArea ref={scrollRef} className="flex-1">
             <div className="p-3 md:p-4 space-y-3 md:space-y-4 min-h-full">
@@ -477,7 +478,7 @@ export default function AgentBrainPanel() {
                     {conversation ? 'Site Builder session open' : 'A Site Builder session starts when you send.'}
                   </p>
                   <p className="text-xs text-blue-300/60 mb-6">
-                    The agent scans, reads, and reports — code changes still need your approval
+                    Inspect matching public references before sending. The agent can scan, read and report. Code changes still need approval.
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
                     {[
@@ -506,7 +507,7 @@ export default function AgentBrainPanel() {
                   </span>
                 </div>
               )}
-              
+
               {/* Generated Code / Patch Bundle */}
               {generatedCode && (
                 <div className="p-4 rounded-xl bg-green-500/10 border-2 border-green-500/30">
@@ -520,8 +521,8 @@ export default function AgentBrainPanel() {
                     <Button
                       onClick={() => {
                         navigator.clipboard.writeText(generatedCode.code);
-                        toast.success(generatedCode.filePath === 'PATCH_BUNDLE' 
-                          ? '📦 Patch bundle copied! Paste to Base44 AI and say "apply these changes"' 
+                        toast.success(generatedCode.filePath === 'PATCH_BUNDLE'
+                          ? '📦 Patch bundle copied! Paste to Base44 AI and say "apply these changes"'
                           : 'Copied! Paste to Base44 AI chat to deploy.');
                       }}
                       size="sm"
@@ -574,6 +575,7 @@ export default function AgentBrainPanel() {
               </div>
             )}
 
+            {!sending && input.trim() && <ProductSources question={input} history={safeMessages} preview />}
             <input
               ref={fileInputRef}
               type="file"
@@ -634,8 +636,9 @@ export default function AgentBrainPanel() {
 
 function MessageBubble({ message }) {
   if (!message) return null;
-  
+
   const isUser = message.role === 'user';
+  const reference = isUser ? splitAgentText(message.content) : null;
   const hasToolCalls = message.tool_calls && Array.isArray(message.tool_calls) && message.tool_calls.length > 0;
 
   return (
@@ -646,8 +649,8 @@ function MessageBubble({ message }) {
         </div>
       )}
       <div className={`max-w-[85%] md:max-w-[75%] rounded-xl p-3 md:p-4 ${
-        isUser 
-          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)]' 
+        isUser
+          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)]'
           : 'bg-white/5 backdrop-blur-md border border-white/10 text-white shadow-lg'
       }`}>
         {message.content && (
@@ -666,9 +669,10 @@ function MessageBubble({ message }) {
               p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>
             }}
           >
-            {message.content}
+            {isUser ? reference.question : message.content}
           </ReactMarkdown>
         )}
+        {isUser && <ProductSources ids={reference.ids} />}
 
         {hasToolCalls && (
           <div className="mt-3 space-y-2">
@@ -694,7 +698,7 @@ function MessageBubble({ message }) {
 
 function ToolCallCard({ toolCall }) {
   if (!toolCall) return null;
-  
+
   const getStatusIcon = () => {
     switch (toolCall.status) {
       case 'completed':

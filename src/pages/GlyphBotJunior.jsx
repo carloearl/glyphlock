@@ -1,3 +1,4 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -63,16 +64,7 @@ export default function GlyphBotJuniorPage() {
     try {
       // DACO 007 Phase A/B — routed through the single brain orchestrator (A1);
       // progressive reveal streaming fallback; no audio auto-play (explicit gesture only).
-      const { QR_KNOWLEDGE_BASE } = await import('../components/qr/QrKnowledgeBase');
-      const { default: faqData } = await import('@/components/content/faqMasterData');
-      const { default: sitemapKnowledge } = await import('@/components/content/sitemapKnowledge');
-
-      const extraContext = [
-        'QR Studio Knowledge:', QR_KNOWLEDGE_BASE,
-        'FAQ:', faqData.map(item => `Q: ${item.q}\nA: ${item.a.join(' ')}`).join('\n\n'),
-        'Site Structure:', sitemapKnowledge.tools.map(t => `- ${t.name} at ${t.path}`).join('\n'),
-        'Navigation Q&A:', sitemapKnowledge.commonQuestions.map(q => `Q: ${q.q}\nA: ${q.a}`).join('\n'),
-      ].join('\n');
+      const extraContext = 'VERIFIED PAGES for site help are the paths in your retrieved product references and /Consultation. For unsupported product questions ask a clarifying question.';
 
       const conversationHistory = messages.map(msg => ({
         role: msg.role,
@@ -83,7 +75,7 @@ export default function GlyphBotJuniorPage() {
       setLoading(false);
       setMessages(prev => [...prev, { role: "assistant", text: "", streaming: true, timestamp: ts }]);
 
-      await askGlyphBot({
+      const { sourceIds } = await askGlyphBot({
         personaId: 'glyphbot_jr',
         messages: conversationHistory,
         extraContext,
@@ -92,7 +84,7 @@ export default function GlyphBotJuniorPage() {
         },
       });
 
-      setMessages(prev => prev.map(m => (m.timestamp === ts && m.role === "assistant") ? { ...m, streaming: false } : m));
+      setMessages(prev => prev.map(m => (m.timestamp === ts && m.role === "assistant") ? { ...m, sourceIds, streaming: false } : m));
 
     } catch (error) {
       setMessages(prev => [...prev, {
@@ -116,7 +108,7 @@ export default function GlyphBotJuniorPage() {
         {/* Cosmic background */}
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/30 via-cyan-900/10 to-transparent pointer-events-none z-0" />
         <div className="fixed inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDYsIDE4MiwgMjEyLCAwLjEpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-20 pointer-events-none z-0" />
-        
+
         {/* Header */}
         <header className="flex-none z-20 glyph-glass-dark border-b border-blue-400/20 shadow-lg glyph-glow">
           <div className="px-4 py-3">
@@ -163,6 +155,7 @@ export default function GlyphBotJuniorPage() {
                 {msg.role === "assistant" ? (
                   <>
                     <MarkdownRenderer>{msg.text}</MarkdownRenderer>
+                    {!msg.streaming && <ProductSources ids={msg.sourceIds} />}
                     {msg.streaming && (
                       <span className="inline-block w-1.5 h-4 bg-blue-300 animate-pulse ml-0.5 align-middle rounded-sm" />
                     )}
