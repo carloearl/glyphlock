@@ -16,6 +16,7 @@ import useTTSClean from '@/components/glyphlock/bot/logic/useTTSClean';
 import TypingIndicator from '@/components/glyphlock/bot/ui/chat/TypingIndicator';
 import useChatScroll from '@/components/glyphlock/bot/ui/chat/useChatScroll';
 import JumpToLatest from '@/components/glyphlock/bot/ui/chat/JumpToLatest';
+import { CARD_VOICES } from '@/audio/personaVoiceRegistry';
 import GlobalAudioEngine from '@/audio/GlobalAudioEngine';
 import { validateAuditResults } from '@/components/glyphlock/bot/logic/auditResultSchema';
 
@@ -105,6 +106,7 @@ export default function GlyphBotPage() {
 
   // Phase 7C: Voice profiles and emotions (static defaults)
   const voiceProfiles = [
+    ...CARD_VOICES.map(v=>({id:v.id,label:v.label+' · '+v.tone})),
     { id: 'neutral_female', label: 'Nova (Neutral Female)' },
     { id: 'neutral_male', label: 'Onyx (Neutral Male)' },
     { id: 'warm_female', label: 'Shimmer (Warm Female)' },
