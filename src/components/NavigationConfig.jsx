@@ -36,7 +36,7 @@ export const NAV_SECTIONS = [
       { label: "AI Image Generator", page: "ImageGenerator", visibility: "public" },
       { label: "GlyphBot Intelligence", page: "GlyphBot", visibility: "public" },
       { label: "GlyphBot Prime UI Forge", page: "GlyphBotForge", visibility: "public" },
-      { label: "Agent Brain · Site Builder", page: "SiteBuilder", visibility: "admin" },
+      { label: "Agent Brain · Site Builder", page: "AgentBrain", visibility: "admin" },
       { label: "Security Operations", page: "SecurityOperationsCenter", visibility: "public" },
       { label: "Media Processing Hub", page: "VideoUpload", visibility: "public" },
       { label: "SDK Documentation", page: "SDKDocs", visibility: "public" },

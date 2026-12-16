@@ -317,7 +317,7 @@ const AuthenticatedApp = () => {
         <Route path="/dce" element={<DCE />} />
         <Route path="/Qr" element={<Navigate to="/SecureQRStudio" replace />} />
         <Route path="/Timeline" element={<Navigate to="/Roadmap" replace />} />
-        <Route path="/AgentBrain" element={<Navigate to="/SiteBuilder" replace />} />
+        <Route path="/AgentBrain" element={<Navigate to="/SiteBuilder?view=brain" replace />} />
         <Route path="/InteractiveImages" element={<Navigate to="/InteractiveImageStudio" replace />} />
         <Route path="/NUPS" element={<Navigate to="/NUPSLanding" replace />} />
         <Route path="/ChatStudio" element={<Navigate to="/GlyphBot" replace />} />
