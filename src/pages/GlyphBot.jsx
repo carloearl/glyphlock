@@ -1,3 +1,4 @@
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { Link } from 'react-router-dom';
@@ -305,6 +306,7 @@ export default function GlyphBotPage() {
         id: botId,
         role: 'assistant', 
         content: botText,
+        sourceIds: response.sourceIds || [],
         ts: Date.now(),
         audit: response.audit || response.data?.audit || null,
         providerId: response.providerUsed || response.data?.providerUsed || 'unknown',
@@ -662,7 +664,7 @@ export default function GlyphBotPage() {
           title: 'Overview',
           content: [
             { heading: 'What GlyphBot Does', text: 'AI assistant for cybersecurity analysis, code auditing, threat detection, and general technical questions. Can search the web in real-time and analyze files.' },
-            { heading: 'How to Use', text: 'Type your question or request in the input field. GlyphBot responds using AI models. Enable voice mode for audio responses. Enable live mode for real-time web search.' },
+            { heading: 'How to Use', text: 'Ask a question. Expand Matching references to inspect relevant public GlyphLock documentation before sending. The retrieved passages stay available with the reply. Enable voice mode for audio responses. Enable live mode for real-time web search.' },
             { heading: 'Persona Modes', text: 'GENERAL (all topics), SECURITY (cybersecurity focus), CODER (code analysis), CASUAL (friendly tone). Select based on your needs.' }
           ]
         },
@@ -1083,6 +1085,11 @@ export default function GlyphBotPage() {
             )}
           </div>
 
+          {!isSending && input.trim() && (
+            <div className="mx-auto w-full max-w-4xl shrink-0 px-3">
+              <ProductSources question={input} history={messages} preview />
+            </div>
+          )}
           {/* Input Bar */}
           <ChatErrorBoundary>
             <UI.ChatInput
