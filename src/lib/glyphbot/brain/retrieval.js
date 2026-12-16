@@ -6,6 +6,7 @@ const stop = new Set(('a about after am an and any are as at be before by can co
 const normalize = value => String(value || '').slice(0,4096).toLowerCase()
   .replace(/glyph[\s-]*bot/g,'glyphbot').replace(/glyph[\s-]*lock/g,'glyphlock')
   .replace(/\bqr[\s-]*codes?\b/g,'qr').replace(/wi-fi/g,'wifi')
+  .replace(/\b(scanning|scannable|scannability)\b/g,'scan')
   .replace(/hot[\s-]?spots?/g,'hotspot').replace(/\bsteg(?:[ae]?no(?:graph\w*)?|[a-z]+graphy)\b/g,'stego')
   .replace(/(?:close[\s-]?out|closing a shift)/g,'closeout').replace(/check[\s-]?in/g,'checkin')
   .replace(/(?:site builder|sitebuilder)/g,'sitebuilder').replace(/agent[\s-]*brain/g,'agentbrain')
@@ -26,7 +27,7 @@ const index = publicSources.map(source => {
 });
 const avg = index.reduce((n,x)=>n+x.length,0)/index.length;
 const idf = t => Math.log(1+(index.length-(df.get(t)||0)+.5)/((df.get(t)||0)+.5));
-const generic = new Set('ai image email phone create code generate support account chat team pricing service price subscription recover recovery generate studio information plan check draft restore review research contact short hidden status communication schedule pre login date query data identify user link company platform development network system software website site search audit build security generate sale file document review public text plan release feature tool model live action data'.split(' '));
+const generic = new Set('ai image email phone create code generate support account chat team pricing service price subscription recover recovery studio information plan check draft restore review research contact short hidden status communication schedule pre login date query data identify user link company platform development network system software website site search audit build security sale file document public text release feature tool model live action'.split(' '));
 const MAX_MATCHES=3;
 
 export function resolveSources(ids) {
@@ -47,6 +48,10 @@ function rank(query) {
   const terms = unique.length>1 ? unique.filter(w=>w!=='glyphlock') : unique;
   const ranked = [];
   for (const doc of index) {
+    // Specialized QR guides must match a task, not just "QR".
+    if (doc.source.id==='qr-analytics' && !terms.some(t=>['analytic','statistic','tracking'].includes(t))) continue;
+    if (doc.source.id==='qr-bulk' && !terms.some(t=>['bulk','batch'].includes(t))) continue;
+    if (doc.source.id==='qr-design' && !terms.some(t=>['customize','appearance','branding','color','logo','contrast','quiet','correction','scanner','scan','print','blurry'].includes(t))) continue;
     let score = 0, matches = 0, specific = false, direct = false;
     for (const term of terms) {
       const freq=doc.terms.get(term);
@@ -61,6 +66,9 @@ function rank(query) {
     }
     if (!specific && (matches<2 || !direct || score<3.4)) continue;
     if (!specific && unique.length>1 && !unique.includes('glyphlock') && matches<Math.min(unique.length,3)) continue;
+    if (terms.includes('qr') && matches===1 && doc.terms.has('qr') && doc.source.path!=='/SecureQRStudio') continue;
+    if (doc.source.id==='qr-design' && terms.includes('qr') && terms.includes('scan')) score+=8;
+    if (doc.source.id==='qr-create' && terms.includes('qr')) score+=2;
     if (!doc.source.id.startsWith('map-')) score *= 1.12;
     if (doc.title.length && doc.title.every(term=>terms.includes(term))) score+=3;
     if (score>1.3) ranked.push({source:doc.source,score});
@@ -84,7 +92,7 @@ export function retrieve(question, history=[]) {
   const hits=rank(query);
   if (hits.length) return hits;
   // A short follow-up may refer to the immediately preceding question.
-  if (query.split(' ').length>14 || !/\b(it|its|that|this|those|them|there|what about|how about|what else|and then)\b/.test(query)) return [];
+  if (query.split(' ').length>14 || /\b(weather|song|sports|election|password)\b/.test(query) || !/\b(it|its|that|this|those|them|there|what about|how about|what else|and then)\b/.test(query)) return [];
   const previous=history.slice(-10).reverse().find(m=>m?.role==='user'&&!m.isError&&!m.streaming);
   if (!previous) return [];
   const last = splitAgentText(messageText(previous)).question.replace(prefix,'');
