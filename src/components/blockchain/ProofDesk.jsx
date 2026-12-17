@@ -58,7 +58,7 @@ export default function ProofDesk({user}) {
         <p className="my-3 text-sm leading-6 text-slate-300">Download your last 50 lab operations as JSON. Includes IDs, timestamps, algorithms and hashes. The original input stays out of the file.</p>
         <button className={button} disabled={!!working} onClick={()=>run('export')}><Download size={16}/> {working==='export'?'Exporting…':'Create proof bundle'}</button>
         {output && <div className="mt-4 text-sm">
-          <p>{output.operation_count} operations · SHA-256</p>
+          <p>{output.operation_count} {output.operation_count === 1 ? 'operation' : 'operations'} · SHA-256</p>
           <p className="my-2 break-all font-mono text-xs text-cyan-100">{output.export_hash}</p>
           <div className="flex flex-wrap gap-4 text-cyan-200 underline"><button onClick={download}>Download JSON</button>
             <button disabled={!!working} onClick={()=>run('check')}>Check this export</button></div>
@@ -80,7 +80,7 @@ export default function ProofDesk({user}) {
       {error && <p className="text-amber-200">{error}</p>}
       {result && <div className={box}>
         <h3 className={matched?'font-semibold text-emerald-200':'font-semibold text-rose-200'}>{matched?'File and records match':'Records do not match'}</h3>
-        <p className="mt-2 text-sm">{result.verifications.filter(v=>v.verified).length} of {result.operation_count} saved records matched.</p>
+        <p className="mt-2 text-sm">{result.verifications.filter(v=>v.verified).length} of {result.operation_count} saved {result.operation_count === 1 ? 'record' : 'records'} matched.</p>
         <p className="mt-2 break-all font-mono text-xs">{result.calculated_hash}</p>
         <details className="mt-3 text-xs"><summary className="cursor-pointer text-cyan-200">Operation details</summary>
           {result.verifications.map(v=><p key={v.operation_id} className="mt-2 break-all">{v.operation_type} · {v.operation_id} · {v.verified?'Match':'Mismatch'}</p>)}
