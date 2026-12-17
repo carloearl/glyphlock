@@ -59,3 +59,13 @@
   .dce-shift .shift-board{border-radius:18px}
   .dce-shift .shift-stats span{font-size:12px}
 }
+
+.dce-owner-dialog{position:fixed;inset:0;margin:auto;padding:12px;max-width:min(880px,96vw);width:96vw;max-height:94dvh;height:94dvh;background:#0b1425;color:#fff;border:1px solid #456183;border-radius:18px}
+.dce-owner-dialog[open]{display:flex;flex-direction:column;gap:9px}
+.dce-owner-dialog::backdrop{background:#020715dc}
+.dce-owner-dialog iframe{background:#fff;border:0;border-radius:8px;width:100%;flex:1;min-height:0}
+.dce-owner-dialog p{font:13px/1.4 system-ui;color:#d5e5f8;margin:0 4px}
+.dce-owner-buttons{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.dce-owner-buttons button{padding:8px 12px;min-height:44px;font-weight:700;font-size:14px;color:white;border:1px solid #57708d;border-radius:10px}
+.dce-owner-buttons button:first-child{color:#071221;background:#a5f3fc}
+.dce-owner-buttons button:focus-visible{outline:3px solid #ffa5d1;outline-offset:2px}

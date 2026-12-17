@@ -1,7 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
+import { createPortal } from 'react-dom';
+import { ownerSheet } from './ownerSheet';
 import { useLocation } from 'react-router-dom';
 import { DoorOpen, Car, FileSignature, Receipt, ClipboardCheck, RotateCcw, ArrowRight, Download, Check, AlertCircle, ChevronRight } from 'lucide-react';
-import { initialShift, totals, admit, undo, sampleReport, covers, drivers, vip } from './shiftExample';
+import { initialShift, ownerExample, totals, admit, undo, sampleReport, covers, drivers, vip } from './shiftExample';
 import './ShiftWalkthrough.css';
 
 const tabs = [
@@ -23,6 +25,7 @@ function Selector({items,current,choose,label}) {
     <button type="button" key={item} aria-pressed={i===current} onClick={()=>choose(i)}>{item}</button>)}</div>;
 }
 export default function ShiftWalkthrough() {
+  const reportDialog=useRef(null);
   const [shift,set]=useState(initialShift);
   const [index,show]=useState(0);
   const [message,tell]=useState('');
@@ -42,7 +45,11 @@ export default function ShiftWalkthrough() {
   useEffect(()=>{
     const follow=()=>{
       const value=location.hash.slice(1).toLowerCase();
-      if (value==='shift') jump(0);
+      if (value==='owner-review') {
+        set(ownerExample());
+        jump(4);
+        tell('Three open items. Select one to inspect it or preview the owner report.');
+      } else if (value==='shift') jump(0);
       else if(value.startsWith('shift-')) {
         const step=tabs.findIndex(([name])=>name.toLowerCase()===value.slice(6));
         if (step>=0) jump(step);
@@ -51,10 +58,11 @@ export default function ShiftWalkthrough() {
     const frame=requestAnimationFrame(follow);
     return ()=>cancelAnimationFrame(frame);
   },[location.hash,location.key]);
-  const download=()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify(sampleReport(shift),null,2)],{type:'application/json'}));
+  const download=(sheet=false)=>{
+    const data=sheet?ownerSheet(shift):JSON.stringify(sampleReport(shift),null,2);
+    const url=URL.createObjectURL(new Blob([data],{type:sheet?'text/html;charset=utf-8':'application/json'}));
     const a=document.createElement('a');
-    a.href=url;a.download='DCE-sample-shift.json';a.click();
+    a.href=url;a.download=sheet?'DCE-Owner-Review.html':'DCE-sample-shift.json';a.click();
     window.setTimeout(()=>URL.revokeObjectURL(url),2000);
     tell('Sample report prepared. Check your downloads.');
   };
@@ -113,7 +121,19 @@ export default function ShiftWalkthrough() {
         [2,shift.receipt,shift.receipt?'VIP receipt present':'VIP receipt missing'],
         [3,t.difference===0,missing?'Drawer count needed':t.difference===0?'Drawer count balanced':money(t.difference)+' drawer difference']].map(([step,ok,label])=>
         <button type="button" className="shift-review" key={step} onClick={()=>jump(step)}><Flag ok={ok}>{label}</Flag><ChevronRight size={16}/></button>)}
-      <button type="button" className="shift-primary" onClick={download}><Download size={16}/> Download sample report</button>
+      <button type="button" className="shift-primary" onClick={()=>reportDialog.current?.showModal()}>Preview owner report <ArrowRight size={16}/></button>
+      <div className="shift-actions">
+        <button type="button" onClick={()=>download(true)}><Download size={16}/> Owner report · HTML</button>
+        <button type="button" onClick={()=>download()}><Download size={16}/> Sample data · JSON</button>
+      </div>
+      {createPortal(<dialog ref={reportDialog} className="dce-owner-dialog" aria-label="Sample owner report">
+        <div className="dce-owner-buttons">
+          <button type="button" onClick={()=>download(true)}>Save offline report</button>
+          <button type="button" onClick={()=>reportDialog.current?.close()}>Close report</button>
+        </div>
+        <p>Open the saved HTML file in a browser to print or save as PDF.</p>
+        <iframe title="Printable DCE sample" sandbox="" srcDoc={ownerSheet(shift)} />
+      </dialog>,document.body)}
     </>
   ];
   const right=[
@@ -186,7 +206,7 @@ export default function ShiftWalkthrough() {
       </div>
       <div className="shift-footer">
         <button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('glyph:open',{detail:{
-          guide:['DCE walkthrough','DCE driver payout','DCE VIP receipt','DCE drawer shortage','DCE sample shift'][index]
+          guide:['DCE walkthrough','DCE driver payout','DCE VIP receipt','DCE drawer shortage','DCE owner report'][index]
         }}))}>Ask Glyph</button>
         <button type="button" onClick={()=>jump((index+1)%tabs.length)}>{index===4?'Back to door':'Next · '+tabs[index+1][0]}<ArrowRight size={16}/></button>
       </div>

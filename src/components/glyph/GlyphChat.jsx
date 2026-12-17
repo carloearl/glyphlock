@@ -72,6 +72,7 @@ const VERIFIED_PAGES = [
   { name: "DCE sample shift", path: "/DCE#shift", about: "practice covers with fictional numbers" },
   { name: "DCE driver payouts", path: "/DCE#shift-drivers", about: "example referrals and paid drops" },
   { name: "DCE sample VIP", path: "/DCE#shift-vip", about: "sample receipt exception" },
+  { name: "DCE owner report", path: "/DCE#shift-review", about: "printable sample report and pending items" },
   { name: "DCE sample closeout", path: "/DCE#shift-closeout", about: "sample cash variance" },
   { name: "Steganography", path: "/SecureQRStudio?tab=stego", about: "embed and recover QR text in PNG files" },
   { name: "Interactive images", path: "/InteractiveImageStudio", about: "clickable image hotspots" },
