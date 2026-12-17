@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, FileSignature, ShieldCheck, ScanLine, Receipt, Users, FileDown, DoorOpen, CreditCard, Car, BadgeDollarSign, BarChart3, Clock3 } from 'lucide-react';
+import ShiftWalkthrough from '@/components/dce/ShiftWalkthrough';
 import SEOHead from '@/components/SEOHead';
 
 const DCE_LOGO = 'https://media.base44.com/images/public/697a087fb354faebb72df54b/f609c57bf_09966cca-7be7-406f-9a2c-788f3a24ec5a.png';
@@ -142,7 +143,7 @@ export default function DCE() {
               transition={{ delay: 0.22, duration: 0.8 }}
               className="mx-auto mt-7 max-w-3xl text-base leading-relaxed text-white/95 drop-shadow-[0_3px_12px_rgba(0,0,0,.92)] md:text-xl"
             >
-              DCE connects door entries, VIP agreements and payment references to the shift that produced them. Review staff actions, driver payouts and drawer differences alongside the original records.
+              How much cash should be in the drawer? Who handled a driver payout? Where is the receipt for a VIP agreement? See how an owner answers each question from the same shift.
             </motion.p>
 
             <motion.div
@@ -151,6 +152,9 @@ export default function DCE() {
               transition={{ delay: 0.32, duration: 0.7 }}
               className="mt-10 flex flex-wrap items-center justify-center gap-3"
             >
+              <a href="#shift" className="inline-flex items-center gap-2 rounded-xl border border-cyan-200/60 bg-cyan-200 px-6 py-4 font-black text-slate-950 hover:bg-white">
+                RUN A SAMPLE SHIFT <ArrowRight size={18}/>
+              </a>
               <a
                 href={DCE_URL}
                 target="_blank"
@@ -171,6 +175,8 @@ export default function DCE() {
           </div>
         </section>
 
+        <ShiftWalkthrough />
+
         {/* PUBLIC PROOF-OF-CONCEPT VISUALIZATION */}
         <section id="concept-preview" className="relative mx-auto max-w-7xl px-5 pb-12 md:pb-20" aria-labelledby="dce-concept-heading">
           <div className="mx-auto max-w-5xl">
@@ -185,7 +191,7 @@ export default function DCE() {
                 {videoFailed ? (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#070b17] px-6 text-center" role="status">
                     <span className="text-sm font-semibold text-cyan-200">Concept video is temporarily unavailable</span>
-                    <span className="text-xs text-slate-300">The demonstration media needs to be uploaded before playback can begin.</span>
+                    <span className="text-xs text-slate-300"><a href="#shift" className="underline text-cyan-100">Use the interactive shift example</a></span>
                   </div>
                 ) : (
                   <video className="h-full w-full object-contain" autoPlay muted loop playsInline controls preload="auto" onError={() => setVideoFailed(true)} aria-label="DCE illustrative front door monitoring proof-of-concept video">

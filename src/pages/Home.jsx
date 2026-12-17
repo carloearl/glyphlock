@@ -645,6 +645,16 @@ export default function Home() {
           <div id="nups" className="gl-home-section">
             <FlagshipNUPSShowcase />
           </div>
+          <div className="mx-auto flex max-w-6xl flex-col gap-5 border-y border-pink-200/25 bg-slate-950/60 px-5 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8">
+            <div>
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-pink-200">DCE · Owner walkthrough</span>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">Follow a shift from cover to closeout</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200">Ring an entry, trace a driver payout and investigate a short drawer with sample data.</p>
+            </div>
+            <Link to="/DCE#shift" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-pink-200 px-5 py-3.5 font-bold text-slate-950 hover:bg-white">
+              Run a sample shift <ArrowRight size={16}/>
+            </Link>
+          </div>
           <BuildStageRail onSelect={id => chooseLayer({ id })} />
         </section>
 
