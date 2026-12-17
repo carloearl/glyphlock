@@ -84,19 +84,21 @@ export default function FounderStoryNarrative() {
             Founder & Chief Executive Officer — GlyphLock LLC
           </p>
           <h1 className="mt-8 text-5xl font-black leading-[0.96] tracking-[-0.04em] text-white md:text-7xl lg:text-8xl">
-            This Is Not
+            From the DJ booth
             <br />
-            a Resume
+            <span className="text-cyan-200">to the back office</span>
           </h1>
           <p className="mt-8 max-w-3xl text-xl font-medium leading-8 text-slate-200 md:text-2xl md:leading-9">
-            This is what happens when someone who has lived inside the problem
-            refuses to accept it as normal.
+            I’m Carlo René Earl. Behind the decks, I’m C Dash Lo. I started GlyphLock because I kept seeing the same night end with three different versions of what happened.
           </p>
           <p className="mt-8 max-w-3xl text-base leading-8 text-slate-300 md:text-lg">
-            Before I had a software company, I had a view of operations most
-            founders could never buy.
+            The receipt said one thing. The agreement lived somewhere else. The person who could explain the difference had already gone home. I wanted the next shift to have a record it could follow.
           </p>
-          <p className="mt-8 text-xs leading-5 text-slate-500">
+          <nav aria-label="Founder story highlights" className="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#beyond-nightlife" className="inline-flex min-h-12 items-center rounded-xl bg-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-white">Why we build across industries</a>
+            <Link to="/DCE#shift" className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-cyan-100 hover:underline">Try a shift <ArrowRight size={15}/></Link>
+          </nav>
+          <p className="mt-8 text-xs leading-5 text-slate-400">
             ¹ DACO — Directing Architectural Control Officer, the internal role
             that holds final authority over architecture and governance
             decisions at GlyphLock.
@@ -248,7 +250,7 @@ export default function FounderStoryNarrative() {
           <PullQuote>They are the product.</PullQuote>
         </Section>
 
-        <Section eyebrow="From prototype to operation" title="The first venue was not chosen because it was easy.">
+        <Section eyebrow="From prototype to operation" title="Our first venue became the test floor.">
           <p>
             Dream Palace in Tempe, Arizona became the first live venue use case
             and the most demanding classroom the product could have chosen.
@@ -289,6 +291,38 @@ export default function FounderStoryNarrative() {
             change. The need for continuity does not.
           </p>
         </Section>
+
+        <div id="beyond-nightlife" className="scroll-mt-32">
+          <Section eyebrow="Why more than one vertical" title="AI changed the price of a first draft.">
+            <p>
+              I can describe an idea to an AI coding assistant and try a rough version while the problem is still fresh in my head. People call that vibe coding. I use it because I want the person who asked for a change to put their hands on it and tell me where I missed.
+            </p>
+            <p>
+              That speed is available to the next developer, too. If my whole business depended on one screen for one industry, someone could build a lookalike before I finished my next shift. That’s why I believe GlyphLock needs more than one vertical.
+            </p>
+            <p>
+              Take the door register. A $30 cover paid by card changes sales. It leaves the cash drawer alone. A driver payout changes the cash in the drawer. It leaves cover sales alone. The quickest way to tell whether the software understands the business is to try both and count the cash.
+            </p>
+            <div className="my-8 border-l-2 border-cyan-300 bg-cyan-300/[.045] p-5 md:p-7">
+              <p className="text-sm font-semibold uppercase tracking-[.16em] text-cyan-100">Try the owner’s test</p>
+              <p className="mt-3 text-base leading-7 text-white">Ring a $30 card cover in the sample shift. Mark Route B paid. Door sales should rise by $30 and expected cash should fall by $30. Then open Review.</p>
+              <Link to="/DCE#shift" className="mt-4 inline-flex items-center gap-2 font-bold text-cyan-200 hover:underline">Run the example <ArrowRight size={16}/></Link>
+            </div>
+            <p>
+              As C Dash Lo, I know what a bad handoff sounds like. A DJ cues the next track while the one on the floor is still playing. If a tab change cuts the sound, everybody notices. At the door, a lost agreement might take weeks to surface. Both jobs made me care about what survives the switch from one task to another.
+            </p>
+            <p>
+              So we take the parts that hold up and use them again. An interactive flyer can connect a fan to a show. A receipt can connect a manager to an agreement. The link is the easy part. Deciding who can open it, what they should see and how they can fix a mistake takes time with the people who will actually use it.
+            </p>
+            <p>
+              That’s the work I want GlyphLock to keep doing across venue operations, commerce, interactive media, music and web development. AI helps us get to the first test faster. The person working the shift gets the final say on whether we solved their problem.
+            </p>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold text-cyan-200">
+              <Link to="/About#industries" className="inline-flex min-h-11 items-center gap-2 hover:underline">Explore our work <ArrowRight size={16}/></Link>
+              <Link to="/Roadmap" className="inline-flex min-h-11 items-center gap-2 hover:underline">Follow the roadmap <ArrowRight size={16}/></Link>
+            </div>
+          </Section>
+        </div>
 
         <Section eyebrow="The people" title="The team was built around the work.">
           <p>GlyphLock is founder-led, but it is not a one-person mythology.</p>
@@ -340,7 +374,7 @@ export default function FounderStoryNarrative() {
           </p>
         </Section>
 
-        <Section eyebrow="The enterprise path" title="Progress without pretending we have already arrived.">
+        <Section eyebrow="The enterprise path" title="What it takes to go beyond one venue.">
           <p>
             On August 19, 2026, GlyphLock's Oracle PartnerNetwork membership was
             approved and activated. On August 25, Oracle separately approved and

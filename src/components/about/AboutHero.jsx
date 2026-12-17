@@ -70,16 +70,14 @@ export default function AboutHero() {
               transition={{ delay: 0.13, duration: 0.6 }}
               className="mt-7 max-w-2xl text-lg leading-relaxed text-slate-300"
             >
-              GlyphLock connects machine-readable media, human authorization, venue workflows,
-              automated intelligence, closed-loop value, and enterprise integrations to records
-              authorized people can reconstruct.
+              GlyphLock is an Arizona software company founded by Carlo René Earl. We build tools for the people running a venue, producing a show, designing a website and checking the records behind a sale.
             </motion.p>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-500">
-              <strong className="text-white">NUPS is GlyphLock&apos;s first real operating proof</strong>
-              —but it is only one part of the wider system.
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300">
+              <strong className="text-white">Our first operating environment was a working venue.</strong> Today we use what we learned there to build NUPS, DCE, GlyphBot, interactive media and tools for creators.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-3">
+              <a href="#industries" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-white">Explore our work <ArrowDown size={16}/></a>
               <a
                 href="#architecture"
                 className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 py-3 font-black text-black transition hover:bg-[#DDFBFF] focus:outline-none focus:ring-2 focus:ring-[#00E4FF] focus:ring-offset-2 focus:ring-offset-black"

@@ -1,6 +1,7 @@
 import React from "react";
 import { MotionConfig } from "framer-motion";
 import SEOHead from "../components/SEOHead";
+import IndustryExplorer from "../components/about/IndustryExplorer";
 import AboutHero from "../components/about/AboutHero";
 import AboutSectionNav from "../components/about/AboutSectionNav";
 import AboutOrigin, { ProofStrip } from "../components/about/AboutOrigin";
@@ -26,6 +27,7 @@ export default function About() {
           <AboutHero />
           <AboutSectionNav />
           <ProofStrip />
+          <IndustryExplorer />
           <AboutOrigin />
           <AboutArchitecture />
           <TechnicalProofSystems />
