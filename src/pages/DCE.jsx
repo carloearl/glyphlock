@@ -156,6 +156,9 @@ export default function DCE() {
               <Link to="#shift" className="inline-flex items-center gap-2 rounded-xl border border-cyan-200/60 bg-cyan-200 px-6 py-4 font-black text-slate-950 hover:bg-white">
                 RUN A SAMPLE SHIFT <ArrowRight size={18}/>
               </Link>
+              <Link to="#owner-review" className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-slate-950/80 px-6 py-4 font-bold text-white hover:border-pink-200">
+                REVIEW A $20 SHORTAGE <ArrowRight size={18}/>
+              </Link>
               <a
                 href={DCE_URL}
                 target="_blank"

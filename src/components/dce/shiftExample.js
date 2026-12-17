@@ -30,6 +30,12 @@ export function totals(shift) {
     cash, card, door:cash+card, opening, payouts, remaining, expected, counted,
     difference:counted===null?null:counted-expected};
 }
+export function ownerExample() {
+  const sample = initialShift();
+  const {expected} = totals(sample);
+  return {...sample, count:((expected-2000)/100).toFixed(2), receipt:false};
+}
+
 export function admit(shift) {
   if (shift.entries.length>=100) return shift;
   const method=shift.cover===4?'cash':shift.tender;

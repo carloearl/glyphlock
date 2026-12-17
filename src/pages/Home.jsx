@@ -651,9 +651,14 @@ export default function Home() {
               <h2 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">Follow a shift from cover to closeout</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200">Ring an entry, trace a driver payout and investigate a short drawer with sample data.</p>
             </div>
+            <div className="flex shrink-0 flex-col gap-2">
             <Link to="/DCE#shift" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-pink-200 px-5 py-3.5 font-bold text-slate-950 hover:bg-white">
               Run a sample shift <ArrowRight size={16}/>
             </Link>
+            <Link to="/DCE#owner-review" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 px-4 text-sm font-bold text-cyan-100 hover:bg-cyan-200/10">
+              Review a $20 shortage <ArrowRight size={15}/>
+            </Link>
+            </div>
           </div>
           <BuildStageRail onSelect={id => chooseLayer({ id })} />
         </section>

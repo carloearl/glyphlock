@@ -7,7 +7,7 @@ import { retrieve, retrieveForMessages, sourcePrompt, resolveSources, makeAgentT
 test('source IDs are unique and links resolve to application pages', () => {
   assert.equal(new Set(publicSources.map(d=>d.id)).size, publicSources.length);
   for(const d of publicSources) {
-    assert.match(d.path,/^\/[a-zA-Z]*(\?[a-zA-Z]+=[a-zA-Z]+)?(?:#shift(?:-(?:drivers|vip|closeout))?)?$/);
+    assert.match(d.path,/^\/[a-zA-Z]*(\?[a-zA-Z]+=[a-zA-Z]+)?(?:#shift(?:-(?:drivers|vip|closeout|review))?)?$/);
     if (d.path!=='/') assert.ok(existsSync('src/pages'+d.path.split(/[?#]/)[0]+'.jsx'), d.path);
     assert.ok(d.body.length>20 && d.body.length<=550,d.id);
   }
@@ -27,6 +27,7 @@ test('relevant product and task passages rank first', () => {
     ['Company','/About'],
     ['How does the DCE demo work?','/DCE#shift'],
     ['DCE walkthrough','/DCE#shift'],
+    ['DCE owner report','/DCE#shift-review'],
     ['DCE drawer shortage','/DCE#shift-closeout'],
     ['DCE VIP receipt','/DCE#shift-vip'],
     ['DCE driver payout','/DCE#shift-drivers'],
