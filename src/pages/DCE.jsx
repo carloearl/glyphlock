@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, FileSignature, ShieldCheck, ScanLine, Receipt, Users, FileDown, DoorOpen, CreditCard, Car, BadgeDollarSign, BarChart3, Clock3 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ShiftWalkthrough from '@/components/dce/ShiftWalkthrough';
 import SEOHead from '@/components/SEOHead';
 
@@ -152,9 +153,9 @@ export default function DCE() {
               transition={{ delay: 0.32, duration: 0.7 }}
               className="mt-10 flex flex-wrap items-center justify-center gap-3"
             >
-              <a href="#shift" className="inline-flex items-center gap-2 rounded-xl border border-cyan-200/60 bg-cyan-200 px-6 py-4 font-black text-slate-950 hover:bg-white">
+              <Link to="#shift" className="inline-flex items-center gap-2 rounded-xl border border-cyan-200/60 bg-cyan-200 px-6 py-4 font-black text-slate-950 hover:bg-white">
                 RUN A SAMPLE SHIFT <ArrowRight size={18}/>
-              </a>
+              </Link>
               <a
                 href={DCE_URL}
                 target="_blank"
@@ -191,7 +192,7 @@ export default function DCE() {
                 {videoFailed ? (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#070b17] px-6 text-center" role="status">
                     <span className="text-sm font-semibold text-cyan-200">Concept video is temporarily unavailable</span>
-                    <span className="text-xs text-slate-300"><a href="#shift" className="underline text-cyan-100">Use the interactive shift example</a></span>
+                    <span className="text-xs text-slate-300"><Link to="#shift" className="underline text-cyan-100">Use the interactive shift example</Link></span>
                   </div>
                 ) : (
                   <video className="h-full w-full object-contain" autoPlay muted loop playsInline controls preload="auto" onError={() => setVideoFailed(true)} aria-label="DCE illustrative front door monitoring proof-of-concept video">
