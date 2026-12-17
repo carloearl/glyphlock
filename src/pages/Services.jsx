@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { 
-  Shield, FileCheck, Lock, Cpu, QrCode, Eye, Map, Zap, Database, 
+  Shield, FileCheck, Lock, Cpu, QrCode, Eye, Map, Zap, Database,
   ShoppingCart, Brain, Globe, AlertCircle, CheckCircle2
 } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
