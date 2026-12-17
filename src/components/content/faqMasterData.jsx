@@ -1,15 +1,42 @@
 export const FAQ_MASTER_DATA = [
   {
     id: "what-is-glyphlock",
-    category: "Protocol Authority",
+    category: "Company",
     icon: "Shield",
     q: "What is GlyphLock?",
     a: [
-      "GlyphLock is a protocol authority operating under the Master Covenant governance framework.",
-      "We provide connected workflows for image carriers, Secure QR, governed AI assistance, NUPS venue operations, value records, integrations, and audit context.",
-      "Access is provisioned through protocol-governed credential review, not SaaS subscriptions."
+      "GlyphLock is an Arizona software company founded by Carlo René Earl. We build tools for venue operations, transaction evidence, commerce, interactive media, music, AI assistance and websites.",
+      "Try a sample DCE shift or explore the different industries on About. Live venue records require authorized access."
     ]
   },
+    {
+      id: "industries-ai",
+      category: "Company",
+      icon: "Brain",
+      q: "Why work across several industries in the age of AI and vibe coding?",
+      a: ["AI coding tools help a team try several versions of an idea quickly. They also make it easier for competitors to copy a single screen.", "We can share a link editor across a venue, a store and a music project. Each team still has to decide who may change that link, how it gets tested and what happens if something goes wrong."]
+    },
+    {
+      id: "sample-shift",
+      category: "Venue operations",
+      icon: "FileCheck",
+      q: "Can I try DCE without touching a live shift?",
+      a: ["Choose DCE sample shift. Post a cover, review a driver payout and check the VIP receipt. At Closeout, try the $20 shortage and compare the expected drawer with your count.", "Review lists the open items and lets you download a sample report. The example uses fictional data, takes no payments and resets when you reload."]
+    },
+    {
+      id: "guides-rag",
+      category: "AI assistance",
+      icon: "Brain",
+      q: "Where do GlyphBot and Agent Brain find product answers?",
+      a: ["Retrieval-augmented generation (RAG) looks up relevant passages before the assistant writes. Expand Matching references to inspect the public guides and check the answer.", "Private chats, file uploads and venue records stay out of the public index. Agent Brain and Page Studio require administrator access."]
+    },
+    {
+      id: "verify-export",
+      category: "Verification Modules",
+      icon: "FileCheck",
+      q: "Does a matching lab export put my document on the Bitcoin blockchain?",
+      a: ["No. An export check compares a private lab bundle with the saved record in your account. It cannot establish the author or a public timestamp.", "Bitcoin lookup is separate. Enter a public transaction ID to check its inclusion in a block. Recheck older lab exports using the current verification tool."]
+    },
   {
     id: "what-is-master-covenant",
     category: "Governance",
@@ -27,9 +54,8 @@ export const FAQ_MASTER_DATA = [
     icon: "Key",
     q: "How do I get credentials to use GlyphLock modules?",
     a: [
-      "Credential provisioning begins with a protocol verification engagement.",
-      "Submit a credential request through the consultation page. GlyphLock specialists assess system eligibility under Master Covenant governance.",
-      "If approved, credentials are provisioned for specific verification modules."
+      "You can try public demos and guides without requesting credentials. Sign in to use saved records and account features.",
+      "To connect a live venue, contact the team about the roles and access needed for your operation."
     ]
   },
   {
@@ -38,9 +64,8 @@ export const FAQ_MASTER_DATA = [
     icon: "Eye",
     q: "What are the image-carrier tools?",
     a: [
-      "Secure QR Studio provides structured QR workflows, while permitted image-carrier experiments can encode and recover selected data through least-significant pixel bits.",
-      "Restricted to credentialed operators. Access requires provisioned credentials.",
-      "Provides tamper detection, AI threat scoring, and blockchain audit trails."
+      "Interactive Image Studio turns areas of a picture into clickable hotspots. Try the sample floor plan and preview each action.",
+      "QR Studio can hide and recover unencrypted text in an original PNG. Keep the original file. Re-saving or resizing it may destroy the hidden data. A checksum can detect damage but cannot prove who created the file."
     ]
   },
   {
@@ -49,9 +74,8 @@ export const FAQ_MASTER_DATA = [
     icon: "Brain",
     q: "What is GlyphBot Intelligence?",
     a: [
-      "Autonomous threat suppression module with AI-driven security analysis.",
-      "Restricted to credentialed operators. Performs real-time vulnerability scanning, security audits, and code execution in isolated environments.",
-      "Operates under protocol-governed authorization with credentialed access control."
+      "GlyphBot answers questions and finds product references. The floating GlyphCard gives you six voice profiles, a searchable guide library and optional web search.",
+      "Choose a voice to hear a sample. Web starts off. Turn it on for public searches and keep personal information out of the query."
     ]
   },
   {
@@ -117,7 +141,7 @@ export const FAQ_MASTER_DATA = [
     a: [
       "Protocol verification engagement: $12,000 USD (one-time, non-refundable).",
       "Module access pricing determined after credential approval.",
-      "No trials, no demos, no exploratory pricing. This is protocol authority, not SaaS."
+      "The public DCE walkthrough and product guides are available separately. You can explore them before scheduling an engagement."
     ]
   },
   {

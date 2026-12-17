@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import SEOHead from "../components/SEOHead";
+import IndustryExplorer from "../components/about/IndustryExplorer";
 import AboutHero from "../components/about/AboutHero";
 import AboutSectionNav from "../components/about/AboutSectionNav";
 import AboutOrigin, { ProofStrip } from "../components/about/AboutOrigin";
@@ -18,6 +20,13 @@ import {
 } from "../components/about/AboutClosingSections";
 
 export default function About() {
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash !== "#industries") return;
+    const frame = requestAnimationFrame(() => document.getElementById("industries")?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [hash, key]);
+
   return (
     <>
       <SEOHead />
@@ -26,6 +35,7 @@ export default function About() {
           <AboutHero />
           <AboutSectionNav />
           <ProofStrip />
+          <IndustryExplorer />
           <AboutOrigin />
           <AboutArchitecture />
           <TechnicalProofSystems />

@@ -54,7 +54,9 @@ const VERIFIED_PAGES = [
   { name: "Home", path: "/", about: "overview of GlyphLock LLC, an Arizona software company" },
   { name: "Consultation", path: "/Consultation", about: "book a consultation with the GlyphLock team; the place to send any question Glyph can't confirm" },
   { name: "Contact", path: "/Contact", about: "contact form" },
-  { name: "About", path: "/About", about: "about the company" },
+  { name: "About", path: "/About", about: "about the company and its industries" },
+  { name: "Founder Story", path: "/AboutCarlo", about: "Carlo René Earl, C Dash Lo, the DJ booth and AI coding" },
+  { name: "UI Forge", path: "/GlyphBotForge", about: "public component design and preview tool" },
   { name: "Services", path: "/Services", about: "what GlyphLock builds for clients" },
   { name: "Solutions", path: "/Solutions", about: "product modules by industry" },
   { name: "Secure QR Studio", path: "/SecureQRStudio", about: "make QR codes, with hot zones, styling and scan analytics" },
@@ -358,7 +360,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
     handledGuide.current=guideRequest;
     voice.stop();
     setGuideQuery(guideRequest.query);
-    setSheet('guides');
+    setSheet(guideRequest.panel === 'voice' ? 'voice' : 'guides');
   },[guideRequest,active,voice.stop]);
   const closeGuides=()=>{voice.stop();setSheet(null);};
   const draftGuide=value=>{

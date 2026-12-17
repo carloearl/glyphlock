@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { 
-  Shield, Lock, Cpu, QrCode, Eye, Map, Zap, Database, 
+  Shield, FileCheck, Lock, Cpu, QrCode, Eye, Map, Zap, Database,
   ShoppingCart, Brain, Globe, AlertCircle, CheckCircle2
 } from "lucide-react";
+import CardLaunchers from "@/components/glyph/CardLaunchers";
 import SEOHead from "@/components/SEOHead";
 import TechnologyServicesSection from "@/components/services/TechnologyServicesSection";
 import { motion, useInView } from "framer-motion";
@@ -19,123 +20,101 @@ export default function Services() {
   const ctaRef = useRef(null);
   
   const heroInView = useInView(heroRef, { once: true, amount: 0.4 });
-  const servicesInView = useInView(servicesRef, { once: true, amount: 0.2 });
+  const servicesInView = useInView(servicesRef, { once: true, amount: 0.04 });
   const industriesInView = useInView(industriesRef, { once: true, amount: 0.3 });
   const techInView = useInView(techRef, { once: true, amount: 0.4 });
   const ctaInView = useInView(ctaRef, { once: true, amount: 0.4 });
 
   const services = [
     {
-      id: "qr-identity",
-      icon: QrCode,
-      title: "QR Identity Studio",
-      description: "Visual identity layer – embed verified metadata into scannable assets across your creative ecosystem.",
-      features: [
-        "QR-based identity for every asset",
-        "Steganographic data embedding",
-        "Multi-slot credentialed payloads",
-        "Blockchain timestamping",
-        "Custom branding and design",
-        "Cross-platform verification"
-      ],
-      page: "SecureQRStudio",
-      color: "blue"
-    },
-    {
-      id: "glyphbot-ai",
-      icon: Brain,
-      title: "GlyphBot Builder AI",
-      description: "AI assistant for site audits, architecture analysis, and ecosystem design guidance.",
-      features: [
-        "Site architecture analysis",
-        "Code quality audits",
-        "Automated optimization suggestions",
-        "Knowledge synthesis and documentation",
-        "Natural language builder consultations",
-        "WhatsApp integration",
-        "Multiple AI personas for specialized tasks"
-      ],
-      page: "GlyphBot",
-      color: "violet"
+      id: "dce",
+      icon: FileCheck,
+      title: "DCE · Owner walkthrough",
+      description: "Follow one sample night from the first cover to a $20 drawer shortage. Change the numbers and check what happens at closeout.",
+      features: ["Five connected stations", "Editable cover prices", "Receipt review", "Downloadable sample report"],
+      page: "DCE#shift",
+      cta: "Run a sample shift"
     },
     {
       id: "nups-commerce",
       icon: ShoppingCart,
-      title: "NUPS Commerce Infrastructure",
-      description: "Covenant-backed commerce platform with verified transactions and ownership trails.",
-      features: [
-        "Real-time inventory with blockchain sync",
-        "Customer loyalty with verified rewards",
-        "VIP access management",
-        "Contract automation with Covenant proof",
-        "Multi-location ecosystem support",
-        "Automated reconciliation reports",
-        "Marketing with verified attribution",
-        "AI-powered recommendations"
-      ],
-      page: "NUPSLogin",
-      color: "emerald"
+      title: "NUPS · Venue operations",
+      description: "Give the door, floor and back office a shared view of the night, with access tailored to each job.",
+      features: ["Door and register", "Driver referrals", "VIP activity", "Shift reports"],
+      page: "NUPSLanding",
+      cta: "See venue operations"
     },
-
+    {
+      id: "glyphbot-ai",
+      icon: Brain,
+      title: "GlyphBot + GlyphCard",
+      description: "Ask a question and follow the references back to the product. Use the floating card to listen or look beyond the site.",
+      features: ["Product guides", "Six voice profiles", "Optional web search", "Source links"],
+      page: "GlyphBot",
+      cta: "Ask GlyphBot"
+    },
+    {
+      id: "qr-identity",
+      icon: QrCode,
+      title: "QR Identity Studio",
+      description: "Build a code for a destination, contact or event. Try hiding and recovering text in an original PNG.",
+      features: ["Nine QR formats", "Design preview", "PNG steganography", "Decode and inspect"],
+      page: "SecureQRStudio",
+      cta: "Open QR Studio"
+    },
+    {
+      id: "interactive",
+      icon: Eye,
+      title: "Interactive images",
+      description: "Turn a floor plan or event poster into a set of touch targets. Try the sample before uploading artwork.",
+      features: ["Sample floor plan", "Custom hotspots", "Action settings", "Interactive preview"],
+      page: "InteractiveImageStudio",
+      cta: "Try an interactive image"
+    },
     {
       id: "site-builder",
-      icon: Shield,
-      title: "AI Site Building Engine",
-      description: "Build verified web ecosystems with AI-powered architecture, design, and deployment tools.",
-      features: [
-        "AI-powered site generation",
-        "Component library access",
-        "Real-time collaboration",
-        "Automated optimization",
-        "SEO and performance audits",
-        "Master Covenant integration",
-        "Open source extensibility"
-      ],
-      page: "SiteBuilder",
-      color: "red"
+      icon: Globe,
+      title: "Site Builder + UI Forge",
+      description: "Try a component in UI Forge. Our team uses the administrator studio to draft a page, check its mobile layout and export HTML.",
+      features: ["Component previews", "Page templates", "Phone layouts", "HTML export"],
+      page: "GlyphBotForge",
+      cta: "Try UI Forge"
     },
     {
       id: "blockchain-authorship",
       icon: Database,
-      title: "Blockchain Authorship Proof",
-      description: "Immutable timestamping – lock creative work to verifiable on-chain records with Master Covenant architecture.",
-      features: [
-        "Immutable creation timestamps",
-        "Smart contract authorship",
-        "Cryptographic ownership proof",
-        "Full audit trail generation",
-        "Tamper-evident asset registry",
-        "Multi-signature verification"
-      ],
+      title: "Bitcoin + lab records",
+      description: "Check a Bitcoin transaction against a block. Separately, compare a private lab export with its saved record. A match alone cannot establish ownership.",
+      features: ["Mainnet lookup", "Block details", "Inclusion path", "Signed-in export checks"],
       page: "Blockchain",
-      color: "cyan"
+      cta: "Inspect a transaction"
     }
   ];
 
   const industries = [
     {
       name: "Creators & Artists",
-      description: "Protect creative work with verifiable authorship, QR-linked portfolios, and Covenant-backed ownership proof."
+      description: "Give listeners a poster with separate hotspots for tickets, directions and a music preview."
     },
     {
       name: "Web Agencies & Builders",
-      description: "Build verified client sites with AI infrastructure, covenant contracts, and blockchain-anchored deliverables."
+      description: "Test a call to action on a phone and hand the client an HTML draft for review."
     },
     {
       name: "Technology & Platforms",
-      description: "Extend your platform with GlyphLock's open framework for identity, verification, and creative infrastructure."
+      description: "Map who can read each record, who can change it and where a failed handoff appears."
     },
     {
       name: "Commerce & Hospitality",
-      description: "Verified transactions, customer identity, and covenant-backed contracts for trust at scale."
+      description: "Tie a question about a charge back to the signed agreement, staff action and receipt."
     },
     {
       name: "Education & Publishing",
-      description: "Protect intellectual property with Master Covenant authorship and immutable creative records."
+      description: "Link a printed guide to a current lesson and test its QR code on the finished page."
     },
     {
       name: "Enterprise & Government",
-      description: "Custom ecosystem architecture with compliance-ready verification and open source auditability."
+      description: "Scope a records project with its owners and reviewers before connecting any systems."
     }
   ];
 
@@ -159,7 +138,7 @@ export default function Services() {
               className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-3 md:mb-6 leading-tight"
             >
               <span className="bg-gradient-to-r from-blue-400 via-violet-500 to-emerald-400 bg-clip-text text-transparent">
-                GlyphLock Creative Modules
+                Explore GlyphLock services
               </span>
             </motion.h1>
             <motion.p 
@@ -168,7 +147,7 @@ export default function Services() {
               transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="text-sm sm:text-base md:text-xl text-white/70 max-w-3xl mx-auto mb-6 md:mb-8"
             >
-              Build verified ecosystems with QR identity, AI site infrastructure, and Covenant-backed authorship proof.
+              Reconcile a shift, make a poster interactive or test a website before it goes live. Start with a working example.
             </motion.p>
             <motion.div 
               initial={{ opacity: 0, y: 40, scale: 0.9 }}
@@ -178,12 +157,13 @@ export default function Services() {
             >
               <Link to={createPageUrl("Consultation")}>
                 <Button className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white">
-                  Start Building
+                  Book a consultation
                 </Button>
               </Link>
             </motion.div>
           </div>
 
+          <CardLaunchers />
           {/* Services Grid */}
           <div ref={servicesRef} className="space-y-6 md:space-y-12 mb-12 md:mb-16">
             {services.map((service, idx) => (
@@ -199,7 +179,7 @@ export default function Services() {
                   <div className="p-3 rounded-xl bg-blue-500/20 border border-blue-500/50">
                     <service.icon className="w-8 h-8 text-blue-400" />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 break-words">
                     <h3 className="text-2xl font-bold text-white mb-2">{service.title}</h3>
                     <p className="text-white/70">{service.description}</p>
                   </div>
@@ -214,7 +194,7 @@ export default function Services() {
                 </div>
                 <Link to={createPageUrl(service.page)}>
                   <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                    Explore Module
+                    {service.cta}
                   </Button>
                 </Link>
               </motion.div>
@@ -267,7 +247,7 @@ export default function Services() {
               transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="text-3xl font-bold text-white mb-4"
             >
-              Open Framework Architecture
+              What our products share
             </motion.h2>
             <motion.p 
               initial={{ opacity: 0, x: 80 }}
@@ -275,29 +255,28 @@ export default function Services() {
               transition={{ duration: 1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="text-white/70 mb-6 max-w-3xl mx-auto"
             >
-              Build on verified infrastructure with QR identity, blockchain authorship, and Master Covenant proof. 
-              Extensible, auditable, and designed for creative sovereignty at scale.
+              We reuse the parts that fit, then test the details that change. For a DJ, that means cueing the next track without stopping the room. For a manager, it means finding a missing receipt before closeout.
             </motion.p>
             <div className="flex flex-wrap justify-center gap-6 text-sm text-white/60">
               <div className="flex items-center gap-2">
                 <Lock className="w-4 h-4 text-blue-400" />
-                <span>AES-256 Encryption</span>
+                <span>Access controls</span>
               </div>
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-green-400" />
-                <span>Evidence-Connected</span>
+                <span>Linked records</span>
               </div>
               <div className="flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-violet-400" />
-                <span>AI-Powered</span>
+                <span>AI assistance</span>
               </div>
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-cyan-400" />
-                <span>Blockchain Verified</span>
+                <span>Bitcoin lookup</span>
               </div>
               <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-orange-400" />
-                <span>Global Infrastructure</span>
+                <span>Web tools</span>
               </div>
             </div>
           </motion.div>
@@ -316,7 +295,7 @@ export default function Services() {
               transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="text-3xl font-bold text-white mb-4"
             >
-              Ready to Build Your Creative Ecosystem?
+              Where does your team lose time?
             </motion.h2>
             <motion.p 
               initial={{ opacity: 0, x: 100 }}
@@ -324,7 +303,7 @@ export default function Services() {
               transition={{ duration: 1.1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="text-white/70 mb-8 max-w-2xl mx-auto"
             >
-              Start with GlyphLock's open framework for QR identity, site building, and verified ownership infrastructure.
+              Bring one example to a consultation. We’ll map the steps with the people who perform them.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 40, scale: 0.9 }}
@@ -333,7 +312,7 @@ export default function Services() {
             >
               <Link to={createPageUrl("Consultation")}>
                 <Button size="lg" className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white">
-                  Start Building
+                  Book a consultation
                 </Button>
               </Link>
             </motion.div>

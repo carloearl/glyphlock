@@ -1,4 +1,5 @@
 const sections = [
+  ["Industries", "#industries"],
   ["Origin", "#origin"],
   ["Architecture", "#architecture"],
   ["Technical systems", "#technical-systems"],
