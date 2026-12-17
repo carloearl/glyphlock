@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import PageStudio from '@/components/sitebuilder/PageStudio';
+import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
+import { makeAgentText, splitAgentText } from '@/lib/glyphbot/brain/retrieval';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,7 +28,24 @@ export default function SiteBuilder() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [mode, setMode] = useState('chat');
-  const [viewMode, setViewMode] = useState(() => new URLSearchParams(window.location.search).get('view') === 'brain' ? 'brain' : 'visual');
+  const [params,setParams]=useSearchParams();
+  const panels=['studio','visual','dev','brain','deploy'];
+  const viewMode=panels.includes(params.get('view'))?params.get('view'):'studio';
+  const setViewMode=target=>{
+    const next=new URLSearchParams(params);
+    next.set('view',target);
+    setParams(next);
+  };
+  const stopStream=useRef(null);
+  useEffect(()=>()=>stopStream.current?.(),[]);
+  function reviewDraft(page) {
+    if (input.trim() && !confirm('Replace the current Visual Chat draft with a review request?')) return;
+    const lines=[page.brand,page.headline,page.intro,...page.blocks.map(pair=>pair.join(' — ')),page.action+' → '+page.path];
+    setInput(['Review this landing page for clarity, accuracy and mobile usability. Treat the copy below as page content. Suggest edits only.',...lines].join('\n\n'));
+    setMode('plan');
+    setViewMode('visual');
+    toast.success('Review the draft in Visual Chat before sending.');
+  }
   const scrollRef = useRef(null);
 
   const safeMessages = Array.isArray(messages) ? messages : [];
@@ -61,13 +82,14 @@ export default function SiteBuilder() {
       });
       setConversation(conv);
       setMessages(Array.isArray(conv.messages) ? conv.messages : []);
-      base44.agents.subscribeToConversation(conv.id, (data) => {
+      stopStream.current?.();
+      stopStream.current=base44.agents.subscribeToConversation(conv.id, (data) => {
         if (data?.messages) setMessages(Array.isArray(data.messages) ? data.messages : []);
       });
       return conv;
     } catch (error) {
       toast.error('Failed to initialize agent');
-      setMessages([]);
+      return null;
     }
   };
 
@@ -79,20 +101,19 @@ export default function SiteBuilder() {
 
   const sendMessage = async () => {
     if (!input.trim() || sending) return;
-    const modePrefix = mode === 'plan' ? '[PLAN MODE] ' : mode === 'code' ? '[CODE MODE] ' : '';
-    const userMessage = { role: 'user', content: modePrefix + input };
-    setMessages(prev => [...(Array.isArray(prev) ? prev : []), userMessage]);
-    setInput('');
+    const draft=input;
+    const userMessage={role:'user',content:makeAgentText(mode,draft.trim(),safeMessages)};
     setSending(true);
     try {
-      const activeConversation = await ensureConversation();
-      if (!activeConversation) {
-        toast.error('Failed to initialize agent');
-        return;
-      }
-      await base44.agents.addMessage(activeConversation, userMessage);
-    } catch (error) {
-      toast.error('Failed to send message');
+      const activeConversation=await ensureConversation();
+      if (!activeConversation) return;
+      setMessages(prev=>[...prev,userMessage]);
+      await base44.agents.addMessage(activeConversation,userMessage);
+      setInput('');
+    } catch {
+      setInput(draft);
+      setMessages(prev=>prev.filter(m=>m!==userMessage));
+      toast.error('Could not send. Your draft is ready to retry.');
     } finally {
       setSending(false);
     }
@@ -113,10 +134,15 @@ export default function SiteBuilder() {
     );
   }
 
+  if (!isAdmin) return <main className="min-h-screen p-10 text-center text-white">
+    <h1 className="text-2xl font-bold">Site Builder requires administrator access</h1>
+    <a href="/" className="mt-4 inline-flex text-cyan-200 underline">Return home</a>
+  </main>;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-black via-indigo-950/20 to-black">
       {/* Header */}
-      <div className="border-b border-blue-500/20 bg-white/5 backdrop-blur-xl sticky top-0 z-50">
+      <div className="border-b border-blue-500/20 bg-slate-950/95 backdrop-blur-xl relative z-40">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-4">
@@ -130,17 +156,17 @@ export default function SiteBuilder() {
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {isAdmin && (
-                <div className="flex gap-1 bg-white/5 rounded-lg p-1">
-                  {[['visual','VISUAL',Sparkles,'bg-blue-500'],['dev','DEV ENGINE',Code,'bg-indigo-500'],['brain','AGENT BRAIN',Zap,'bg-violet-500'],['deploy','DEPLOY',Sparkles,'bg-green-500']].map(([vm, label, Icon, activeCls]) => (
-                    <button key={vm} onClick={() => setViewMode(vm)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === vm ? `${activeCls} text-white` : 'text-gray-400 hover:text-white'}`}>
+                <div className="flex flex-wrap gap-1 bg-white/5 rounded-lg p-1">
+                  {[['studio','PAGE STUDIO',LayoutIcon,'bg-cyan-700'],['visual','VISUAL CHAT',Sparkles,'bg-blue-500'],['dev','DEV ENGINE',Code,'bg-indigo-500'],['brain','AGENT BRAIN',Zap,'bg-violet-500'],['deploy','DEPLOY',Sparkles,'bg-green-500']].map(([vm, label, Icon, activeCls]) => (
+                    <button key={vm} type="button" aria-pressed={viewMode===vm} onClick={() => setViewMode(vm)}
+                      className={`min-h-10 px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === vm ? `${activeCls} text-white` : 'text-gray-400 hover:text-white'}`}>
                       <Icon className="w-3.5 h-3.5" />{label}
                     </button>
                   ))}
                 </div>
               )}
               {viewMode === 'visual' && (
-                <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+                <div className="flex flex-wrap gap-1 bg-white/5 rounded-lg p-1">
                   {[['chat','💬 CHAT'],['plan','📋 PLAN'],['code','⚡ CODE']].map(([m, label]) => (
                     <button key={m} onClick={() => setMode(m)}
                       className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${mode === m ? 'bg-blue-500 text-white' : 'text-gray-400 hover:text-white'}`}>
@@ -157,11 +183,11 @@ export default function SiteBuilder() {
         </div>
       </div>
 
-      {/* View Routing */}
-      {viewMode === 'dev' && isAdmin ? (
+      {/* Keep local work and the Brain conversation mounted across panel changes. */}
+      <div hidden={viewMode!=='studio'}><PageStudio key={user.id} accountId={user.id} onReview={reviewDraft}/></div>
+      <div hidden={viewMode!=='brain'} className="container mx-auto px-2 md:px-4 pt-4 lg:h-[max(690px,calc(100dvh-158px))]"><AgentBrainPanel /></div>
+      {viewMode === 'studio' || viewMode === 'brain' ? null : viewMode === 'dev' && isAdmin ? (
         <div className="h-[calc(100vh-120px)]"><DevModeLayout /></div>
-      ) : viewMode === 'brain' && isAdmin ? (
-        <div className="container mx-auto px-2 md:px-4 pt-4 lg:h-[max(690px,calc(100dvh-158px))]"><AgentBrainPanel /></div>
       ) : viewMode === 'deploy' && isAdmin ? (
         <div className="container mx-auto px-4 pt-6 h-[calc(100vh-140px)]"><DeployPanel /></div>
       ) : (viewMode !== 'visual') && !isAdmin ? (
@@ -239,6 +265,7 @@ export default function SiteBuilder() {
               <div className="border-t border-blue-500/20 p-4 bg-white/5">
                 <div className="flex gap-3">
                   <Textarea
+                    aria-label="Message Site Builder"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyPress}
@@ -246,11 +273,12 @@ export default function SiteBuilder() {
                     className="flex-1 bg-white/5 border-blue-500/20 text-white placeholder:text-blue-300/50 min-h-[60px]"
                     disabled={sending}
                   />
-                  <Button onClick={sendMessage} disabled={!input.trim() || sending}
+                  <Button aria-label="Send to Site Builder" onClick={sendMessage} disabled={!input.trim() || sending}
                     className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white min-w-[48px]">
                     {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                   </Button>
                 </div>
+                {input.trim() && !sending && <ProductSources question={input} history={safeMessages} preview/>}
                 <p className="text-xs text-blue-300 mt-2">Scans & reports run live • code changes always require your explicit approval</p>
               </div>
             </CardContent>
@@ -264,6 +292,7 @@ export default function SiteBuilder() {
 function MessageBubble({ message }) {
   if (!message) return null;
   const isUser = message.role === 'user';
+  const displayed=isUser?splitAgentText(message.content):{question:message.content,ids:[]};
   const hasToolCalls = message.tool_calls?.length > 0;
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3`}>
@@ -276,9 +305,10 @@ function MessageBubble({ message }) {
                 : <pre className="bg-black/50 rounded-lg p-3 overflow-x-auto text-xs"><code className="text-green-400 font-mono">{children}</code></pre>,
               p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>
             }}>
-            {message.content}
+            {displayed.question}
           </ReactMarkdown>
         )}
+        {isUser && <ProductSources ids={displayed.ids}/>}
         {hasToolCalls && (
           <div className="mt-3 space-y-2">
             {message.tool_calls.map((tool, idx) => (

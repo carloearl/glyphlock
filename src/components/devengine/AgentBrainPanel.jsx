@@ -24,6 +24,7 @@ export default function AgentBrainPanel() {
   const [savedConversations, setSavedConversations] = useState([]);
   const [showSaved, setShowSaved] = useState(false);
   const [libraryStatus,setLibraryStatus]=useState('idle');
+  const [saveTitle,setSaveTitle]=useState(null);
   const [libraryQuery,setLibraryQuery]=useState('');
   const [removing,setRemoving]=useState(false);
   const listRequest=useRef(0);
@@ -87,13 +88,14 @@ export default function AgentBrainPanel() {
     setUploadedFiles([]);
     setInput('');
     setPlan([]);
+    setSaveTitle(null);
     setShowSaved(false);
   }
 
   async function saveConversation() {
     if (!conversation || savingConversation || sending || restoring || removing) return;
     
-    const title = prompt('Enter conversation title:', `Agent Brain - ${new Date().toLocaleString()}`);
+    const title=saveTitle;
     if (!title?.trim()) return;
 
     setSavingConversation(true);
@@ -111,6 +113,8 @@ export default function AgentBrainPanel() {
       if (!data?.success) throw Error();
       if (data.success) {
         setLibraryQuery('');
+        setSaveTitle(null);
+        setShowSaved(true);
         toast.success('Conversation saved!');
         await loadSavedConversations();
       }
@@ -432,7 +436,7 @@ export default function AgentBrainPanel() {
                   className="min-h-10 border-white/20 bg-white/5 text-white" onClick={newSession}>New</Button>
                 <HoverTooltip content="Save this conversation for later">
                   <Button
-                    onClick={saveConversation}
+                    onClick={()=>{setShowSaved(false);setSaveTitle('Agent Brain · '+new Date().toLocaleDateString());}}
                     aria-label="Save conversation"
                     disabled={savingConversation || restoring || removing || sending || !conversation || safeMessages.length === 0}
                     size="sm"
@@ -445,7 +449,8 @@ export default function AgentBrainPanel() {
                 <HoverTooltip content="Load a saved conversation">
                   <Button
                     aria-label="Saved conversations" aria-expanded={showSaved}
-                    onClick={() => {if(!showSaved){setLibraryQuery('');loadSavedConversations();}setShowSaved(!showSaved);}}
+                    disabled={savingConversation||restoring||removing}
+                    onClick={() => {if(!showSaved){setSaveTitle(null);setLibraryQuery('');loadSavedConversations();}setShowSaved(!showSaved);}}
                     size="sm"
                     variant="outline"
                     className="border-blue-500/50 text-blue-400 hover:bg-blue-500/10 min-h-[40px] min-w-[40px]"
@@ -463,6 +468,15 @@ export default function AgentBrainPanel() {
         </CardHeader>
 
         <CardContent className="p-0 flex-1 flex flex-col overflow-hidden">
+          {saveTitle!==null && <form className="flex flex-wrap items-end gap-2 border-b border-blue-500/20 bg-slate-950 p-3"
+            onSubmit={event=>{event.preventDefault();saveConversation();}}>
+            <label className="min-w-0 flex-1 basis-44 text-xs font-semibold text-blue-100">Conversation title
+              <input autoFocus maxLength={160} disabled={savingConversation} className="mt-1 block min-h-10 w-full rounded-lg bg-white/5 border border-blue-300/40 px-3 py-2 text-base text-white"
+                value={saveTitle} onChange={event=>setSaveTitle(event.target.value)}/>
+            </label>
+            <Button type="submit" disabled={!saveTitle.trim()||savingConversation||sending}>{savingConversation?'Saving…':'Save session'}</Button>
+            <Button type="button" variant="ghost" disabled={savingConversation} onClick={()=>setSaveTitle(null)}>Cancel</Button>
+          </form>}
           {/* Saved Conversations Panel */}
           {showSaved && (
             <div className="border-b border-blue-500/20 bg-white/5 p-4">
