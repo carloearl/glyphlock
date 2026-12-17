@@ -7,7 +7,7 @@ import { retrieve, retrieveForMessages, sourcePrompt, resolveSources, makeAgentT
 test('source IDs are unique and links resolve to application pages', () => {
   assert.equal(new Set(publicSources.map(d=>d.id)).size, publicSources.length);
   for(const d of publicSources) {
-    assert.match(d.path,/^\/[a-zA-Z]*(\?[a-zA-Z]+=[a-zA-Z]+)?(?:#shift(?:-(?:drivers|vip|closeout))?)?$/);
+    assert.match(d.path,/^\/[a-zA-Z]*(\?[a-zA-Z]+=[a-zA-Z]+)?(?:#shift(?:-(?:drivers|vip|closeout|review))?)?$/);
     if (d.path!=='/') assert.ok(existsSync('src/pages'+d.path.split(/[?#]/)[0]+'.jsx'), d.path);
     assert.ok(d.body.length>20 && d.body.length<=550,d.id);
   }
