@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Search, X, Volume2, Square, ArrowUpRight } from 'lucide-react';
 import { resolveSources, retrieve } from '@/lib/glyphbot/brain/retrieval';
 
-const topics=['DCE walkthrough','Drawer shortage','VIP receipt','GlyphCard voices','QR hotspots','PNG steganography','Bitcoin inclusion','Agent Brain','Company'];
+const topics=['DCE walkthrough','Drawer shortage','VIP receipt','GlyphCard voices','QR hotspots','PNG steganography','Bitcoin inclusion','Agent Brain','Company','Founder story'];
 const linkStyle='inline-flex items-center justify-center gap-1.5 px-2.5 min-h-10 rounded-lg text-xs font-semibold border border-white/20 hover:bg-white/10';
 export default function CardGuides({initial,close,voice,draft,go,busy}) {
   const [query,setQuery]=useState(initial || '');
