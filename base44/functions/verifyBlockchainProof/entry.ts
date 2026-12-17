@@ -86,9 +86,22 @@ Deno.serve(async (req) => {
     if (!file && (typeof link !== 'string' || !link.startsWith('https://') || link.length > 2048)) return reject('Supply an exported file or saved legacy URL');
     if (file && new TextEncoder().encode(data.bundle).length > maxBytes) return reject('Bundle too large',413);
     const lookup = file ? { export_hash: await digest(data.bundle) } : { proof_bundle_url:link };
-    const records = await client.entities.BlockchainProofExport.filter(lookup,'-created_date',5);
-    const saved = records.find((r:any) => owns(r,user) &&
-      (file ? r.export_hash === lookup.export_hash : r.proof_bundle_url === link));
+    // Administrators can read many accounts. Several users can have references
+    // to the same file. A page of other owners' rows is not a negative result.
+    // Check both trusted creator fields after reading because email can be hidden.
+    const pageSize = 25;
+    let previousFirst: string | undefined;
+    let saved: any;
+    for (let skip = 0; ; skip += pageSize) {
+      const records = await client.entities.BlockchainProofExport.filter(lookup,'-created_date',pageSize,skip);
+      if (skip && records.length && records[0].id && records[0].id === previousFirst) {
+        return reject('Cannot page through saved references. Try again.',503);
+      }
+      saved = records.find((r:any) => owns(r,user) &&
+        (file ? r.export_hash === lookup.export_hash : r.proof_bundle_url === link));
+      if (saved || records.length < pageSize) break;
+      previousFirst = records[0].id;
+    }
     if (!saved || !validIds(saved.operation_ids) || saved.operation_count !== saved.operation_ids.length)
       return reject('No matching export in this account. Check the file and account.',404);
     const text = file ? data.bundle : await readLegacy(saved.proof_bundle_url).catch(()=>null);
