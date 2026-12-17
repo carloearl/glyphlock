@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import { useLocation } from 'react-router-dom';
 import { DoorOpen, Car, FileSignature, Receipt, ClipboardCheck, RotateCcw, ArrowRight, Download, Check, AlertCircle, ChevronRight } from 'lucide-react';
 import { initialShift, totals, admit, undo, sampleReport, covers, drivers, vip } from './shiftExample';
 import './ShiftWalkthrough.css';
@@ -26,6 +27,7 @@ export default function ShiftWalkthrough() {
   const [index,show]=useState(0);
   const [message,tell]=useState('');
   const top=useRef(null);
+  const location=useLocation();
   const t=totals(shift);
   const price=covers[shift.cover].cents;
   const ready=shift.receipt && !t.remaining && t.difference===0;
@@ -39,7 +41,7 @@ export default function ShiftWalkthrough() {
   };
   useEffect(()=>{
     const follow=()=>{
-      const value=window.location.hash.slice(1).toLowerCase();
+      const value=location.hash.slice(1).toLowerCase();
       if (value==='shift') jump(0);
       else if(value.startsWith('shift-')) {
         const step=tabs.findIndex(([name])=>name.toLowerCase()===value.slice(6));
@@ -47,9 +49,8 @@ export default function ShiftWalkthrough() {
       }
     };
     const frame=requestAnimationFrame(follow);
-    window.addEventListener('hashchange',follow);
-    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',follow);};
-  },[]);
+    return ()=>cancelAnimationFrame(frame);
+  },[location.hash,location.key]);
   const download=()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(sampleReport(shift),null,2)],{type:'application/json'}));
     const a=document.createElement('a');
