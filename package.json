@@ -57,6 +57,7 @@
     "test:employee-payroll": "node --test scripts/test-employee-payroll.mjs",
     "test:payroll-publish": "node --test scripts/test-payroll-publish.mjs scripts/test-owner-transactions-array.mjs scripts/test-payroll-taxes.mjs scripts/test-payroll-stock.mjs scripts/test-payroll-workspace.mjs scripts/test-payroll-hourly.mjs scripts/test-payroll-owner-access.mjs",
     "test:public-search": "node --test scripts/test-public-search.mjs",
+    "test:public-navigation": "node --test scripts/test-public-navigation.mjs src/components/glyphbot-prime/forgeEngine.test.js",
     "test:page-studio": "node --test scripts/test-page-template.mjs",
     "test:dce-walkthrough": "node --test scripts/test-dce-walkthrough.mjs",
     "test:card-chain": "node --test scripts/test-card-and-chain.mjs",
