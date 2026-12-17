@@ -9,14 +9,22 @@ async function digest(value: string) {
   return Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2,'0')).join('');
 }
 
-async function ownedOps(client: any, ids: string[], email: string) {
-  if (!validIds(ids) || !email) return null;
+// The SDK may redact creator email. Require trusted creator metadata even for admins.
+function owns(row:any,user:{id:string,email:string}) {
+  if (!row || !user.id || !user.email) return false;
+  if (row.created_by_id != null && row.created_by_id !== user.id) return false;
+  if (row.created_by != null && row.created_by !== user.email) return false;
+  return row.created_by_id === user.id || row.created_by === user.email;
+}
+
+async function ownedOps(client: any, ids: string[], user:{id:string,email:string}) {
+  if (!validIds(ids) || !user.email) return null;
   const rows = [];
   for (let i = 0; i < ids.length; i += 6) {
     const batch = await Promise.all(ids.slice(i,i+6).map(id =>
       client.entities.BlockchainActivity.get(id).catch(() => null)));
     for (const row of batch) {
-      if (!row || row.id !== ids[rows.length] || row.created_by !== email || row.user_email !== email) return null;
+      if (!row || row.id !== ids[rows.length] || !owns(row,user) || row.user_email !== user.email) return null;
       rows.push(row);
     }
   }
@@ -70,7 +78,7 @@ Deno.serve(async (req) => {
   try {
     const client = createClientFromRequest(req);
     const user = await client.auth.me().catch(() => null);
-    if (!user?.email) return reject('Sign in to check an export',401);
+    if (!user?.id || !user.email) return reject('Sign in to check an export',401);
     if (Number(req.headers.get('content-length')) > 2*maxBytes) return reject('Bundle too large',413);
     const data = await req.json().catch(() => null);
     const file = typeof data?.bundle === 'string' && data.bundle.length > 0;
@@ -78,8 +86,8 @@ Deno.serve(async (req) => {
     if (!file && (typeof link !== 'string' || !link.startsWith('https://') || link.length > 2048)) return reject('Supply an exported file or saved legacy URL');
     if (file && new TextEncoder().encode(data.bundle).length > maxBytes) return reject('Bundle too large',413);
     const lookup = file ? { export_hash: await digest(data.bundle) } : { proof_bundle_url:link };
-    const records = await client.entities.BlockchainProofExport.filter({created_by:user.email,...lookup},'-created_date',5);
-    const saved = records.find((r:any) => r.created_by === user.email &&
+    const records = await client.entities.BlockchainProofExport.filter(lookup,'-created_date',5);
+    const saved = records.find((r:any) => owns(r,user) &&
       (file ? r.export_hash === lookup.export_hash : r.proof_bundle_url === link));
     if (!saved || !validIds(saved.operation_ids) || saved.operation_count !== saved.operation_ids.length)
       return reject('No matching export in this account. Check the file and account.',404);
@@ -94,7 +102,7 @@ Deno.serve(async (req) => {
         !Array.isArray(bundle.operations) || bundle.operation_count !== saved.operation_count ||
         bundle.operations.length !== saved.operation_count || !bundle.operations.every(validOperation) ||
         bundle.operations.some((op:any,i:number)=>op.id!==saved.operation_ids[i])) return reject('Invalid export contents',422);
-    const rows = await ownedOps(client,saved.operation_ids,user.email);
+    const rows = await ownedOps(client,saved.operation_ids,user);
     if (!rows) return reject('A saved operation is unavailable',404);
     const verifications = rows.map((row,i) => {
       const op=bundle.operations[i];
