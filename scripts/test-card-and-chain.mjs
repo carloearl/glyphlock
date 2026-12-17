@@ -25,7 +25,8 @@ function lab() {
   const saved=[];
   const client={auth:{me:async()=>user},entities:{BlockchainActivity:{get:async()=>op},
     BlockchainProofExport:{create:async record=>{const v={...record,id:'bundle',created_by:email};saved.push(v);return v;},
-      filter:async where=>saved.filter(r=>Object.entries(where).every(([k,v])=>r[k]===v))}}};
+      filter:async (where,sort,limit,skip=0)=>saved.filter(r=>Object.entries(where).every(([k,v])=>r[k]===v))
+        .slice(skip,skip+limit)}}};
   return {client,op,user,saved,create:endpoint('exportBlockchainProof',{client}),verify:endpoint('verifyBlockchainProof',{client})};
 }
 test('local export round-trips without raw input and is bound to its account',async()=>{
@@ -63,12 +64,31 @@ test('a saved legacy export can be checked and a changed file fails',async()=>{
   const url='https://base44.app/api/apps/example/files/public/test.json';
   const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bundle))).toString('hex');
   l.saved.push({created_by:l.user.email,operation_ids:[op.id],operation_count:1,export_hash:hash,proof_bundle_url:url});
+  const original=l.saved[0];
+  l.saved.unshift(...Array.from({length:31},(_,index)=>({...original,id:'foreign-'+index,
+    created_by:'other@example.org',export_hash:'b'.repeat(64)})));
   let contents=bundle;
   const verify=endpoint('verifyBlockchainProof',{client:l.client,fetch:async()=>new Response(contents)});
   assert.equal((await verify({proof_bundle_url:url})).all_operations_verified,true);
   contents+=' ';
   assert.equal((await verify({proof_bundle_url:url})).hash_match,false);
 });
+test('matching copies from other accounts cannot hide the administrator’s own export',async()=>{
+  const l=lab();
+  l.user.role='admin';
+  const out=await l.create({operation_ids:[l.op.id]});
+  const own=l.saved[0];
+  delete own.created_by;
+  own.created_by_id=l.user.id;
+  const foreign=Array.from({length:52},(_,index)=>({...own,id:'copy-'+index,created_by_id:'other-'+index}));
+  l.saved.unshift(...foreign);
+  assert.equal((await l.verify(out)).all_operations_verified,true);
+  l.saved.pop();
+  assert.equal((await l.verify(out)).status,404);
+  l.client.entities.BlockchainProofExport.filter=async()=>foreign.slice(0,25);
+  assert.equal((await l.verify(out)).status,503);
+});
+
 test('Bitcoin checks hash the complete header, handle pending and reject invalid IDs',async()=>{
   const root='4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b';
   const hash='000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f';
