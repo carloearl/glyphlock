@@ -101,7 +101,10 @@ export default function GlyphAssistant({ currentPageName = "" }) {
 
   useEffect(() => {
     const onOpen = e => {
-      if (typeof e?.detail?.guide==='string') {
+      if (e?.detail?.panel === 'voice') {
+        setGuideRequest({panel:'voice',query:''});
+        openGlyph();
+      } else if (typeof e?.detail?.guide==='string') {
         setGuideRequest({query:e.detail.guide.slice(0,140)});
         openGlyph();
       } else {

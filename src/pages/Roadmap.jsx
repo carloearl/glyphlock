@@ -18,7 +18,10 @@ const stages = [
     ['venues','Register, contracts and closeout','Connect guest check-in, staff activity, agreements, payouts and end-of-shift reporting.','/NUPSLanding'],
     ['platform','Integration documentation','Review the scope of the Oracle OHIP work and its validation status.','/TechnicalEvidence']
   ]],
-  ['Dec 2026','Delivered','Assistant and verification tools',[
+  ['Dec 2026','Delivered','From the door to closeout',[
+    ['venues','Run a DCE sample shift','Take a cover, adjust a driver payout, inspect a VIP receipt and close a fictional shift. Download the review without touching a live venue.','/DCE#shift'],
+    ['ai','GlyphCard product guides','Find a guide, listen to it or open the exact step in the product. Ask Glyph prepares a draft for you to review.','/FAQ'],
+    ['platform','Page Studio and saved sessions','Administrators can preview landing pages on a phone layout, export HTML and reopen their own saved Agent Brain conversations. Try UI Forge for a public component preview.','/GlyphBotForge'],
     ['ai','Glyph voice and web search','Open the Glyph card to preview six voice profiles or turn on Web to explore public sources.','/'],
     ['platform','Bitcoin and lab proofs','Look up a public transaction, inspect its inclusion proof and compare exported lab files with saved records.','/Blockchain'],
     ['ai','Retrieval-augmented generation','GlyphBot and Agent Brain look up public GlyphLock guides. Expand Matching references before sending to see up to three relevant passages. Private conversations, uploaded files and venue records stay out of the search index.','/GlyphBot']

@@ -26,9 +26,12 @@ export default function AboutCarloPage() {
               "name": "GlyphLock LLC",
               "url": "https://glyphlock.io"
             },
-            "description": "Founder of GlyphLock LLC and creator of NUPS, shaped by firsthand experience in venue operations, identity, transaction evidence, agreements, and accountability.",
-            "url": "https://glyphlock.io/about-carlo",
+            "description": "Founder of GlyphLock LLC and creator of NUPS. Carlo works across venue operations, digital evidence, music, web development and AI-assisted software.",
+            "url": "https://glyphlock.io/AboutCarlo",
             "knowsAbout": [
+              "AI-assisted software development",
+              "Interactive media",
+              "DJ performance",
               "Venue operations",
               "Venue register systems",
               "Evidence recordkeeping",

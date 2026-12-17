@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
+import CardLaunchers from "@/components/glyph/CardLaunchers";
 import SEOHead from "@/components/SEOHead";
 import GlyphBotPrimeCard from "@/components/glyphbot-prime/GlyphBotPrimeCard";
 import {
@@ -473,6 +474,7 @@ Rules:
             </li>
           ))}
         </ul>
+        <CardLaunchers />
         <a
           href="#forge"
           className="mt-5 inline-flex min-h-[44px] items-center rounded-2xl border border-white/10 px-5 text-sm font-bold text-slate-300 transition hover:border-cyan-400/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"

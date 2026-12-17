@@ -282,18 +282,18 @@ export default function Layout({ children, currentPageName }) {
               title: 'Security Tools',
               content: [
                 { 
-                  heading: 'Hash Generator', 
-                  text: 'How to create hash: Navigate to Security Tools → Blockchain tab → find "Hash Generator" section → paste or type your text → select algorithm (SHA-256 recommended) → click "Generate Hash" → hash appears instantly → click "Copy" icon to clipboard. Use cases: Verify file integrity (hash file before/after transfer—if hashes match, file unmodified), Password hashing (never store plain passwords), Digital signatures, Data verification. Supported algorithms: SHA-256 (most secure), SHA-512, MD5 (legacy only), SHA-1 (legacy only).',
-                  tip: 'Use current, supported cryptographic primitives and provider guidance. Avoid deprecated hashes such as MD5 and SHA-1 for new integrity workflows.',
-                  action: 'Try: Blockchain page → Hash Generator → type "hello world" → generate SHA-256 hash → copy result.'
+                  heading: 'Hashing and verification',
+                  text: 'Open Blockchain and choose Hashing. Calculate a SHA-256 digest, then open Verify to compare the same input with that digest.',
+                  tip: 'Keep the original digest in a trusted location. Anyone who can replace both the input and the digest can produce a matching pair.',
+                  action: 'Try changing a single letter in the input. Compare the new result with the original digest.'
                 },
-                { 
-                  heading: 'Record Verification', 
-                  text: 'How to create proof: Blockchain page → "Create Proof" button → enter data to verify (text, file hash, transaction ID) → click "Generate Proof" → blockchain record created with timestamp → download proof bundle (JSON file). How to verify proof: Blockchain page → "Verify Proof" tab → upload proof bundle JSON → click "Verify" → see result (Valid/Invalid/Tampered) with original data and timestamp. Use cases: Prove document existed at specific time (legal evidence), Verify contract wasn\'t altered after signing, Timestamping intellectual property before public disclosure.',
-                  tip: 'Treat generated proofs as traceable record references. Their strength depends on the recorded inputs, anchoring method, retained evidence, and verification procedure.',
-                  action: 'Create proof: Blockchain page → Create tab → paste "Important document hash: abc123" → generate → download proof.json → share with recipient.'
+                {
+                  heading: 'Record Verification',
+                  text: 'Sign in and open Export on the Blockchain page. Create a proof bundle from your saved lab activity and check the export against the saved record.',
+                  tip: 'A match does not establish authorship or a public timestamp. Recheck any results from the older verification tool.',
+                  action: 'For a separate Bitcoin inclusion check, try the sample transaction in the mainnet panel.'
                 },
-                { 
+                {
                   heading: 'Security Operations Center', 
                   text: 'How to access: Navigate to Modules → Security Operations (or Security Tools → SOC Module). What it shows: Real-time threat monitor (live alerts for suspicious activity on your account), Security alerts (failed login attempts, API key misuse, unusual scan patterns), Compliance dashboard (GDPR/HIPAA/SOC2 status), Audit logs (all account actions timestamped). How to set alerts: SOC page → Alert Settings → define rules (e.g., "Alert if >100 API calls/minute") → save → get email when triggered. How to respond to alerts: Click alert → see details → click "Investigate" → GlyphBot provides remediation steps.',
                   tip: 'Enable email alerts for critical events so you\'re notified immediately of security incidents, even when not logged in.',
