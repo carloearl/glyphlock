@@ -206,7 +206,7 @@ export default function ControlBar({
                             }`}
                           >
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm">{isMale ? '♂' : '♀'}</span>
+                              <span aria-hidden="true" className="text-sm">{vp.id.includes('_') ? (isMale ? '♂' : '♀') : '◖'}</span>
                               <span className="truncate">{vp.label.replace(/^[♀♂] /, '')}</span>
                             </div>
                           </button>

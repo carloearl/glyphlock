@@ -1,4 +1,5 @@
 import { CardTools, WebLinks, useCardVoice, findWeb } from './CardTools';
+import CardGuides from './CardGuides';
 import ProductSources from '@/components/glyphlock/bot/ui/ProductSources';
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -66,6 +67,10 @@ const VERIFIED_PAGES = [
   { name: "Trust & Security", path: "/TrustSecurity", about: "how GlyphLock approaches security; no certifications are claimed" },
   { name: "Blockchain", path: "/Blockchain", about: "Check Bitcoin inclusion and saved lab exports" },
   { name: "DCE", path: "/DCE", about: "venue transaction records" },
+  { name: "DCE sample shift", path: "/DCE#shift", about: "practice covers with fictional numbers" },
+  { name: "DCE driver payouts", path: "/DCE#shift-drivers", about: "example referrals and paid drops" },
+  { name: "DCE sample VIP", path: "/DCE#shift-vip", about: "sample receipt exception" },
+  { name: "DCE sample closeout", path: "/DCE#shift-closeout", about: "sample cash variance" },
   { name: "Steganography", path: "/SecureQRStudio?tab=stego", about: "embed and recover QR text in PNG files" },
   { name: "Interactive images", path: "/InteractiveImageStudio", about: "clickable image hotspots" },
   { name: "Roadmap", path: "/Roadmap", about: "what is delivered and what is planned" },
@@ -296,7 +301,7 @@ function Seg({ label, value, options, onChange }) {
   );
 }
 
-export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pageName = "", initialPrompt = "", active = true }) {
+export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pageName = "", initialPrompt = "", guideRequest, active = true }) {
   const navigate = useNavigate();
   const [messages, setMessages] = useState(restoreChat);
   const [input, setInput] = useState("");
@@ -308,6 +313,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
   const [pins, setPins] = useState(restorePins);
   const [toast, setToast] = useState("");
   const [web, setWeb] = useState(false);
+  const [guideQuery,setGuideQuery]=useState('');
   const [autoVoice, setAutoVoice] = useState(false);
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -346,6 +352,22 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
   }, []);
   const voice = useCardVoice(active,say);
   const { speakingId, speak } = voice;
+  const handledGuide=useRef(null);
+  useEffect(()=>{
+    if (!active || !guideRequest || handledGuide.current===guideRequest) return;
+    handledGuide.current=guideRequest;
+    voice.stop();
+    setGuideQuery(guideRequest.query);
+    setSheet('guides');
+  },[guideRequest,active,voice.stop]);
+  const closeGuides=()=>{voice.stop();setSheet(null);};
+  const draftGuide=value=>{
+    const updated=input.trim() && value!==input.trim() ? input.trim()+' '+value : value;
+    closeGuides();
+    setWeb(false);
+    setInput(updated);
+    requestAnimationFrame(()=>inputRef.current?.focus());
+  };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // PH 09 MEMORY: keep the chat for this visit once it is unlocked; otherwise keep nothing.
@@ -780,7 +802,11 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
             })}
           </div>
         )}
-        <CardTools voice={voice} web={web} setWeb={setWeb} busy={busy} open={sheet==='voice'}
+        <CardTools guides={<button type="button" aria-label="Product guides" aria-expanded={sheet==='guides'}
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-2 py-2 hover:bg-white/10"
+          onClick={()=>{voice.stop();setGuideQuery(input.trim().slice(0,140) || (/^\/dce\/?$/i.test(pagePath)?'DCE walkthrough':''));setSheet('guides');}}>
+          <BookOpen size={14} aria-hidden/> Guides
+        </button>} voice={voice} web={web} setWeb={setWeb} busy={busy} open={sheet==='voice'}
           toggle={()=>{voice.stop();setSheet(sheet==='voice'?null:'voice');}} />
         {can("voice") && <button type="button" aria-pressed={autoVoice} className={'gcd-tool mb-1 '+(autoVoice?'on':'')} onClick={()=>{voice.stop();setAutoVoice(!autoVoice);}}><Volume2/>AUTO READ {autoVoice?'ON':'OFF'}</button>}
         <form className="gcd-in flex items-center gap-1 pl-4 pr-1 py-1" onSubmit={onSubmit}>
@@ -814,7 +840,9 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
         <p className="mt-1.5 text-center text-[9px] tracking-[.14em] text-[color:var(--dim)]">AI VOICE · NO ACCOUNT OR PAYMENT ACCESS</p>
       </footer>
 
-      {sheet && sheet!=="voice" && (
+      {sheet==='guides' && <CardGuides key={guideQuery} voice={voice} initial={guideQuery} close={closeGuides} draft={draftGuide} busy={busy}
+        go={path=>{closeGuides();navigate(path);onClose?.();}} />}
+      {sheet && sheet!=="voice" && sheet!=="guides" && (
         <div className="gcd-sheet" role="dialog" aria-label={sheet === "map" ? "Phase map" : "Pinned answers"}>
           <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
             <div>

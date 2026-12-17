@@ -40,6 +40,8 @@ function rank(query) {
   if (!unique.length) return [];
   if (unique.length===1 && unique[0]==='glyphlock') return ['overview'];
   if (unique.includes('rag') || (unique.includes('retrieval') && unique.includes('augmented'))) return ['retrieval'];
+  if (unique.length===1 && unique[0]==='company') return ['company'];
+  if (unique.length===1 && unique[0]==='dce') return ['contracts'];
   if (unique.length===1 && unique[0]==='qr') return ['qr-create'];
   if (unique.length===1 && unique[0]==='stego') return ['png'];
   if (unique.length===1 && ['support','contact'].includes(unique[0])) return ['contact'];
@@ -49,6 +51,8 @@ function rank(query) {
   const terms = unique.length>1 ? unique.filter(w=>w!=='glyphlock') : unique;
   const ranked = [];
   for (const doc of index) {
+    // Keep fictional walkthrough figures out of general questions about a real DCE account.
+    if (doc.source.path.startsWith('/DCE#shift') && !terms.some(t=>!['dce','receipt','shift','owner','staff'].includes(t) && doc.keywords.includes(t))) continue;
     // Specialized QR guides must match a task, not just "QR".
     if (doc.source.id==='map-qr-studio' && !terms.includes('qr') && !terms.includes('payload')) continue;
     if (doc.source.id==='qr-analytics' && !terms.some(t=>['analytic','statistic','tracking'].includes(t))) continue;
@@ -71,6 +75,7 @@ function rank(query) {
     if (terms.includes('qr') && matches===1 && doc.terms.has('qr') && doc.source.path!=='/SecureQRStudio') continue;
     if (doc.source.id==='qr-design' && terms.includes('qr') && terms.includes('scan')) score+=8;
     if (doc.source.id==='qr-create' && terms.includes('qr')) score+=2;
+    if (doc.source.id==='walkthrough' && terms.some(t=>['walkthrough','demo','demonstration','rehearsal'].includes(t))) score+=12;
     if (!doc.source.id.startsWith('map-')) score *= 1.12;
     if (doc.title.length && doc.title.every(term=>terms.includes(term))) score+=3;
     if (score>1.3) ranked.push({source:doc.source,score});
