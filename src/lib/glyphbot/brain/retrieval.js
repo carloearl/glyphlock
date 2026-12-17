@@ -89,7 +89,7 @@ function rank(query) {
   return results;
 }
 
-const prefix = /^\[(EXPLAIN|BUILD|REFACTOR|DEBUG|REVIEW|SCAN|REPORT|PLAN|AUDIT|DESIGN|ANALYZE|RESEARCH) MODE\] /;
+const prefix = /^\[(CHAT|CODE|EXPLAIN|BUILD|REFACTOR|DEBUG|REVIEW|SCAN|REPORT|PLAN|AUDIT|DESIGN|ANALYZE|RESEARCH) MODE\] /;
 const marker = '\n\n[GLYPHLOCK REFERENCES v1 ';
 const messageText = m => typeof m?.content==='string' ? m.content : typeof m?.text==='string' ? m.text : '';
 
