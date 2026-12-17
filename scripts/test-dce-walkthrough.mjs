@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialShift, totals, admit, undo, sampleReport, covers } from '../src/components/dce/shiftExample.js';
+import { ownerSheet } from '../src/components/dce/ownerSheet.js';
+import { initialShift, ownerExample, totals, admit, undo, sampleReport, covers } from '../src/components/dce/shiftExample.js';
 
 test('the illustrative drawer has a reproducible starting position',()=>{
   const s=initialShift(), t=totals(s);
@@ -35,4 +36,27 @@ test('sample payouts and VIP evidence can change independently of door revenue',
   assert.equal(missing.review.vipReceiptShown,false);
   assert.deepEqual(missing.drawer,report.drawer);
   assert.equal(totals(start).remaining,3000);
+});
+
+test('the short drawer case has three independent review actions and no input markup',()=>{
+  const sample = ownerExample();
+  const t = totals(sample);
+  assert.deepEqual([t.expected,t.counted,t.difference,t.remaining],[147500,145500,-2000,3000]);
+  const sheet = ownerSheet(sample);
+  for (const item of ['Sample data','$20.00 short','$30.00 pending','VIP-026','Receipt missing','$1,935.00','$1,475.00','$1,455.00']) assert.ok(sheet.includes(item),item);
+  assert.equal((sheet.match(/<li>/g)||[]).length,3);
+  assert.doesNotMatch(sheet, /<script|<iframe|https?:/i);
+  const invalid = ownerSheet({...sample,count:'<img src=x>'});
+  assert.doesNotMatch(invalid, /<img/);
+  assert.match(invalid,/Count needed/);
+});
+test('the owner report follows edits and distinguishes an overage from a matching count',()=>{
+  const s={...ownerExample(),paid:[true,true],receipt:true,count:'1445.00'};
+  const balanced=ownerSheet(s);
+  assert.match(balanced,/Sample reconciled/);
+  assert.doesNotMatch(balanced,/short|pending|missing/);
+  assert.match(ownerSheet({...s,count:'1445.25'}),/\$0.25 over/);
+  const card=admit({...s,cover:0,tender:'card'});
+  const sheet=ownerSheet(card);
+  assert.ok(sheet.includes('$1,965.00') && sheet.includes('$1,445.00'));
 });
