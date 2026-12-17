@@ -14,108 +14,74 @@ export default function Solutions() {
     {
       industry: "Hospitality & Entertainment",
       icon: Building2,
-      description: "Transaction verification module – protocol-governed payment processing restricted to credentialed venues.",
-      features: [
-        "NUPS Portal System with VIP room tracking",
-        "Entertainer management and contracts",
-        "Customer loyalty programs",
-        "Secure payment processing with blockchain verification",
-        "Real-time transaction monitoring",
-        "Z-report generation and reconciliation"
-      ],
-      cta: "Explore NUPS Portal",
-      page: "NUPSLogin",
-      color: "emerald"
+      description: "The night ends $20 short. Trace each cover, driver payout and receipt to the drawer.",
+      features: ["Run a fictional shift", "Review a missing receipt", "Compare expected and counted cash"],
+      cta: "Run a sample shift",
+      page: "DCE#shift"
     },
     {
-      industry: "Healthcare",
-      icon: Heart,
-      description: "HIPAA verification module – system-enforced data protection with cryptographic audit governance.",
-      features: [
-        "HIPAA-aligned data-protection controls",
-        "Patient data protection with steganography",
-        "Secure medical record storage",
-        "Audit logging and compliance reporting",
-        "Multi-factor authentication",
-        "Documented encryption and migration planning"
-      ],
-      cta: "Healthcare Security",
-      page: "SecurityOperationsCenter",
-      color: "red"
-    },
-    {
-      industry: "Financial Services",
-      icon: Lock,
-      description: "PCI DSS verification module – protocol-enforced transaction integrity with credentialed access control.",
-      features: [
-        "PCI DSS-aligned transaction controls",
-        "Real-time fraud detection",
-        "Blockchain transaction verification",
-        "Multi-signature authentication",
-        "Regulatory compliance automation",
-        "Secure API integration"
-      ],
-      cta: "Financial Security",
-      page: "Blockchain",
-      color: "blue"
+      industry: "Music & Live Events",
+      icon: Music2,
+      description: "A guest sees a flyer on a phone. Make the lineup, tickets and venue address independently tappable.",
+      features: ["Start with a sample image", "Add a destination to each hotspot", "Test the guest experience"],
+      cta: "Try a hotspot",
+      page: "InteractiveImageStudio"
     },
     {
       industry: "Retail & E-commerce",
       icon: ShoppingBag,
-      description: "Transaction verification module – system-enforced checkout integrity restricted to provisioned merchants.",
-      features: [
-        "Secure payment gateway integration",
-        "Customer data encryption",
-        "Inventory tracking with blockchain",
-        "Loyalty program management",
-        "Fraud detection and prevention",
-        "Multi-location support"
-      ],
-      cta: "Retail Solutions",
-      page: "SecurityTools",
-      color: "violet"
+      description: "A printed tag has to point to the right item long after it leaves the store.",
+      features: ["Choose a destination", "Style a scannable code", "Verify the link after printing"],
+      cta: "Make a QR code",
+      page: "SecureQRStudio"
     },
     {
       industry: "Technology & Software",
       icon: Code,
-      description: "IP verification module – protocol-governed asset protection with cryptographic provenance enforcement.",
-      features: [
-        "IP protection with Master Covenant",
-        "Secure code repository integration",
-        "AI model protection",
-        "Automated security scanning",
-        "GlyphBot AI development assistant",
-        "Vulnerability detection"
-      ],
-      cta: "Tech Security",
-      page: "GlyphBot",
-      color: "cyan"
+      description: "Compare a working interface with the idea that inspired it before your team commits to a build.",
+      features: ["Choose a component", "Adjust the design", "Review its preview and code"],
+      cta: "Open UI Forge",
+      page: "GlyphBotForge"
+    },
+    {
+      industry: "Financial Services",
+      icon: Lock,
+      description: "A venue needs to distinguish a payment from a change in stored value when reviewing its totals.",
+      features: ["Identify the original event", "Separate tender and balance changes", "Review the proposed integration scope"],
+      cta: "Explore financial workflows",
+      page: "GlyphLockFinancial"
+    },
+    {
+      industry: "Media & Publishing",
+      icon: Globe,
+      description: "An editor needs a reference for a product detail before putting it in a guide.",
+      features: ["Ask GlyphBot a product question", "Open the matching references", "Check the source before publishing"],
+      cta: "Ask GlyphBot",
+      page: "GlyphBot"
+    },
+    {
+      industry: "Healthcare",
+      icon: Heart,
+      description: "Planning example for a clinic that wants quicker access to public visitor information. Keep patient records outside the prototype.",
+      features: ["Choose a public information page", "Agree who approves updates", "Review privacy requirements with the clinic"],
+      cta: "Discuss a visitor guide",
+      page: "Consultation"
     },
     {
       industry: "Enterprise & Government",
-      icon: Globe,
-      description: "Security operations module – system-enforced threat monitoring with credentialed command authority.",
-      features: [
-        "24/7 security operations center",
-        "Threat intelligence monitoring",
-        "Compliance automation (SOC 2, ISO 27001)",
-        "Incident response management",
-        "Custom security policies",
-        "Dedicated account management"
-      ],
-      cta: "Enterprise SOC",
-      page: "SecurityOperationsCenter",
-      color: "orange"
+      icon: Shield,
+      description: "Planning example for a records team evaluating a new approval process with sample documents.",
+      features: ["Identify record owners", "Agree on access and retention", "Validate requirements before deployment"],
+      cta: "Discuss a records project",
+      page: "Consultation"
     }
   ];
 
   const benefits = [
-    "Documented encryption controls and future migration planning",
-    "AI-powered threat detection with real-time monitoring",
-    "Blockchain verification for transaction immutability",
-    "Multi-layer security combining cryptography and legal frameworks",
-    "Control mapping for SOC 2, GDPR, ISO 27001, PCI DSS, and HIPAA readiness",
-    "24/7 enterprise support with dedicated account managers"
+    "A prototype puts the idea in front of the person who will use it.",
+    "A shared library lets us reuse familiar controls across industries.",
+    "Each team sets its own permissions, review steps and acceptance tests.",
+    "A sample shift or mock document lets us test mistakes before handling real records."
   ];
 
   return (

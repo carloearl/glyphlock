@@ -26,116 +26,94 @@ export default function Services() {
 
   const services = [
     {
-      id: "qr-identity",
-      icon: QrCode,
-      title: "QR Identity Studio",
-      description: "Visual identity layer – embed verified metadata into scannable assets across your creative ecosystem.",
-      features: [
-        "QR-based identity for every asset",
-        "Steganographic data embedding",
-        "Multi-slot credentialed payloads",
-        "Blockchain timestamping",
-        "Custom branding and design",
-        "Cross-platform verification"
-      ],
-      page: "SecureQRStudio",
-      color: "blue"
-    },
-    {
-      id: "glyphbot-ai",
-      icon: Brain,
-      title: "GlyphBot Builder AI",
-      description: "AI assistant for site audits, architecture analysis, and ecosystem design guidance.",
-      features: [
-        "Site architecture analysis",
-        "Code quality audits",
-        "Automated optimization suggestions",
-        "Knowledge synthesis and documentation",
-        "Natural language builder consultations",
-        "WhatsApp integration",
-        "Multiple AI personas for specialized tasks"
-      ],
-      page: "GlyphBot",
-      color: "violet"
+      id: "dce",
+      icon: FileCheck,
+      title: "DCE · Owner walkthrough",
+      description: "Follow one sample night from the first cover to a $20 drawer shortage. Change the numbers and check what happens at closeout.",
+      features: ["Five connected stations", "Editable cover prices", "Receipt review", "Downloadable sample report"],
+      page: "DCE#shift",
+      cta: "Run a sample shift"
     },
     {
       id: "nups-commerce",
       icon: ShoppingCart,
-      title: "NUPS Commerce Infrastructure",
-      description: "Covenant-backed commerce platform with verified transactions and ownership trails.",
-      features: [
-        "Real-time inventory with blockchain sync",
-        "Customer loyalty with verified rewards",
-        "VIP access management",
-        "Contract automation with Covenant proof",
-        "Multi-location ecosystem support",
-        "Automated reconciliation reports",
-        "Marketing with verified attribution",
-        "AI-powered recommendations"
-      ],
-      page: "NUPSLogin",
-      color: "emerald"
+      title: "NUPS · Venue operations",
+      description: "Give the door, floor and back office a shared view of the night, with access tailored to each job.",
+      features: ["Door and register", "Driver referrals", "VIP activity", "Shift reports"],
+      page: "NUPSLanding",
+      cta: "See venue operations"
     },
-
+    {
+      id: "glyphbot-ai",
+      icon: Brain,
+      title: "GlyphBot + GlyphCard",
+      description: "Ask a question and follow the references back to the product. Use the floating card to listen or look beyond the site.",
+      features: ["Product guides", "Six voice profiles", "Optional web search", "Source links"],
+      page: "GlyphBot",
+      cta: "Ask GlyphBot"
+    },
+    {
+      id: "qr-identity",
+      icon: QrCode,
+      title: "QR Identity Studio",
+      description: "Build a code for a destination, contact or event. Try hiding and recovering text in an original PNG.",
+      features: ["Nine QR formats", "Design preview", "PNG steganography", "Decode and inspect"],
+      page: "SecureQRStudio",
+      cta: "Open QR Studio"
+    },
+    {
+      id: "interactive",
+      icon: Eye,
+      title: "Interactive images",
+      description: "Turn a floor plan or event poster into a set of touch targets. Try the sample before uploading artwork.",
+      features: ["Sample floor plan", "Custom hotspots", "Action settings", "Interactive preview"],
+      page: "InteractiveImageStudio",
+      cta: "Try an interactive image"
+    },
     {
       id: "site-builder",
-      icon: Shield,
-      title: "AI Site Building Engine",
-      description: "Build verified web ecosystems with AI-powered architecture, design, and deployment tools.",
-      features: [
-        "AI-powered site generation",
-        "Component library access",
-        "Real-time collaboration",
-        "Automated optimization",
-        "SEO and performance audits",
-        "Master Covenant integration",
-        "Open source extensibility"
-      ],
-      page: "SiteBuilder",
-      color: "red"
+      icon: Globe,
+      title: "Site Builder + UI Forge",
+      description: "Try a component in UI Forge. Our team uses the administrator studio to draft a page, check its mobile layout and export HTML.",
+      features: ["Component previews", "Page templates", "Phone layouts", "HTML export"],
+      page: "GlyphBotForge",
+      cta: "Try UI Forge"
     },
     {
       id: "blockchain-authorship",
       icon: Database,
-      title: "Blockchain Authorship Proof",
-      description: "Immutable timestamping – lock creative work to verifiable on-chain records with Master Covenant architecture.",
-      features: [
-        "Immutable creation timestamps",
-        "Smart contract authorship",
-        "Cryptographic ownership proof",
-        "Full audit trail generation",
-        "Tamper-evident asset registry",
-        "Multi-signature verification"
-      ],
+      title: "Bitcoin + lab records",
+      description: "Check a Bitcoin transaction against a block. Separately, compare a private lab export with its saved record. A match alone cannot establish ownership.",
+      features: ["Mainnet lookup", "Block details", "Inclusion path", "Signed-in export checks"],
       page: "Blockchain",
-      color: "cyan"
+      cta: "Inspect a transaction"
     }
   ];
 
   const industries = [
     {
       name: "Creators & Artists",
-      description: "Protect creative work with verifiable authorship, QR-linked portfolios, and Covenant-backed ownership proof."
+      description: "Give listeners a poster with separate hotspots for tickets, directions and a music preview."
     },
     {
       name: "Web Agencies & Builders",
-      description: "Build verified client sites with AI infrastructure, covenant contracts, and blockchain-anchored deliverables."
+      description: "Test a call to action on a phone and hand the client an HTML draft for review."
     },
     {
       name: "Technology & Platforms",
-      description: "Extend your platform with GlyphLock's open framework for identity, verification, and creative infrastructure."
+      description: "Map who can read each record, who can change it and where a failed handoff appears."
     },
     {
       name: "Commerce & Hospitality",
-      description: "Verified transactions, customer identity, and covenant-backed contracts for trust at scale."
+      description: "Tie a question about a charge back to the signed agreement, staff action and receipt."
     },
     {
       name: "Education & Publishing",
-      description: "Protect intellectual property with Master Covenant authorship and immutable creative records."
+      description: "Link a printed guide to a current lesson and test its QR code on the finished page."
     },
     {
       name: "Enterprise & Government",
-      description: "Custom ecosystem architecture with compliance-ready verification and open source auditability."
+      description: "Scope a records project with its owners and reviewers before connecting any systems."
     }
   ];
 
