@@ -27,6 +27,7 @@ test('relevant product and task passages rank first', () => {
     ['Company','/About'],
     ['How does the DCE demo work?','/DCE#shift'],
     ['DCE walkthrough','/DCE#shift'],
+    ['DCE owner report','/DCE#shift-review'],
     ['DCE drawer shortage','/DCE#shift-closeout'],
     ['DCE VIP receipt','/DCE#shift-vip'],
     ['DCE driver payout','/DCE#shift-drivers'],
