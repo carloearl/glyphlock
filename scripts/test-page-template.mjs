@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { visualDraft, sendVisualDraft } from '../src/components/sitebuilder/visualDraft.js';
 import assert from 'node:assert/strict';
 import { newPage, issues, layouts, palettes, validPage, renderPage, moveSection } from '../src/components/sitebuilder/pageTemplate.js';
 
@@ -33,4 +34,25 @@ test('user text cannot add markup and destination and theme must be from the sup
   assert.ok(!html.includes('<strong>title'));
   for(const patch of [{path:'https://example.org'}, {path:['/About']},{theme:'unknown'},{theme:'constructor'},{brand:'x'.repeat(61)}])
     assert.throws(()=>renderPage({...page,...patch}));
+});
+
+test('a pending Visual Chat send clears only its own draft and never overwrites a replacement', async () => {
+  for (const failed of [false,true]) {
+    for (const replacement of [null, 'review the new page', 'prior draft']) {
+      const original = visualDraft('prior draft');
+      let current = original;
+      let finish;
+      const network = new Promise((resolve, reject) => {
+        finish = () => failed ? reject(new Error('send failed')) : resolve();
+      });
+      const result = sendVisualDraft(original, () => network, update => { current = update(current); });
+      if (replacement !== null) current = visualDraft(replacement);
+      const before = current;
+      finish();
+      if (failed) await assert.rejects(result, /send failed/);
+      else await result;
+      if (failed || replacement !== null) assert.equal(current, before);
+      else assert.equal(current.text, '');
+    }
+  }
 });

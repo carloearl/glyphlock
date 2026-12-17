@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ReactMarkdown from 'react-markdown';
+import { visualDraft, sendVisualDraft } from '@/components/sitebuilder/visualDraft';
 import remarkGfm from 'remark-gfm';
 import DevModeLayout from '@/components/devengine/DevModeLayout';
 import AgentBrainPanel from '@/components/devengine/AgentBrainPanel';
@@ -26,7 +27,9 @@ export default function SiteBuilder() {
   const [loading, setLoading] = useState(true);
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState('');
+  const [composer, setComposer] = useState(() => visualDraft());
+  const input = composer.text;
+  const setInput = text => setComposer(visualDraft(text));
   const [sending, setSending] = useState(false);
   const [mode, setMode] = useState('chat');
   const [params,setParams]=useSearchParams();
@@ -109,12 +112,10 @@ export default function SiteBuilder() {
       const activeConversation=await ensureConversation();
       if (!activeConversation) return;
       setMessages(prev=>[...prev,userMessage]);
-      await base44.agents.addMessage(activeConversation,userMessage);
-      setInput('');
+      await sendVisualDraft(composer, () => base44.agents.addMessage(activeConversation,userMessage), setComposer);
     } catch {
-      setInput(draft);
       setMessages(prev=>prev.filter(m=>m!==userMessage));
-      toast.error('Could not send. Your draft is ready to retry.');
+      toast.error('Could not send the message. Your current draft is unchanged.');
     } finally {
       setSending(false);
     }
