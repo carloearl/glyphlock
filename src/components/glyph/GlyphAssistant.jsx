@@ -81,6 +81,7 @@ export default function GlyphAssistant({ currentPageName = "" }) {
   const [mounted, setMounted] = useState(false);
   const [hello, setHello] = useState(false);
   const [hover, setHover] = useState(false);
+  const [guideRequest,setGuideRequest]=useState(null);
   const [prompt, setPrompt] = useState("");
   const [session, setSession] = useState(0);
   const [phase, setPhase] = useState(0);
@@ -99,7 +100,15 @@ export default function GlyphAssistant({ currentPageName = "" }) {
   }, []);
 
   useEffect(() => {
-    const onOpen = (e) => openGlyph(e?.detail?.prompt || "");
+    const onOpen = e => {
+      if (typeof e?.detail?.guide==='string') {
+        setGuideRequest({query:e.detail.guide.slice(0,140)});
+        openGlyph();
+      } else {
+        setGuideRequest(null);
+        openGlyph(e?.detail?.prompt || "");
+      }
+    };
     window.addEventListener("glyph:open", onOpen);
     return () => window.removeEventListener("glyph:open", onOpen);
   }, [openGlyph]);
@@ -245,6 +254,7 @@ export default function GlyphAssistant({ currentPageName = "" }) {
               pagePath={location.pathname}
               pageName={currentPageName}
               initialPrompt={prompt}
+              guideRequest={guideRequest}
               active={open}
             />
           </motion.div>

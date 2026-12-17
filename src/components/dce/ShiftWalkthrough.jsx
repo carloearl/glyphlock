@@ -185,7 +185,9 @@ export default function ShiftWalkthrough() {
         <div className="shift-slip" aria-live="polite">{right[index]}</div>
       </div>
       <div className="shift-footer">
-        <span>Practice only · Changes reset on reload</span>
+        <button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('glyph:open',{detail:{
+          guide:['DCE walkthrough','DCE driver payout','DCE VIP receipt','DCE drawer shortage','DCE sample shift'][index]
+        }}))}>Ask Glyph</button>
         <button type="button" onClick={()=>jump((index+1)%tabs.length)}>{index===4?'Back to door':'Next · '+tabs[index+1][0]}<ArrowRight size={16}/></button>
       </div>
     </div>

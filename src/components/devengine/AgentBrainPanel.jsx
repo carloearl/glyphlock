@@ -23,6 +23,11 @@ export default function AgentBrainPanel() {
   const [uploading, setUploading] = useState(false);
   const [savedConversations, setSavedConversations] = useState([]);
   const [showSaved, setShowSaved] = useState(false);
+  const [libraryStatus,setLibraryStatus]=useState('idle');
+  const [libraryQuery,setLibraryQuery]=useState('');
+  const [removing,setRemoving]=useState(false);
+  const listRequest=useRef(0);
+  const matches=savedConversations.filter(c=>[c.title,c.mode_subtype].join(' ').toLowerCase().includes(libraryQuery.trim().toLowerCase()));
   const [savingConversation, setSavingConversation] = useState(false);
   const [generatedCode, setGeneratedCode] = useState(null);
   const [isExecuting, setIsExecuting] = useState(false);
@@ -53,25 +58,49 @@ export default function AgentBrainPanel() {
   const safeMessages = Array.isArray(messages) ? messages : [];
   const safePlan = Array.isArray(plan) ? plan : [];
 
-  useEffect(() => {
-    loadSavedConversations();
-  }, []);
+  useEffect(()=>()=>{listRequest.current++;},[]);
 
   async function loadSavedConversations() {
-    setSavedConversations([]);
+    const request=++listRequest.current;
+    setLibraryStatus('loading');
+    try {
+      const {data}=await base44.functions.invoke('conversationList',{agent_name:'siteBuilder',mode:'brain',summary:true});
+      if (!data?.success || !Array.isArray(data.conversations)) throw Error();
+      if (request!==listRequest.current) return;
+      setSavedConversations(data.conversations.filter(c=>c?.id && c.agent_name==='siteBuilder' && c.mode==='brain'));
+      setLibraryStatus('ready');
+    } catch {
+      if (request!==listRequest.current) return;
+      setLibraryStatus('error');
+    }
+  }
+
+  function newSession() {
+    if (sending||restoring||removing||savingConversation||uploading) return;
+    if ((input.trim() || uploadedFiles.length || safeMessages.length) &&
+      !confirm('Start a fresh session? Save the current conversation first if you want to reopen it. The current draft will be cleared.')) return;
+    activeId.current=null;
+    subscriptionRef.current?.();
+    subscriptionRef.current=null;
+    setConversation(null);
+    setMessages([]);
+    setUploadedFiles([]);
+    setInput('');
+    setPlan([]);
+    setShowSaved(false);
   }
 
   async function saveConversation() {
-    if (!conversation) return;
+    if (!conversation || savingConversation || sending || restoring || removing) return;
     
     const title = prompt('Enter conversation title:', `Agent Brain - ${new Date().toLocaleString()}`);
-    if (!title) return;
+    if (!title?.trim()) return;
 
     setSavingConversation(true);
     try {
       const { data } = await base44.functions.invoke('conversationSave', {
         conversation_id: conversation.id,
-        title,
+        title:title.trim().slice(0,160),
         agent_name: 'siteBuilder',
         mode: 'brain',
         mode_subtype: mode,
@@ -79,7 +108,9 @@ export default function AgentBrainPanel() {
         metadata: { mode }
       });
       
+      if (!data?.success) throw Error();
       if (data.success) {
+        setLibraryQuery('');
         toast.success('Conversation saved!');
         await loadSavedConversations();
       }
@@ -92,7 +123,8 @@ export default function AgentBrainPanel() {
   }
 
   async function loadConversation(storageId) {
-    if (sending || restoring || uploading) return;
+    if (sending || restoring || uploading || removing || savingConversation) return;
+    if ((input.trim() || uploadedFiles.length) && !confirm('Open this conversation and clear the current draft and attachments?')) return;
     setRestoring(true);
     try {
       const { data } = await base44.functions.invoke('conversationLoad', { storage_id: storageId });
@@ -101,7 +133,8 @@ export default function AgentBrainPanel() {
       const current = await base44.agents.getConversation(saved.conversation_id);
       if (!current || current.id !== saved.conversation_id || current.agent_name !== 'siteBuilder') throw new Error();
       connect(current);
-      setMode(saved.mode_subtype || 'build');
+      setPlan([]);
+      setMode(['build','debug','refactor','explain'].includes(saved.mode_subtype)?saved.mode_subtype:'build');
       setUploadedFiles([]);
       setInput('');
       setShowSaved(false);
@@ -114,18 +147,21 @@ export default function AgentBrainPanel() {
   }
 
   async function deleteConversation(storageId) {
-    if (!confirm('Delete this conversation?')) return;
+    if (sending || restoring || uploading || removing || savingConversation) return;
+    if (!confirm('Remove this saved copy from your conversation list?')) return;
+    setRemoving(true);
     
     try {
       const { data } = await base44.functions.invoke('conversationDelete', { storage_id: storageId });
+      if (!data?.success) throw Error();
       if (data.success) {
-        toast.success('Conversation deleted');
+        toast.success('Saved copy removed');
         await loadSavedConversations();
       }
     } catch (error) {
       console.error('Delete failed:', error);
       toast.error('Failed to delete conversation');
-    }
+    } finally {setRemoving(false);}
   }
 
   useEffect(() => {
@@ -301,9 +337,9 @@ export default function AgentBrainPanel() {
   const modeConfig = getModeConfig();
 
   return (
-    <div className="h-full flex flex-col md:flex-row gap-3 md:gap-4 p-3 md:p-4 overflow-hidden">
+    <div className="flex flex-col gap-3 p-1 pb-6 lg:h-full lg:flex-row lg:gap-4 lg:p-4 lg:overflow-hidden">
       {/* Left: Mode Selector & Plan */}
-      <div className="w-full md:w-80 flex flex-col gap-3 md:gap-4 flex-shrink-0">
+      <div className="w-full lg:w-72 flex flex-col gap-3 md:gap-4 flex-shrink-0 lg:overflow-auto">
         {/* Mode Selector */}
         <Card className="bg-white/5 border-blue-500/20">
           <CardHeader className="pb-3 border-b border-blue-500/20">
@@ -312,7 +348,7 @@ export default function AgentBrainPanel() {
               Agent Mode
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 md:grid-cols-1 gap-2 pt-3">
+          <CardContent className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2 pt-3">
             {['explain', 'build', 'refactor', 'debug'].map(m => {
               const config = {
                 explain: { color: 'bg-cyan-500', icon: '💡', tooltip: 'Ask questions and get analysis' },
@@ -376,10 +412,10 @@ export default function AgentBrainPanel() {
       </div>
 
       {/* Right: Chat Interface */}
-      <Card className="flex-1 bg-white/5 border-blue-500/20 flex flex-col overflow-hidden">
+      <Card className="min-w-0 h-[85dvh] min-h-[660px] lg:min-h-0 lg:h-full lg:flex-1 bg-white/5 border-blue-500/20 flex flex-col overflow-hidden">
         <CardHeader className="border-b border-blue-500/20 flex-shrink-0">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-white flex items-center gap-2 md:gap-3">
                 <div className={`w-10 h-10 md:w-12 md:h-12 rounded-lg ${modeConfig.color}/30 flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.3)]`}>
                   <BrainCircuit className="w-5 h-5 md:w-6 md:h-6 text-white" />
@@ -392,10 +428,13 @@ export default function AgentBrainPanel() {
                 </div>
               </CardTitle>
               <div className="flex items-center gap-2">
+                <Button type="button" size="sm" variant="outline" disabled={sending||restoring||savingConversation||uploading||removing}
+                  className="min-h-10 border-white/20 bg-white/5 text-white" onClick={newSession}>New</Button>
                 <HoverTooltip content="Save this conversation for later">
                   <Button
                     onClick={saveConversation}
-                    disabled={savingConversation || safeMessages.length === 0}
+                    aria-label="Save conversation"
+                    disabled={savingConversation || restoring || removing || sending || !conversation || safeMessages.length === 0}
                     size="sm"
                     variant="outline"
                     className="border-green-500/50 text-green-400 hover:bg-green-500/10 min-h-[40px] min-w-[40px]"
@@ -405,7 +444,8 @@ export default function AgentBrainPanel() {
                 </HoverTooltip>
                 <HoverTooltip content="Load a saved conversation">
                   <Button
-                    onClick={() => setShowSaved(!showSaved)}
+                    aria-label="Saved conversations" aria-expanded={showSaved}
+                    onClick={() => {if(!showSaved){setLibraryQuery('');loadSavedConversations();}setShowSaved(!showSaved);}}
                     size="sm"
                     variant="outline"
                     className="border-blue-500/50 text-blue-400 hover:bg-blue-500/10 min-h-[40px] min-w-[40px]"
@@ -430,13 +470,19 @@ export default function AgentBrainPanel() {
                 <FolderOpen className="w-4 h-4" />
                 Saved Conversations ({savedConversations.length})
               </h3>
-              <ScrollArea className="h-48">
+              {libraryStatus==='loading' && <p role="status" className="text-sm text-blue-200">Loading your conversations…</p>}
+              {libraryStatus==='error' && <div role="alert" className="text-sm text-amber-200">Could not load conversations. <button className="underline" onClick={loadSavedConversations}>Retry</button></div>}
+              {libraryStatus==='ready' && <>
+              <input type="search" aria-label="Filter saved conversations" placeholder="Search titles or modes" value={libraryQuery}
+                className="w-full mb-2 px-3 py-2 text-base bg-slate-950 border border-blue-400/30 rounded-lg text-white" onChange={e=>setLibraryQuery(e.target.value)}/>
+              <ScrollArea className="h-36">
                 <div className="space-y-2 pr-3">
-                  {savedConversations.map((conv) => (
+                  {matches.map((conv) => (
                     <div key={conv.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-blue-500/20 hover:bg-white/10 transition-colors">
                       <button
                         onClick={() => loadConversation(conv.id)}
-                        className="flex-1 text-left"
+                        disabled={restoring||removing||sending||savingConversation||uploading}
+                        className="flex-1 min-w-0 break-words text-left disabled:opacity-50"
                       >
                         <div className="text-sm text-white font-semibold">{conv.title}</div>
                         <div className="text-xs text-slate-400">
@@ -445,6 +491,8 @@ export default function AgentBrainPanel() {
                       </button>
                       <HoverTooltip content="Delete conversation">
                         <Button
+                          aria-label={'Remove saved conversation '+conv.title}
+                          disabled={restoring||removing||sending||savingConversation||uploading}
                           onClick={() => deleteConversation(conv.id)}
                           size="sm"
                           variant="ghost"
@@ -455,11 +503,11 @@ export default function AgentBrainPanel() {
                       </HoverTooltip>
                     </div>
                   ))}
-                  {savedConversations.length === 0 && (
-                    <p className="text-center text-slate-400 py-8">No saved conversations</p>
+                  {matches.length === 0 && (
+                    <p className="text-center text-slate-400 py-6">{savedConversations.length?'No title or mode matches your search.':'No saved conversations'}</p>
                   )}
                 </div>
-              </ScrollArea>
+              </ScrollArea></>}
             </div>
           )}
           
@@ -588,6 +636,7 @@ export default function AgentBrainPanel() {
             <div className="flex gap-2">
               <HoverTooltip content="Upload images, code files, or documents to attach to your message">
                 <Button
+                  aria-label="Attach files to Agent Brain"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading || sending || restoring}
                   variant="outline"
@@ -605,12 +654,14 @@ export default function AgentBrainPanel() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
+                aria-label="Message Agent Brain"
                 placeholder={`${modeConfig.icon} ${modeConfig.label}...`}
                 className="flex-1 bg-white/5 border-blue-500/20 text-white placeholder:text-blue-300/40 resize-none min-h-[80px] md:min-h-[60px] text-sm md:text-base"
                 disabled={sending || restoring}
               />
               <HoverTooltip content="Send message to Agent Brain (Enter to send, Shift+Enter for new line)">
                 <Button
+                  aria-label="Send to Agent Brain"
                   onClick={sendMessage}
                   disabled={!input.trim() || sending || restoring || uploading}
                   className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 shadow-[0_0_20px_rgba(59,130,246,0.3)] min-w-[48px] min-h-[48px] px-4 md:px-6"
