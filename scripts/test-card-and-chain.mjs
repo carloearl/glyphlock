@@ -127,3 +127,35 @@ test('lab saves derive ownership, strip free text and reject a simulated mining 
   assert.equal((await save({...data,operation_type:'block_mining',metadata:{blockIndex:1,nonce:100,difficulty:3}})).status,400);
   assert.equal((await save({...data,operation_type:'merkle_tree',metadata:{transactionCount:3,treeDepth:3}})).saved,true);
 });
+
+test('recent export and verification support hidden creator email and reject inconsistent ownership',async()=>{
+  const l=lab();
+  delete l.op.created_by;
+  l.op.created_by_id=l.user.id;
+  const fields=l.client.entities;
+  fields.BlockchainActivity.filter=async (where,order,limit)=>{
+    assert.equal(where.user_email,l.user.email);
+    assert.equal(order,'-created_date');
+    assert.equal(limit,50);
+    return [l.op];
+  };
+  const out=await l.create({recent:true});
+  assert.equal(out.status,200);
+  const saved=l.saved[0];
+  delete saved.created_by;
+  saved.created_by_id=l.user.id;
+  assert.equal((await l.verify(out)).all_operations_verified,true);
+  saved.created_by_id='someone-else';
+  assert.equal((await l.verify(out)).bundle_valid,false);
+  saved.created_by_id=l.user.id;
+  l.op.created_by_id='someone-else';
+  l.op.created_by=l.user.email;
+  assert.equal((await l.create({operation_ids:[l.op.id]})).status,404);
+  assert.equal((await l.verify(out)).bundle_valid,false);
+  delete l.op.created_by;
+  delete l.op.created_by_id;
+  assert.equal((await l.create({recent:true})).status,404);
+  assert.equal((await l.verify(out)).bundle_valid,false);
+  fields.BlockchainActivity.filter=async()=>[];
+  assert.equal((await l.create({recent:true})).status,404);
+});
