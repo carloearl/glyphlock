@@ -6,11 +6,13 @@ import SEOHead from "@/components/SEOHead";
 import FaqSectionGlyphPanel from "@/components/faq/FaqSectionGlyphPanel";
 
 const quickTopics = [
+  { icon: FileCheck, label: "DCE sample shift", page: "DCE#shift", color: "from-pink-500 to-violet-600" },
+  { icon: Image, label: "Interactive images", page: "InteractiveImageStudio", color: "from-cyan-600 to-indigo-600" },
   { icon: Shield, label: "Security Tools", page: "SecurityTools", color: "from-blue-500 to-indigo-600" },
   { icon: Bot, label: "GlyphBot AI", page: "GlyphBot", color: "from-cyan-500 to-blue-600" },
   { icon: QrCode, label: "QR Studio", page: "SecureQRStudio", color: "from-indigo-500 to-purple-600" },
   { icon: Image, label: "Image Lab", page: "ImageLab", color: "from-purple-500 to-pink-600" },
-  { icon: Building2, label: "NUPS Portal", page: "NUPSLogin", color: "from-amber-500 to-orange-600" },
+  { icon: Building2, label: "NUPS Portal", page: "NUPSLanding", color: "from-amber-500 to-orange-600" },
   { icon: FileCheck, label: "Master Covenant", page: "GovernanceHub", color: "from-emerald-500 to-teal-600" },
 ];
 
@@ -59,12 +61,12 @@ export default function FAQ() {
               <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">FAQ</span>
             </h1>
             <p className="text-base md:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-              Everything you need to know about GlyphLock's security platform, AI tools, and enterprise services.
+              Try a sample shift, find a product guide or check what a verification result means.
             </p>
           </div>
 
           {/* Quick Topic Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-12 md:mb-16">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-12 md:mb-16">
             {quickTopics.map((topic) => (
               <Link 
                 key={topic.label}

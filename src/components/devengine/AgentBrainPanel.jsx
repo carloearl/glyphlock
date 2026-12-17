@@ -11,6 +11,7 @@ import { BrainCircuit, Send, Loader2, CheckCircle2, AlertCircle, Clock, Zap, Pap
 import HoverTooltip from '@/components/ui/HoverTooltip';
 import { toast } from 'sonner';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 export default function AgentBrainPanel() {
   const [conversation, setConversation] = useState(null);
@@ -719,9 +720,14 @@ function MessageBubble({ message }) {
           : 'bg-white/5 backdrop-blur-md border border-white/10 text-white shadow-lg'
       }`}>
         {message.content && (
-          <ReactMarkdown
+          <ReactMarkdown remarkPlugins={[remarkGfm]}
             className="prose prose-invert prose-sm max-w-none"
             components={{
+              table: ({ children }) => (
+                <div className="my-3 max-w-full overflow-x-auto rounded-lg border border-white/15">
+                  <table className="w-full text-left text-sm [&_td]:p-2 [&_th]:bg-white/10 [&_th]:p-2 [&_tr]:border-b [&_tr]:border-white/10">{children}</table>
+                </div>
+              ),
               code: ({ inline, children }) => inline ? (
                 <code className="px-1.5 py-0.5 rounded bg-black/30 text-cyan-300 text-xs font-mono">
                   {children}

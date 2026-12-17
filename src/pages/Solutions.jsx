@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { 
-  Shield, Building2, Heart, ShoppingBag, Code, 
+  Shield, Music2, Building2, Heart, ShoppingBag, Code, 
   Globe, Lock, CheckCircle2, ArrowRight 
 } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
@@ -97,26 +97,26 @@ export default function Solutions() {
         <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
           <div className="text-center mb-10 md:mb-12 lg:mb-16 px-2">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-3 md:mb-4 lg:mb-6">
-              <span className="text-white">Verification Modules for </span>
+              <span className="text-white">How teams use </span>
               <span className="bg-gradient-to-r from-blue-400 to-violet-600 bg-clip-text text-transparent">
-                Credentialed Industries
+                GlyphLock
               </span>
             </h1>
             <p className="text-xs sm:text-sm md:text-base lg:text-xl text-white/70 max-w-3xl mx-auto mb-4 md:mb-6 lg:mb-8">
-              Protocol-governed verification modules restricted to provisioned operators with industry-specific credential frameworks.
+              Start with a job someone needs to finish. Try a working tool or see how we would plan a custom project.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:gap-8 mb-10 md:mb-12 lg:mb-16">
             {solutions.map((solution, idx) => (
-              <div key={idx} className="glass-card-dark border border-blue-500/30 hover:border-blue-500/50 transition-all rounded-lg md:rounded-xl p-4 md:p-6 lg:p-8" style={{ background: 'rgba(30, 58, 138, 0.2)', backdropFilter: 'blur(16px)' }}>
+              <div key={idx} className="flex flex-col glass-card-dark border border-blue-500/30 hover:border-blue-500/50 transition-all rounded-lg md:rounded-xl p-4 md:p-6 lg:p-8" style={{ background: 'rgba(30, 58, 138, 0.2)', backdropFilter: 'blur(16px)' }}>
                 <div className="flex items-start gap-3 md:gap-4 mb-4 md:mb-6">
                   <div className="p-2 md:p-3 rounded-lg md:rounded-xl bg-blue-500/20 border border-blue-500/50 flex-shrink-0">
                     <solution.icon className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-blue-400" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-white mb-1 md:mb-2">{solution.industry}</h2>
-                    <p className="text-xs sm:text-sm md:text-base text-white/70 line-clamp-2">{solution.description}</p>
+                    <p className="text-xs sm:text-sm md:text-base text-white/70">{solution.description}</p>
                   </div>
                 </div>
 
@@ -129,7 +129,7 @@ export default function Solutions() {
                   ))}
                 </div>
 
-                <Link to={createPageUrl(solution.page)}>
+                <Link className="mt-auto" to={createPageUrl(solution.page)}>
                   <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 md:h-auto text-sm md:text-base" style={{ touchAction: 'manipulation' }}>
                     {solution.cta}
                     <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-2" />
@@ -155,14 +155,14 @@ export default function Solutions() {
 
           <div className="text-center px-2">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-3 md:mb-4">
-              Ready to Deploy Industry-Specific Verification?
+              What would you like to try?
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-white/70 mb-6 md:mb-8 max-w-2xl mx-auto">
-              Initiate credential provisioning for protocol-governed access to industry-specific verification modules.
+              Tell us who does the work today and where they get stuck.
             </p>
             <Link to={createPageUrl("Consultation")}>
               <Button size="lg" className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white h-12 md:h-auto text-sm md:text-base" style={{ touchAction: 'manipulation' }}>
-                Request Credentials
+                Talk through a project
               </Button>
             </Link>
           </div>

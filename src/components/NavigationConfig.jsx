@@ -20,6 +20,8 @@ export const NAV_SECTIONS = [
     items: [
       { label: "About Us", page: "About", visibility: "public" },
       { label: "Founder Story", page: "AboutCarlo", visibility: "public" },
+      { label: "Services", page: "Services", visibility: "public" },
+      { label: "Solutions by industry", page: "Solutions", visibility: "public" },
       { label: "Partners", page: "Partners", visibility: "public" },
       { label: "Contact", page: "Contact", visibility: "public" },
       { label: "Accessibility", page: "Accessibility", visibility: "public" }
@@ -105,6 +107,8 @@ export const FOOTER_LINKS = {
   company: [
     { label: "About Us", page: "About", visibility: "public" },
     { label: "Founder Story", page: "AboutCarlo", visibility: "public" },
+      { label: "Services", page: "Services", visibility: "public" },
+      { label: "Solutions by industry", page: "Solutions", visibility: "public" },
     { label: "Partners", page: "Partners", visibility: "public" },
     { label: "Contact", page: "Contact", visibility: "public" },
     { label: "Accessibility", page: "Accessibility", visibility: "public" }

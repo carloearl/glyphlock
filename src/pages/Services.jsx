@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { 
-  Shield, Lock, Cpu, QrCode, Eye, Map, Zap, Database, 
+  Shield, FileCheck, Lock, Cpu, QrCode, Eye, Map, Zap, Database, 
   ShoppingCart, Brain, Globe, AlertCircle, CheckCircle2
 } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
@@ -19,7 +19,7 @@ export default function Services() {
   const ctaRef = useRef(null);
   
   const heroInView = useInView(heroRef, { once: true, amount: 0.4 });
-  const servicesInView = useInView(servicesRef, { once: true, amount: 0.2 });
+  const servicesInView = useInView(servicesRef, { once: true, amount: 0.04 });
   const industriesInView = useInView(industriesRef, { once: true, amount: 0.3 });
   const techInView = useInView(techRef, { once: true, amount: 0.4 });
   const ctaInView = useInView(ctaRef, { once: true, amount: 0.4 });
@@ -137,7 +137,7 @@ export default function Services() {
               className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-3 md:mb-6 leading-tight"
             >
               <span className="bg-gradient-to-r from-blue-400 via-violet-500 to-emerald-400 bg-clip-text text-transparent">
-                GlyphLock Creative Modules
+                Explore GlyphLock services
               </span>
             </motion.h1>
             <motion.p 
@@ -146,7 +146,7 @@ export default function Services() {
               transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="text-sm sm:text-base md:text-xl text-white/70 max-w-3xl mx-auto mb-6 md:mb-8"
             >
-              Build verified ecosystems with QR identity, AI site infrastructure, and Covenant-backed authorship proof.
+              Reconcile a shift, make a poster interactive or test a website before it goes live. Start with a working example.
             </motion.p>
             <motion.div 
               initial={{ opacity: 0, y: 40, scale: 0.9 }}
@@ -156,7 +156,7 @@ export default function Services() {
             >
               <Link to={createPageUrl("Consultation")}>
                 <Button className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white">
-                  Start Building
+                  Book a consultation
                 </Button>
               </Link>
             </motion.div>
@@ -177,7 +177,7 @@ export default function Services() {
                   <div className="p-3 rounded-xl bg-blue-500/20 border border-blue-500/50">
                     <service.icon className="w-8 h-8 text-blue-400" />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 break-words">
                     <h3 className="text-2xl font-bold text-white mb-2">{service.title}</h3>
                     <p className="text-white/70">{service.description}</p>
                   </div>
@@ -192,7 +192,7 @@ export default function Services() {
                 </div>
                 <Link to={createPageUrl(service.page)}>
                   <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                    Explore Module
+                    {service.cta}
                   </Button>
                 </Link>
               </motion.div>
@@ -245,7 +245,7 @@ export default function Services() {
               transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="text-3xl font-bold text-white mb-4"
             >
-              Open Framework Architecture
+              What our products share
             </motion.h2>
             <motion.p 
               initial={{ opacity: 0, x: 80 }}
@@ -253,29 +253,28 @@ export default function Services() {
               transition={{ duration: 1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="text-white/70 mb-6 max-w-3xl mx-auto"
             >
-              Build on verified infrastructure with QR identity, blockchain authorship, and Master Covenant proof. 
-              Extensible, auditable, and designed for creative sovereignty at scale.
+              We reuse the parts that fit, then test the details that change. For a DJ, that means cueing the next track without stopping the room. For a manager, it means finding a missing receipt before closeout.
             </motion.p>
             <div className="flex flex-wrap justify-center gap-6 text-sm text-white/60">
               <div className="flex items-center gap-2">
                 <Lock className="w-4 h-4 text-blue-400" />
-                <span>AES-256 Encryption</span>
+                <span>Access controls</span>
               </div>
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-green-400" />
-                <span>Evidence-Connected</span>
+                <span>Linked records</span>
               </div>
               <div className="flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-violet-400" />
-                <span>AI-Powered</span>
+                <span>AI assistance</span>
               </div>
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-cyan-400" />
-                <span>Blockchain Verified</span>
+                <span>Bitcoin lookup</span>
               </div>
               <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-orange-400" />
-                <span>Global Infrastructure</span>
+                <span>Web tools</span>
               </div>
             </div>
           </motion.div>
@@ -294,7 +293,7 @@ export default function Services() {
               transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="text-3xl font-bold text-white mb-4"
             >
-              Ready to Build Your Creative Ecosystem?
+              Where does your team lose time?
             </motion.h2>
             <motion.p 
               initial={{ opacity: 0, x: 100 }}
@@ -302,7 +301,7 @@ export default function Services() {
               transition={{ duration: 1.1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="text-white/70 mb-8 max-w-2xl mx-auto"
             >
-              Start with GlyphLock's open framework for QR identity, site building, and verified ownership infrastructure.
+              Bring one example to a consultation. We’ll map the steps with the people who perform them.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 40, scale: 0.9 }}
@@ -311,7 +310,7 @@ export default function Services() {
             >
               <Link to={createPageUrl("Consultation")}>
                 <Button size="lg" className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white">
-                  Start Building
+                  Book a consultation
                 </Button>
               </Link>
             </motion.div>

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import DevModeLayout from '@/components/devengine/DevModeLayout';
 import AgentBrainPanel from '@/components/devengine/AgentBrainPanel';
 import DeployPanel from '@/components/devengine/DeployPanel';
@@ -298,8 +299,13 @@ function MessageBubble({ message }) {
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3`}>
       <div className={`max-w-[85%] rounded-2xl p-4 ${isUser ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white' : 'bg-white/10 border border-white/10 text-white'}`}>
         {message.content && (
-          <ReactMarkdown className="prose prose-invert prose-sm max-w-none"
+          <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose prose-invert prose-sm max-w-none"
             components={{
+              table: ({ children }) => (
+                <div className="my-3 max-w-full overflow-x-auto rounded-lg border border-white/15">
+                  <table className="w-full text-left text-sm [&_td]:p-2 [&_th]:bg-white/10 [&_th]:p-2 [&_tr]:border-b [&_tr]:border-white/10">{children}</table>
+                </div>
+              ),
               code: ({ inline, children }) => inline
                 ? <code className="px-1.5 py-0.5 rounded bg-black/30 text-cyan-300 text-xs font-mono">{children}</code>
                 : <pre className="bg-black/50 rounded-lg p-3 overflow-x-auto text-xs"><code className="text-green-400 font-mono">{children}</code></pre>,
