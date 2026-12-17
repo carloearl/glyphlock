@@ -125,7 +125,7 @@ export default function SiteBuilder() {
               </div>
               <div>
                 <h1 className="text-xl font-black text-white">Site Builder Agent</h1>
-                <p className="text-xs text-blue-300">Autonomous Full-Stack Development</p>
+                <p className="text-xs text-blue-300">Page design, research and assisted development</p>
               </div>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -161,7 +161,7 @@ export default function SiteBuilder() {
       {viewMode === 'dev' && isAdmin ? (
         <div className="h-[calc(100vh-120px)]"><DevModeLayout /></div>
       ) : viewMode === 'brain' && isAdmin ? (
-        <div className="container mx-auto px-4 pt-6 h-[calc(100vh-140px)]"><AgentBrainPanel /></div>
+        <div className="container mx-auto px-2 md:px-4 pt-4 lg:h-[max(690px,calc(100dvh-158px))]"><AgentBrainPanel /></div>
       ) : viewMode === 'deploy' && isAdmin ? (
         <div className="container mx-auto px-4 pt-6 h-[calc(100vh-140px)]"><DeployPanel /></div>
       ) : (viewMode !== 'visual') && !isAdmin ? (
