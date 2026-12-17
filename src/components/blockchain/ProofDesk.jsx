@@ -19,9 +19,7 @@ export default function ProofDesk({user}) {
     try {
       if (mode==='export') {
         setOutput(null);
-        const rows=await base44.entities.BlockchainActivity.filter({user_email:user.email,created_by:user.email},'-created_date',50);
-        if (!rows?.length) {setError('No saved operations. Create a hash while signed in, then retry.');return;}
-        const {data}=await base44.functions.invoke('exportBlockchainProof',{operation_ids:rows.map(r=>r.id)});
+        const {data}=await base44.functions.invoke('exportBlockchainProof',{recent:true});
         if (!data?.bundle || !data.export_hash) throw Error();
         setOutput(data);
       } else {
@@ -33,7 +31,11 @@ export default function ProofDesk({user}) {
         if (data?.scope!=='saved_lab_records'||!Array.isArray(data.verifications)) throw Error();
         setResult(data);
       }
-    } catch {
+    } catch (err) {
+      const code=err?.response?.status ?? err?.status;
+      if (code===401) {setError('Sign in again to use your saved proofs.');return;}
+      if (mode==='export' && code===404) {setError('No accessible operations. Save a new hash while signed in, then retry.');return;}
+      if (mode==='export' && code===400) {setError('A saved operation is incomplete. No proof was created.');return;}
       setError(mode==='export'?'Export failed. Check your account and saved operations.':'No match confirmed. Check the original file, the signed-in account and the connection.');
     } finally { setWorking(''); }
   };
