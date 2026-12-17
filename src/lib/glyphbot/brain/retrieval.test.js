@@ -7,8 +7,8 @@ import { retrieve, retrieveForMessages, sourcePrompt, resolveSources, makeAgentT
 test('source IDs are unique and links resolve to application pages', () => {
   assert.equal(new Set(publicSources.map(d=>d.id)).size, publicSources.length);
   for(const d of publicSources) {
-    assert.match(d.path,/^\/[a-zA-Z]*(\?[a-zA-Z]+=[a-zA-Z]+)?$/);
-    if (d.path!=='/') assert.ok(existsSync('src/pages'+d.path.split('?')[0]+'.jsx'), d.path);
+    assert.match(d.path,/^\/[a-zA-Z]*(\?[a-zA-Z]+=[a-zA-Z]+)?(?:#shift(?:-(?:drivers|vip|closeout))?)?$/);
+    if (d.path!=='/') assert.ok(existsSync('src/pages'+d.path.split(/[?#]/)[0]+'.jsx'), d.path);
     assert.ok(d.body.length>20 && d.body.length<=550,d.id);
   }
 });
@@ -23,6 +23,12 @@ test('relevant product and task passages rank first', () => {
     ['NUPS register drawer closeout','/NUPSLanding'],
     ['Trace my DCE receipt and agreement','/DCE'],
     ['Make clickable hotspots on a floor plan','/InteractiveImageStudio'],
+    ['DCE walkthrough','/DCE#shift'],
+    ['DCE drawer shortage','/DCE#shift-closeout'],
+    ['DCE VIP receipt','/DCE#shift-vip'],
+    ['DCE driver payout','/DCE#shift-drivers'],
+    ['GlyphCard voices','/GlyphBot'],
+    ['GlyphCard web search','/GlyphBot'],
     ['Agent Brain','/Roadmap?product=ai'],
     ['RAG','/Roadmap?product=ai'],
     ['Explain retrieval-augmented generation','/Roadmap?product=ai'],

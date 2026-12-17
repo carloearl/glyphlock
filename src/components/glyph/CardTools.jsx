@@ -109,17 +109,18 @@ export function useCardVoice(active,say) {
     rate:n=>{stop();setSpeed(clamp(n));},local:v=>{stop();setDevice(v);} };
 }
 
-export function CardTools({ voice:v, web, setWeb, busy, open, toggle }) {
+export function CardTools({ voice:v, web, setWeb, busy, open, toggle, guides }) {
   return <>
     <div className="mb-2 flex gap-2 text-xs font-semibold">
       <button type="button" aria-label="Voice profiles" aria-expanded={open} onClick={toggle}
         className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10">
-        <AudioLines size={16} color={v.profile.color}/>{v.profile.label} · {v.speed.toFixed(2)}×
+        <AudioLines size={15} color={v.profile.color}/><span className="truncate">{v.profile.label}<span className="hidden min-[460px]:inline"> · {v.speed.toFixed(2)}×</span></span>
       </button>
       <button type="button" disabled={busy} aria-label="Web search" aria-pressed={web} onClick={()=>setWeb(!web)}
         className={'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border '+(web?'border-cyan-200 bg-cyan-200 text-slate-950':'border-white/20 bg-white/5 hover:bg-white/10')}>
         <Globe2 size={15}/> Web {web?'on':'off'}
       </button>
+      {guides}
     </div>
     {web && <p className="mb-2 text-xs leading-4 text-cyan-100">{busy?'Looking up web sources…':'Public search is on. Keep personal details out.'}</p>}
     {open && <div className="gcd-sheet" role="dialog" aria-label="Voice studio" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();toggle();}}}>
