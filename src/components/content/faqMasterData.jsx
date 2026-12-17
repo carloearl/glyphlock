@@ -12,28 +12,28 @@ export const FAQ_MASTER_DATA = [
     {
       id: "industries-ai",
       category: "Company",
-      icon: Brain,
+      icon: "Brain",
       q: "Why work across several industries in the age of AI and vibe coding?",
       a: ["AI coding tools help a team try several versions of an idea quickly. They also make it easier for competitors to copy a single screen.", "We can share a link editor across a venue, a store and a music project. Each team still has to decide who may change that link, how it gets tested and what happens if something goes wrong."]
     },
     {
       id: "sample-shift",
       category: "Venue operations",
-      icon: FileCheck,
+      icon: "FileCheck",
       q: "Can I try DCE without touching a live shift?",
       a: ["Choose DCE sample shift. Post a cover, review a driver payout and check the VIP receipt. At Closeout, try the $20 shortage and compare the expected drawer with your count.", "Review lists the open items and lets you download a sample report. The example uses fictional data, takes no payments and resets when you reload."]
     },
     {
       id: "guides-rag",
       category: "AI assistance",
-      icon: Brain,
+      icon: "Brain",
       q: "Where do GlyphBot and Agent Brain find product answers?",
       a: ["Retrieval-augmented generation (RAG) looks up relevant passages before the assistant writes. Expand Matching references to inspect the public guides and check the answer.", "Private chats, file uploads and venue records stay out of the public index. Agent Brain and Page Studio require administrator access."]
     },
     {
       id: "verify-export",
       category: "Verification Modules",
-      icon: FileCheck,
+      icon: "FileCheck",
       q: "Does a matching lab export put my document on the Bitcoin blockchain?",
       a: ["No. An export check compares a private lab bundle with the saved record in your account. It cannot establish the author or a public timestamp.", "Bitcoin lookup is separate. Enter a public transaction ID to check its inclusion in a block. Recheck older lab exports using the current verification tool."]
     },
