@@ -7,6 +7,7 @@ import {
   Shield, FileCheck, Lock, Cpu, QrCode, Eye, Map, Zap, Database,
   ShoppingCart, Brain, Globe, AlertCircle, CheckCircle2
 } from "lucide-react";
+import CardLaunchers from "@/components/glyph/CardLaunchers";
 import SEOHead from "@/components/SEOHead";
 import TechnologyServicesSection from "@/components/services/TechnologyServicesSection";
 import { motion, useInView } from "framer-motion";
@@ -162,6 +163,7 @@ export default function Services() {
             </motion.div>
           </div>
 
+          <CardLaunchers />
           {/* Services Grid */}
           <div ref={servicesRef} className="space-y-6 md:space-y-12 mb-12 md:mb-16">
             {services.map((service, idx) => (

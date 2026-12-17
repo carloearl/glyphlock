@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { HelpCircle, Shield, Bot, QrCode, Image, Music, Building2, FileCheck, ArrowRight } from "lucide-react";
+import CardLaunchers from "@/components/glyph/CardLaunchers";
 import SEOHead from "@/components/SEOHead";
 import FaqSectionGlyphPanel from "@/components/faq/FaqSectionGlyphPanel";
 
@@ -65,6 +66,7 @@ export default function FAQ() {
             </p>
           </div>
 
+          <CardLaunchers />
           {/* Quick Topic Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-12 md:mb-16">
             {quickTopics.map((topic) => (

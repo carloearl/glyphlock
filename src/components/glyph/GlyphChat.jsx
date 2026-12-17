@@ -360,7 +360,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
     handledGuide.current=guideRequest;
     voice.stop();
     setGuideQuery(guideRequest.query);
-    setSheet('guides');
+    setSheet(guideRequest.panel === 'voice' ? 'voice' : 'guides');
   },[guideRequest,active,voice.stop]);
   const closeGuides=()=>{voice.stop();setSheet(null);};
   const draftGuide=value=>{
