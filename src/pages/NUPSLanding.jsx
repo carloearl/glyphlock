@@ -1423,6 +1423,7 @@ export default function NUPSLanding() {
             <button type="button" onClick={() => scrollToSection('nups-video')}>Overview</button>
             <button type="button" onClick={() => scrollToSection('nups-walkthrough')}>Demo</button>
             <button type="button" onClick={() => navigate('/DCE')}>DCE</button>
+            <button type="button" onClick={() => navigate('/DCE#shift-closeout')}>Owner closeout</button>
             <button type="button" onClick={() => scrollToSection('nups-architecture')}>Architecture</button>
             <button type="button" className="oracle-tab" onClick={() => scrollToSection('nups-integrations')}>Oracle OHIP</button>
             <button type="button" onClick={() => navigate('/privacy')}>Privacy</button>

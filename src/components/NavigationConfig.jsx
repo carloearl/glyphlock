@@ -64,6 +64,7 @@ export const NAV_SECTIONS = [
     items: [
       { label: "Open NUPS Portal", page: "NUPSLanding", visibility: "public" },
       { label: "DCE Evidence", page: "DCE", visibility: "public" },
+      { label: "Run a sample shift", page: "DCE#shift", visibility: "public" },
       { label: "Oracle OHIP Integration", page: "NUPSLanding#nups-integrations", visibility: "public" },
     ]
   },
@@ -132,6 +133,7 @@ export const FOOTER_LINKS = {
     // Contracts) lives inside the NUPS sidebar after authentication.
     { label: "Open NUPS Portal", page: "NUPSLanding", visibility: "public" },
     { label: "DCE Evidence", page: "DCE", visibility: "public" },
+      { label: "Run a sample shift", page: "DCE#shift", visibility: "public" },
     { label: "Oracle OHIP Integration", page: "NUPSLanding#nups-integrations", visibility: "public" },
   ],
   protocols: [
