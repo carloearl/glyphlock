@@ -96,6 +96,7 @@ export const NAV_SECTIONS = [
     label: "Account",
     visibility: "public",
     items: [
+      { label: "AI Connections", page: "AIConnections", visibility: "public" },
       { label: "Security Settings", page: "AccountSecurity", visibility: "public" },
                   { label: "Command Center", page: "CommandCenter", visibility: "public" },
                   { label: "Project Updates", page: "ProjectUpdates", visibility: "public" }
@@ -160,6 +161,7 @@ export const FOOTER_LINKS = {
     { label: "Cookie Policy", page: "Cookies", visibility: "public" }
   ],
   account: [
+    { label: "AI Connections", page: "AIConnections", visibility: "public" },
     { label: "Security Settings", page: "AccountSecurity", visibility: "public" },
     { label: "Command Center", page: "CommandCenter", visibility: "public" },
     { label: "Project Updates", page: "ProjectUpdates", visibility: "public" }

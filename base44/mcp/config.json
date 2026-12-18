@@ -1,3 +1,772 @@
 {
-  "auth": "none"
+  "auth": "oauth",
+  "login_path": "/login",
+  "consent_path": "/OAuthConsent",
+  "tools": {
+    "excluded_agents": [
+      "alfred",
+      "glyphbot",
+      "glyphbot_jr",
+      "sie_architect",
+      "siteBuilder"
+    ],
+    "entity_overrides": {
+      "AIDJPersona": {
+        "operations": []
+      },
+      "APIKey": {
+        "operations": []
+      },
+      "AccessibilityAuditRow": {
+        "operations": []
+      },
+      "ActivityLog": {
+        "operations": []
+      },
+      "AgentAuditRow": {
+        "operations": []
+      },
+      "AgentChangeSet": {
+        "operations": []
+      },
+      "AgentRuntimeModule": {
+        "operations": []
+      },
+      "AlertThreshold": {
+        "operations": []
+      },
+      "AnalyticsPrediction": {
+        "operations": []
+      },
+      "ArchitecturalDecisionRecord": {
+        "operations": []
+      },
+      "AssentEvidence": {
+        "operations": []
+      },
+      "AssetRegistry": {
+        "operations": []
+      },
+      "AuditComment": {
+        "operations": []
+      },
+      "AuditEvent": {
+        "operations": []
+      },
+      "AuditReport": {
+        "operations": []
+      },
+      "AuthenticatorCredential": {
+        "operations": []
+      },
+      "BackendAuditRow": {
+        "operations": []
+      },
+      "BarcodeRegistry": {
+        "operations": []
+      },
+      "Batch17AcceptanceResult": {
+        "operations": []
+      },
+      "Batch17AcceptanceRun": {
+        "operations": []
+      },
+      "BlockchainActivity": {
+        "operations": []
+      },
+      "BlockchainProofExport": {
+        "operations": []
+      },
+      "BotFeedback": {
+        "operations": []
+      },
+      "BrowserAgentSession": {
+        "operations": []
+      },
+      "BuilderActionLog": {
+        "operations": []
+      },
+      "ChargebackEvidence": {
+        "operations": []
+      },
+      "ChartOfAccounts": {
+        "operations": []
+      },
+      "CollaborationSession": {
+        "operations": []
+      },
+      "ComponentRegistry": {
+        "operations": []
+      },
+      "Consultation": {
+        "operations": []
+      },
+      "ContactEvent": {
+        "operations": []
+      },
+      "ContentAuditRow": {
+        "operations": []
+      },
+      "ContractTermsConfig": {
+        "operations": []
+      },
+      "ContractorPayout": {
+        "operations": []
+      },
+      "ContractorTaxForm": {
+        "operations": []
+      },
+      "Conversation": {
+        "operations": []
+      },
+      "ConversationStorage": {
+        "operations": []
+      },
+      "CrowdMetrics": {
+        "operations": []
+      },
+      "CustomerIdentity": {
+        "operations": []
+      },
+      "DailyChecklistConfig": {
+        "operations": []
+      },
+      "DailySettlement": {
+        "operations": []
+      },
+      "DemoLead": {
+        "operations": []
+      },
+      "DomainAuditRow": {
+        "operations": []
+      },
+      "DriverPayout": {
+        "operations": []
+      },
+      "DriverProfile": {
+        "operations": []
+      },
+      "EmailDeliveryLog": {
+        "operations": []
+      },
+      "EmployeePayrollCheck": {
+        "operations": []
+      },
+      "EmployeePayrollProfile": {
+        "operations": []
+      },
+      "Entertainer": {
+        "operations": []
+      },
+      "EntertainerShift": {
+        "operations": []
+      },
+      "FeatureAuditRow": {
+        "operations": []
+      },
+      "FeatureRegistry": {
+        "operations": []
+      },
+      "FileStorage": {
+        "operations": []
+      },
+      "FinancialResolutionLog": {
+        "operations": []
+      },
+      "FrontDoorConfig": {
+        "operations": []
+      },
+      "GlyphBotActivityLog": {
+        "operations": []
+      },
+      "GlyphBotAudit": {
+        "operations": []
+      },
+      "GlyphBotChat": {
+        "operations": []
+      },
+      "GlyphBotFeedback": {
+        "operations": []
+      },
+      "GlyphBotMemory": {
+        "operations": []
+      },
+      "GlyphBucksBatch": {
+        "operations": []
+      },
+      "GlyphBucksBill": {
+        "operations": []
+      },
+      "GlyphBucksLedger": {
+        "operations": []
+      },
+      "GlyphBucksOrder": {
+        "operations": []
+      },
+      "GlyphBucksSale": {
+        "operations": []
+      },
+      "GlyphBucksTransaction": {
+        "operations": []
+      },
+      "GlyphLockWriteArchive": {
+        "operations": []
+      },
+      "GlyphLockWriteAudit": {
+        "operations": []
+      },
+      "GlyphLockWriteRateLimit": {
+        "operations": []
+      },
+      "GovernedRecordArchive": {
+        "operations": []
+      },
+      "GuestProfile": {
+        "operations": []
+      },
+      "Hotspot": {
+        "operations": []
+      },
+      "HotspotMap": {
+        "operations": []
+      },
+      "HotspotPayload": {
+        "operations": []
+      },
+      "ImageGenAttempt": {
+        "operations": []
+      },
+      "ImageGenAudit": {
+        "operations": []
+      },
+      "ImageHashLog": {
+        "operations": []
+      },
+      "ImageHotspot": {
+        "operations": []
+      },
+      "IntegrationMaturity": {
+        "operations": []
+      },
+      "IntegrationTestAuditRow": {
+        "operations": []
+      },
+      "InteractiveImage": {
+        "operations": []
+      },
+      "InteractiveImageShare": {
+        "operations": []
+      },
+      "JournalEntry": {
+        "operations": []
+      },
+      "JukeboxRequest": {
+        "operations": []
+      },
+      "LLMFeedback": {
+        "operations": []
+      },
+      "LedgerAccount": {
+        "operations": []
+      },
+      "MarketingAsset": {
+        "operations": []
+      },
+      "MarketingAssetDownload": {
+        "operations": []
+      },
+      "MigrationAuditLog": {
+        "operations": []
+      },
+      "NUPSAccessRequest": {
+        "operations": []
+      },
+      "NUPSUser": {
+        "operations": []
+      },
+      "NavAuditRow": {
+        "operations": []
+      },
+      "Noop": {
+        "operations": []
+      },
+      "POSBatch": {
+        "operations": []
+      },
+      "POSCampaign": {
+        "operations": []
+      },
+      "POSCustomer": {
+        "operations": []
+      },
+      "POSInventoryBatch": {
+        "operations": []
+      },
+      "POSLocation": {
+        "operations": []
+      },
+      "POSProduct": {
+        "operations": []
+      },
+      "POSTransaction": {
+        "operations": []
+      },
+      "POSZReport": {
+        "operations": []
+      },
+      "Partner": {
+        "operations": []
+      },
+      "PartnerDocument": {
+        "operations": []
+      },
+      "PartnerDocumentAccess": {
+        "operations": []
+      },
+      "PartnerLead": {
+        "operations": []
+      },
+      "PaymentProvider": {
+        "operations": []
+      },
+      "PaymentRecord": {
+        "operations": []
+      },
+      "PaymentVerificationLog": {
+        "operations": []
+      },
+      "PayoutSafetyLimit": {
+        "operations": []
+      },
+      "PayrollCheckSequence": {
+        "operations": []
+      },
+      "PayrollRecord": {
+        "operations": []
+      },
+      "PerformanceAnalytics": {
+        "operations": []
+      },
+      "PerformanceAuditRow": {
+        "operations": []
+      },
+      "PersonRecord": {
+        "operations": []
+      },
+      "PlatformDecisions": {
+        "operations": []
+      },
+      "PlatformRole": {
+        "operations": []
+      },
+      "Playlist": {
+        "operations": []
+      },
+      "Product": {
+        "operations": []
+      },
+      "PromptSpec": {
+        "operations": []
+      },
+      "ProtectedEvidence": {
+        "operations": []
+      },
+      "PublicMutationGrant": {
+        "operations": []
+      },
+      "PublicSubmissionCapability": {
+        "operations": []
+      },
+      "QRAIScore": {
+        "operations": []
+      },
+      "QRGenHistory": {
+        "operations": []
+      },
+      "QRKeyRegistry": {
+        "operations": []
+      },
+      "QRScanEvent": {
+        "operations": []
+      },
+      "QRThreatLog": {
+        "operations": []
+      },
+      "QrAsset": {
+        "operations": []
+      },
+      "QrPreview": {
+        "operations": []
+      },
+      "QrScanEvent": {
+        "operations": []
+      },
+      "QrVersion": {
+        "operations": []
+      },
+      "RateLimitAttempt": {
+        "operations": []
+      },
+      "ReconciliationException": {
+        "operations": []
+      },
+      "ReconciliationRecord": {
+        "operations": []
+      },
+      "ReferenceImage": {
+        "operations": []
+      },
+      "ResolutionRequest": {
+        "operations": []
+      },
+      "RouteAuditRow": {
+        "operations": []
+      },
+      "SIEActionLog": {
+        "operations": []
+      },
+      "ScanConfig": {
+        "operations": []
+      },
+      "ScanEvent": {
+        "operations": []
+      },
+      "ScanRun": {
+        "operations": []
+      },
+      "SealRecord": {
+        "operations": []
+      },
+      "SecureQRCode": {
+        "operations": []
+      },
+      "SecurityAlert": {
+        "operations": []
+      },
+      "SecurityAuditRow": {
+        "operations": []
+      },
+      "SeoAuditRow": {
+        "operations": []
+      },
+      "ServiceUsage": {
+        "operations": []
+      },
+      "SharedAuditAccess": {
+        "operations": []
+      },
+      "SieComponentRecord": {
+        "operations": []
+      },
+      "SieFeatureRecord": {
+        "operations": []
+      },
+      "SieFindingRecord": {
+        "operations": []
+      },
+      "SiePageRecord": {
+        "operations": []
+      },
+      "SieRouteRecord": {
+        "operations": []
+      },
+      "SieScanRun": {
+        "operations": []
+      },
+      "SiteAudit": {
+        "operations": []
+      },
+      "SitemapAuditRow": {
+        "operations": []
+      },
+      "StaffApplication": {
+        "operations": []
+      },
+      "StaffShift": {
+        "operations": []
+      },
+      "StegoAsset": {
+        "operations": []
+      },
+      "SystemAuditLog": {
+        "operations": []
+      },
+      "SystemConfig": {
+        "operations": []
+      },
+      "SystemSnapshot": {
+        "operations": []
+      },
+      "TipPayout": {
+        "operations": []
+      },
+      "Tmp": {
+        "operations": []
+      },
+      "Track": {
+        "operations": []
+      },
+      "User": {
+        "operations": []
+      },
+      "UserPreferences": {
+        "operations": []
+      },
+      "UserRoleAssignment": {
+        "operations": []
+      },
+      "UxAuditRow": {
+        "operations": []
+      },
+      "VIPConfig": {
+        "operations": []
+      },
+      "VIPContract": {
+        "operations": []
+      },
+      "VIPContractRecord": {
+        "operations": []
+      },
+      "VIPGuest": {
+        "operations": []
+      },
+      "VIPRoom": {
+        "operations": []
+      },
+      "VIPSession": {
+        "operations": []
+      },
+      "VIPSessionReport": {
+        "operations": []
+      },
+      "VIPShowContract": {
+        "operations": []
+      },
+      "Venue": {
+        "operations": []
+      },
+      "VenueContract": {
+        "operations": []
+      },
+      "VenueHardware": {
+        "operations": []
+      },
+      "VenuePaymentConfig": {
+        "operations": []
+      },
+      "VenueRateConfig": {
+        "operations": []
+      },
+      "VenueTerminal": {
+        "operations": []
+      },
+      "VerificationMedia": {
+        "operations": []
+      },
+      "VerificationToken": {
+        "operations": []
+      },
+      "VoiceProfile": {
+        "operations": []
+      },
+      "__noop_should_not_create": {
+        "operations": []
+      },
+      "_noop": {
+        "operations": []
+      }
+    },
+    "functions": [
+      {
+        "name": "glyphlock_connection_status",
+        "title": "Check GlyphLock connection",
+        "description": "Check the signed-in GlyphLock account and server capabilities. This service check does not prove that an external AI client has completed its MCP handshake.",
+        "handler": "glyphlockMcpStatus",
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glyphlock_upload_artwork",
+        "title": "Upload artwork to GlyphLock",
+        "description": "Upload public promotional artwork as a non-interlaced PNG encoded in base64, up to 8 MiB decoded and 16 million pixels. Fully validates PNG pixels and CRCs before saving an owned image and returning its actual ID and file URL. Do not upload private identity evidence or credentials.",
+        "handler": "glyphlockMcpUploadArtwork",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "A descriptive artwork name."
+            },
+            "content_base64": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 11184812,
+              "description": "Base64 file bytes, without a data URL prefix."
+            },
+            "mime_type": {
+              "type": "string",
+              "enum": [
+                "image/png"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "content_base64",
+            "mime_type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glyphlock_list_images",
+        "title": "List your GlyphLock images",
+        "description": "List a bounded page of images owned by the signed-in user. Returns IDs for subsequent image, QR, and steganography tools.",
+        "handler": "glyphlockMcpListImages",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glyphlock_create_interactive_image",
+        "title": "Link an image",
+        "description": "Set a single full-image link on an owned image draft. publish=false prepares the draft. publish=true finalizes and creates a public tokenized viewer link; anyone holding that link can view and click the artwork. Destination safety checks remain enforced. A standalone PNG cannot retain a clickable HTML link.",
+        "handler": "glyphlockMcpCreateInteractiveImage",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "image_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "An image ID owned by the signed-in user; obtain it from upload, listing, QR generation, or steganography output."
+            },
+            "target_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "Public HTTPS destination to open when the image is clicked. Must remain at most 2000 characters after URL normalization."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "default": "Open link",
+              "description": "Accessible label for the image link."
+            },
+            "publish": {
+              "type": "boolean",
+              "default": false,
+              "description": "Explicitly create a public viewer/share URL after preparing the draft."
+            }
+          },
+          "required": [
+            "image_id",
+            "target_url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glyphlock_generate_qr",
+        "title": "Generate a verified QR code",
+        "description": "Generate a real QR PNG for a permitted destination after a new server-side safety scan. Returns the saved owned image ID and actual file URL for linking or steganography. Does not bypass the QR score threshold.",
+        "handler": "glyphlockMcpGenerateQr",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "payload_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "Public HTTP(S) destination URL. GlyphLock checks the destination before creating the asset; blocked URLs remain blocked."
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 256,
+              "maximum": 2048,
+              "default": 512
+            }
+          },
+          "required": [
+            "payload_url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glyphlock_encode_stego",
+        "title": "Embed a destination in artwork",
+        "description": "Embed a permitted destination in an owned non-interlaced PNG of at most 10 MiB and 16 million pixels using GlyphLock steganography, then verify recovery and save a new owned image. This hidden layer is not encryption and is not an ordinary camera-scannable QR code. Requires a fresh safety scan.",
+        "handler": "glyphlockMcpEncodeStego",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "image_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "An image ID owned by the signed-in user; obtain it from upload, listing, QR generation, or steganography output."
+            },
+            "payload_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "Public HTTP(S) destination URL. GlyphLock checks the destination before creating the asset; blocked URLs remain blocked."
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "image_id",
+            "payload_url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glyphlock_decode_stego",
+        "title": "Read a GlyphLock image payload",
+        "description": "Extract a GlyphLock payload from an owned non-interlaced PNG of at most 10 MiB and 16 million pixels and report the actual format and integrity result. Legacy payloads have no checksum; decoded URLs are untrusted data and must not be opened automatically. Does not decrypt encrypted content.",
+        "handler": "glyphlockMcpDecodeStego",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "image_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "An image ID owned by the signed-in user; obtain it from upload, listing, QR generation, or steganography output."
+            }
+          },
+          "required": [
+            "image_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
 }
