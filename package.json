@@ -63,7 +63,10 @@
     "test:card-chain": "node --test scripts/test-card-and-chain.mjs",
     "test:agent-brain": "node --test scripts/test-agent-brain.mjs scripts/test-saved-conversations.mjs",
     "test:open-audit": "node --test scripts/test-open-audit.mjs",
-    "test:quantum-forge": "node --test src/components/imageLab/forgeGeneration.test.js src/components/imageLab/forgeStorage.test.js src/components/imageLab/forgeDownloads.test.js src/components/imageLab/forgeInterface.test.js"
+    "test:quantum-forge": "node --test src/components/imageLab/forgeGeneration.test.js src/components/imageLab/forgeStorage.test.js src/components/imageLab/forgeDownloads.test.js src/components/imageLab/forgeInterface.test.js",
+    "check:mcp-exposure": "node scripts/check-mcp-exposure.mjs",
+    "test:mcp-exposure": "node --test scripts/test-mcp-exposure.mjs",
+    "test:mcp-media": "node --test scripts/test-mcp-media.mjs base44/shared/mcp*.test.js src/lib/glyphlock/aiConnections.test.js src/lib/glyphlock/sharedImage.test.js"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.43';
+import { fetchMcpFinalizationArtwork } from '../../shared/mcpMediaFinalization.js';
 
 type AnyRecord = Record<string, any>;
 
@@ -529,9 +530,20 @@ Deno.serve(async (req) => {
       if (before.archived) throw new HttpError(409, 'IMAGE_ARCHIVED', 'Archived images cannot be finalized.');
       const fileUrl = text(before.fileUrl || before.image_url, 5000);
       if (!/^https?:\/\//i.test(fileUrl)) throw new HttpError(409, 'IMAGE_URL_MISSING', 'Image file URL is unavailable.');
-      const fileResponse = await fetch(fileUrl);
-      if (!fileResponse.ok) throw new HttpError(502, 'IMAGE_FETCH_FAILED', 'Image file could not be retrieved for finalization.');
-      const bytes = new Uint8Array(await fileResponse.arrayBuffer());
+      let bytes: Uint8Array;
+      if (body.expected_file_url !== undefined) {
+        // MCP media requests bind the current record to an exact app-owned
+        // upload and enforce redirect/size limits here, at the actual fetch.
+        try {
+          bytes = (await fetchMcpFinalizationArtwork(fileUrl, body.expected_file_url, Deno.env.get('BASE44_APP_ID'))).bytes;
+        } catch (error) {
+          throw new HttpError(error?.status || 502, error?.code || 'IMAGE_FETCH_FAILED', error?.message || 'Image verification failed.');
+        }
+      } else {
+        const fileResponse = await fetch(fileUrl);
+        if (!fileResponse.ok) throw new HttpError(502, 'IMAGE_FETCH_FAILED', 'Image file could not be retrieved for finalization.');
+        bytes = new Uint8Array(await fileResponse.arrayBuffer());
+      }
       const fileDigest = await crypto.subtle.digest('SHA-256', bytes);
       const imageFileHash = Array.from(new Uint8Array(fileDigest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
       const immutableHash = await sha256(`${imageFileHash}|${JSON.stringify(stable(before.hotspots || []))}`);

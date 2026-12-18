@@ -1,101 +1,113 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { Loader2, ExternalLink, Sparkles, MousePointer } from 'lucide-react';
+import { appParams } from '@/lib/app-params';
+import { Loader2, ExternalLink, Sparkles, MousePointer, Volume2, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import SEOHead from '@/components/SEOHead';
+import { loadOwnedSharePreview, projectSharedImage, validateShareTokenInput } from '@/lib/glyphlock/sharedImage';
+
+function HotspotContent({ hotspot }) {
+  const Icon = hotspot.actionType === 'playAudio' ? Volume2 : hotspot.actionType === 'showModal' ? MessageSquare : ExternalLink;
+  return (
+    <>
+      <span aria-hidden="true" className="absolute inset-0 rounded-[inherit] border-2 border-transparent transition-all duration-200 group-hover:border-cyan-400/70 group-hover:bg-cyan-400/10 group-focus-visible:border-cyan-300 group-focus-visible:bg-cyan-400/15" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="rounded-full bg-cyan-600 p-2 shadow-[0_0_20px_rgba(6,182,212,0.8)]"><Icon className="h-4 w-4 text-white" /></span>
+      </span>
+      <span className="sr-only">{hotspot.label}</span>
+    </>
+  );
+}
 
 export default function Share() {
+  const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [imageData, setImageData] = useState(null);
   const [error, setError] = useState(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [ownerPreview, setOwnerPreview] = useState(false);
+  const [selectedHotspot, setSelectedHotspot] = useState(null);
+  const [audioError, setAudioError] = useState(false);
 
   useEffect(() => {
-    loadShare();
-  }, []);
+    let cancelled = false;
+    setLoading(true);
+    setImageData(null);
+    setError(null);
+    setNeedsSignIn(false);
+    setOwnerPreview(false);
+    setSelectedHotspot(null);
 
-  const loadShare = async () => {
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const imageId = urlParams.get('id');
-      const token = urlParams.get('token');
-
-      if (!imageId && !token) {
-        setError('No share link provided');
-        setLoading(false);
-        return;
-      }
-
-      if (imageId) {
-        // Direct image ID mode (simplest - works for authenticated users)
-        const image = await base44.entities.InteractiveImage.filter({ id: imageId });
-        if (image.length > 0) {
-          setImageData(image[0]);
-        } else {
-          setError('Image not found or access denied');
+    async function loadShare() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const imageId = params.get('id');
+        const token = params.get('token');
+        if (params.getAll('id').length > 1 || params.getAll('token').length > 1 || (imageId && token)) {
+          throw new Error('Invalid share link.');
         }
-      } else if (token) {
-        // Token-based share mode
-        const shares = await base44.entities.InteractiveImageShare.filter({
-          share_url: `/share/${token}`,
-          is_active: true
-        });
-        if (shares.length > 0) {
-          const share = shares[0];
-          const images = await base44.entities.InteractiveImage.filter({ id: share.interactive_image_id });
-          if (images.length > 0) {
-            setImageData(images[0]);
-          } else {
-            setError('Shared image no longer available');
+        if (!imageId && !token) throw new Error('No share link provided.');
+
+        let display;
+        if (token) {
+          validateShareTokenInput({ token });
+          const response = await base44.functions.invoke('resolveInteractiveImageShare', { token });
+          if (!response?.data?.ok || !response.data.image) throw new Error('Share unavailable.');
+          display = projectSharedImage(response.data.image, appParams.appId);
+        } else {
+          // Direct IDs are private owner previews. Authenticate before any
+          // entity lookup, then independently enforce creator ownership even
+          // when the user's role allows broader entity reads.
+          const user = await base44.auth.me().catch(() => null);
+          if (!user?.id || !user?.email) {
+            if (!cancelled) {
+              setNeedsSignIn(true);
+              setError('Sign in to preview your own image. Public visitors need its token-based share link.');
+            }
+            return;
           }
-        } else {
-          setError('Share link expired or invalid');
+          display = await loadOwnedSharePreview({ base44, user, appId: appParams.appId }, imageId);
+          if (!cancelled) setOwnerPreview(true);
         }
+        if (!cancelled) setImageData(display);
+      } catch {
+        if (!cancelled) setError('This image is unavailable, expired, or no longer shared. An image ID can only be previewed by its owner.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (err) {
-      console.error('Share load error:', err);
-      setError('Failed to load shared image');
-    } finally {
-      setLoading(false);
     }
-  };
+    void loadShare();
+    return () => { cancelled = true; };
+  }, [location.search]);
 
-  const handleHotspotClick = (hotspot) => {
-    if (!hotspot.actionValue) return;
-    
-    switch (hotspot.actionType) {
-      case 'openUrl':
-        window.open(hotspot.actionValue, '_blank', 'noopener,noreferrer');
-        break;
-      case 'showModal':
-        alert(hotspot.actionValue);
-        break;
-      case 'playAudio':
-        new Audio(hotspot.actionValue).play().catch(() => {});
-        break;
-      default:
-        window.open(hotspot.actionValue, '_blank', 'noopener,noreferrer');
-    }
-  };
+  function openHotspot(hotspot) {
+    setAudioError(false);
+    setSelectedHotspot(hotspot);
+  }
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'transparent' }}>
-        <div className="text-center">
-          <Loader2 className="w-16 h-16 animate-spin text-cyan-400 mx-auto mb-4" />
+        <div className="text-center" role="status">
+          <Loader2 className="w-16 h-16 animate-spin text-cyan-400 mx-auto mb-4" aria-hidden="true" />
           <p className="text-white/70">Loading interactive image...</p>
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !imageData) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'transparent' }}>
         <div className="text-center max-w-md">
           <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4">
-            <ExternalLink className="w-8 h-8 text-red-400" />
+            <ExternalLink className="w-8 h-8 text-red-400" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">Share Not Found</h1>
-          <p className="text-slate-400">{error}</p>
+          <h1 className="text-2xl font-bold text-white mb-2">{needsSignIn ? 'Private Image Preview' : 'Share Not Found'}</h1>
+          <p className="text-slate-400">{error || 'The shared image could not be loaded.'}</p>
+          {needsSignIn && <Button className="mt-5 min-h-11 bg-cyan-500 text-slate-950 hover:bg-cyan-400" onClick={() => base44.auth.redirectToLogin(window.location.href)}>Sign in to preview</Button>}
         </div>
       </div>
     );
@@ -104,8 +116,8 @@ export default function Share() {
   return (
     <>
       <SEOHead
-        title={`${imageData?.name || 'Interactive Image'} | GlyphLock`}
-        description="Explore this interactive image with AI-powered clickable hotspots."
+        title={`${imageData.name} | GlyphLock`}
+        description="Explore this interactive image with clickable links and hotspots."
         url="/share"
       />
       <div className="min-h-screen text-white py-8 px-4" style={{ background: 'transparent' }}>
@@ -113,64 +125,64 @@ export default function Share() {
           {/* Header */}
           <div className="mb-6 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/15 border border-cyan-400/30 mb-4">
-              <Sparkles className="w-4 h-4 text-cyan-400" />
-              <span className="text-cyan-300 text-sm font-semibold">Interactive Image</span>
+              <Sparkles className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+              <span className="text-cyan-300 text-sm font-semibold">{ownerPreview ? 'Your Private Preview' : 'Interactive Image'}</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">{imageData?.name || 'Shared Image'}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">{imageData.name}</h1>
             <p className="text-slate-400 text-sm flex items-center justify-center gap-2">
-              <MousePointer className="w-4 h-4" />
-              Hover & click hotspots to interact
+              <MousePointer className="w-4 h-4" aria-hidden="true" />
+              {imageData.hotspots.length ? 'Tap or focus a hotspot to interact' : 'Shared image'}
             </p>
+            {ownerPreview && <p className="mt-2 text-xs leading-5 text-slate-400">This image ID link is for your account. Create a share link to give public access.</p>}
           </div>
 
           {/* Image Canvas */}
           <div className="relative max-w-4xl mx-auto rounded-2xl overflow-hidden border-2 border-white/10 shadow-[0_0_60px_rgba(6,182,212,0.2)]">
-            <img 
-              src={imageData?.fileUrl} 
-              alt={imageData?.name}
+            <img
+              src={imageData.fileUrl}
+              alt={imageData.name}
               className="w-full h-auto"
+              referrerPolicy="no-referrer"
+              onError={() => setError('The shared artwork could not be loaded.')}
             />
-            
-            {/* Hotspots - invisible until hover */}
-            {(imageData?.hotspots || []).map((hotspot, idx) => (
-              <div
-                key={idx}
-                onClick={() => handleHotspotClick(hotspot)}
-                className="absolute cursor-pointer transition-all group"
-                style={{
-                  left: `${hotspot.x}%`,
-                  top: `${hotspot.y}%`,
-                  width: `${hotspot.width}%`,
-                  height: `${hotspot.height}%`,
-                }}
-              >
-                {/* Invisible hit area - border shows on hover */}
-                <div className="absolute inset-0 border-2 border-transparent group-hover:border-cyan-400/70 group-hover:bg-cyan-400/10 rounded-lg transition-all duration-200" />
-                
-                {/* Action icon on hover */}
-                {hotspot.actionValue && (
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                    <div className="bg-cyan-500 rounded-full p-2 shadow-[0_0_20px_rgba(6,182,212,0.8)]">
-                      <ExternalLink className="w-4 h-4 text-white" />
-                    </div>
-                  </div>
-                )}
-
-                {/* Tooltip */}
-                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
-                  <div className="bg-black/95 border border-cyan-500/50 rounded-lg px-3 py-2 shadow-lg whitespace-nowrap backdrop-blur-xl">
-                    <p className="text-xs text-cyan-400 font-semibold">{hotspot.label}</p>
-                    {hotspot.description && (
-                      <p className="text-[10px] text-slate-400 mt-1 max-w-[200px] truncate">{hotspot.description}</p>
-                    )}
-                    {hotspot.actionValue && (
-                      <p className="text-[10px] text-green-400 mt-1">Click to open →</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+            {imageData.hotspots.map((hotspot, index) => {
+              const style = {
+                left: `${hotspot.x}%`, top: `${hotspot.y}%`, width: `${hotspot.width}%`, height: `${hotspot.height}%`,
+                borderRadius: hotspot.shape === 'circle' ? '50%' : '0.5rem',
+              };
+              const className = 'absolute group cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300';
+              return hotspot.actionType === 'openUrl' ? (
+                <a key={index} href={hotspot.actionValue} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+                  title={hotspot.label} aria-label={`${hotspot.label} (opens in a new tab)`} style={style} className={className}>
+                  <HotspotContent hotspot={hotspot} />
+                </a>
+              ) : (
+                <button key={index} type="button" onClick={() => openHotspot(hotspot)} aria-haspopup="dialog"
+                  title={hotspot.label} style={style} className={className}>
+                  <HotspotContent hotspot={hotspot} />
+                </button>
+              );
+            })}
           </div>
+
+          {imageData.hotspots.length > 0 && (
+            <section aria-label="Image links and actions" className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2">
+              {imageData.hotspots.map((hotspot, index) => {
+                const className = 'inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+                return hotspot.actionType === 'openUrl' ? (
+                  <a key={index} href={hotspot.actionValue} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+                    aria-label={`${hotspot.label} (opens in a new tab)`} className={className}>
+                    <span className="break-words text-left">{hotspot.label}</span><ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button key={index} type="button" onClick={() => openHotspot(hotspot)} aria-haspopup="dialog" className={className}>
+                    <span className="break-words text-left">{hotspot.label}</span>
+                    {hotspot.actionType === 'playAudio' ? <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" /> : <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </section>
+          )}
 
           {/* Footer */}
           <div className="mt-8 text-center">
@@ -180,6 +192,21 @@ export default function Share() {
           </div>
         </div>
       </div>
+
+      <Dialog open={Boolean(selectedHotspot)} onOpenChange={open => { if (!open) setSelectedHotspot(null); }}>
+        <DialogContent className="border-slate-700 bg-slate-950 text-white">
+          <DialogHeader>
+            <DialogTitle>{selectedHotspot?.label}</DialogTitle>
+            <DialogDescription className="text-slate-400">{selectedHotspot?.description || (selectedHotspot?.actionType === 'playAudio' ? 'Audio attached to this image.' : 'A note attached to this image.')}</DialogDescription>
+          </DialogHeader>
+          {selectedHotspot?.actionType === 'playAudio' ? (
+            <>
+              <audio key={selectedHotspot.actionValue} src={selectedHotspot.actionValue} controls autoPlay className="w-full" onError={() => setAudioError(true)} aria-label={selectedHotspot.label} />
+              {audioError && <p role="alert" className="text-sm text-amber-200">This audio could not be played.</p>}
+            </>
+          ) : <p className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-sm leading-6 text-slate-200">{selectedHotspot?.actionValue}</p>}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
