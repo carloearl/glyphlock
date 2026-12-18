@@ -1,78 +1,30 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, ZoomIn, ZoomOut, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React, { useEffect, useRef, useState } from 'react';
+import { Download, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import ForgeActionNotice from '@/components/imageLab/ForgeActionNotice';
+import { isSafeImageUrl } from '@/components/imageLab/forgeStorage';
 
-export default function RenderLightbox({ imageUrl, onClose, onDownload }) {
+export default function RenderLightbox({ image, onClose, onDownload, onReuse, disabled, action, onDismissAction }) {
   const [zoom, setZoom] = useState(1);
-
-  if (!imageUrl) return null;
-
-  const handleZoomIn = () => setZoom(prev => Math.min(prev + 0.5, 3));
-  const handleZoomOut = () => setZoom(prev => Math.max(prev - 0.5, 0.5));
-
+  const returnFocus = useRef(typeof document === 'undefined' ? null : document.activeElement);
+  const reuseRequested = useRef(false);
+  useEffect(() => { setZoom(1); }, [image?.url]);
+  if (!image || !isSafeImageUrl(image.url)) return null;
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl"
-        onClick={onClose}
-      >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-3 bg-white/10 hover:bg-white/20 rounded-full transition-colors z-10"
-        >
-          <X className="w-6 h-6 text-white" />
-        </button>
-
-        {/* Controls */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-10">
-          <Button
-            onClick={(e) => { e.stopPropagation(); handleZoomOut(); }}
-            className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20"
-          >
-            <ZoomOut className="w-5 h-5" />
-          </Button>
-          <Button
-            onClick={(e) => { e.stopPropagation(); handleZoomIn(); }}
-            className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20"
-          >
-            <ZoomIn className="w-5 h-5" />
-          </Button>
-          <Button
-            onClick={(e) => { e.stopPropagation(); onDownload(imageUrl); }}
-            className="bg-gradient-to-r from-[#8C4BFF] to-[#00E4FF]"
-          >
-            <Download className="w-5 h-5 mr-2" />
-            Download
-          </Button>
+    <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
+      <DialogContent className="forge-shell max-h-[94dvh] w-[calc(100vw-1rem)] max-w-6xl overflow-y-auto rounded-2xl border-border p-4 text-foreground sm:p-6" onCloseAutoFocus={event => { event.preventDefault(); if (reuseRequested.current) onReuse(image); else if (returnFocus.current?.isConnected) returnFocus.current.focus(); }}>
+        <DialogHeader className="pr-8"><DialogTitle>Creation preview</DialogTitle><DialogDescription>{image.provider || 'Provider not recorded'} · Original image</DialogDescription></DialogHeader>
+        <ForgeActionNotice action={action} onDismiss={onDismissAction} />
+        <div className="h-[52vh] min-h-[180px] overflow-auto rounded-xl border border-border bg-muted/30">
+          <div style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}><img src={image.url} alt={image.prompt || 'Generated creation'} className="h-full w-full object-contain" /></div>
         </div>
-
-        {/* Image */}
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-          className="relative max-w-[90vw] max-h-[90vh] overflow-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <motion.img
-            src={imageUrl}
-            alt="Fullscreen"
-            style={{ scale: zoom }}
-            transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="rounded-xl shadow-2xl shadow-[#8C4BFF]/50 border-2 border-[#8C4BFF]/30"
-          />
-        </motion.div>
-
-        {/* Zoom Indicator */}
-        <div className="absolute top-4 left-4 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
-          <span className="text-white text-sm">{Math.round(zoom * 100)}%</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2"><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => setZoom(value => Math.max(1, value - 0.25))} disabled={zoom <= 1} aria-label="Zoom out"><ZoomOut aria-hidden="true" /></Button><span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">{Math.round(zoom * 100)}%</span><Button variant="outline" size="icon" className="h-10 w-10" onClick={() => setZoom(value => Math.min(3, value + 0.25))} disabled={zoom >= 3} aria-label="Zoom in"><ZoomIn aria-hidden="true" /></Button></div>
+          <div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-10" onClick={() => { reuseRequested.current = true; onClose(); }} disabled={disabled}><RotateCcw aria-hidden="true" />Reuse recipe</Button><Button className="forge-primary min-h-10" onClick={() => onDownload(image)}><Download aria-hidden="true" />Download image</Button></div>
         </div>
-      </motion.div>
-    </AnimatePresence>
+        <div className="space-y-2 rounded-lg border border-border p-3 text-sm"><p className="whitespace-pre-wrap break-words">{image.prompt || 'No prompt was saved with this image.'}</p>{image.hadReference && <p className="forge-muted">A reference image was used. Reattach it when reusing this recipe.</p>}{image.requestPrompt && <details><summary className="cursor-pointer py-2 forge-muted">Prompt sent to generation</summary><p className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-xs forge-muted">{image.requestPrompt}</p></details>}</div>
+      </DialogContent>
+    </Dialog>
   );
 }

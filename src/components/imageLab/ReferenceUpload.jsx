@@ -1,104 +1,24 @@
-import React, { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { Upload, X, Image as ImageIcon } from "lucide-react";
+import { useEffect, useId, useRef, useState } from 'react';
+import { ImagePlus, Upload, X } from 'lucide-react';
+import { validateReferenceFile } from '@/components/imageLab/forgeGeneration';
 
-export default function ReferenceUpload({ referenceImage, setReferenceImage }) {
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef(null);
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    
-    const files = e.dataTransfer.files;
-    if (files && files[0]) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setReferenceImage(event.target.result);
-      };
-      reader.readAsDataURL(files[0]);
-    }
+export default function ReferenceUpload({ referenceImage, setReferenceImage, disabled }) {
+  const inputId = useId();
+  const input = useRef(null);
+  const [error, setError] = useState('');
+  const [dragging, setDragging] = useState(false);
+  useEffect(() => () => { if (referenceImage?.previewUrl) URL.revokeObjectURL(referenceImage.previewUrl); }, [referenceImage?.previewUrl]);
+  const choose = file => {
+    if (!file || disabled) return;
+    try { validateReferenceFile(file); setReferenceImage({ file, previewUrl: URL.createObjectURL(file), mode: referenceImage?.mode || 'inspiration' }); setError(''); }
+    catch (failure) { setError(failure.message); }
+    if (input.current) input.current.value = '';
   };
-
-  const handleFileSelect = (e) => {
-    const files = e.target.files;
-    if (files && files[0]) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setReferenceImage(event.target.result);
-      };
-      reader.readAsDataURL(files[0]);
-    }
-  };
-
-  const removeImage = () => {
-    setReferenceImage(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-card border-[#00E4FF]/30 p-4 rounded-xl"
-    >
-      <div className="flex items-center gap-3 mb-4">
-        <ImageIcon className="w-5 h-5 text-[#00E4FF]" />
-        <h3 className="text-lg font-bold text-white">Reference Image</h3>
-      </div>
-
-      {!referenceImage ? (
-        <div
-          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
-            isDragging
-              ? 'border-[#00E4FF] bg-[#00E4FF]/10'
-              : 'border-[#8C4BFF]/30 hover:border-[#8C4BFF]/60 hover:bg-white/5'
-          }`}
-        >
-          <Upload className="w-12 h-12 text-white/40 mx-auto mb-3" />
-          <p className="text-white/60 text-sm mb-1">Drag & drop an image</p>
-          <p className="text-white/40 text-xs">or click to browse</p>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-        </div>
-      ) : (
-        <div className="relative group">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="relative rounded-xl overflow-hidden border-2 border-[#00E4FF]/50"
-          >
-            <img src={referenceImage} alt="Reference" className="w-full h-auto" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          </motion.div>
-          <button
-            onClick={removeImage}
-            className="absolute top-2 right-2 p-2 bg-red-500/80 hover:bg-red-600 rounded-lg transition-colors z-10"
-          >
-            <X className="w-4 h-4 text-white" />
-          </button>
-        </div>
-      )}
-
-      {referenceImage && (
-        <div className="mt-3">
-          <label className="flex items-center gap-2 text-sm text-white/70 cursor-pointer hover:text-white transition-colors">
-            <input type="checkbox" className="w-4 h-4 rounded border-[#8C4BFF]/30 bg-black/50" />
-            Use as style reference
-          </label>
-        </div>
-      )}
-    </motion.div>
-  );
+  return <section className="forge-card p-5" aria-label="Reference image" onDragOver={event => { event.preventDefault(); if (!disabled) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); choose(event.dataTransfer.files?.[0]); }}>
+    <div className="mb-3 flex items-center justify-between"><h3 className="flex items-center gap-2 text-sm font-semibold"><ImagePlus className="forge-accent" size={17} /> Reference image</h3><span className="forge-muted text-xs">Optional</span></div>
+    <input id={inputId} ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1} disabled={disabled} onChange={event => choose(event.target.files?.[0])} aria-label="Upload reference image" />
+    {referenceImage ? <div className="space-y-3"><div className="flex items-center gap-3"><img src={referenceImage.previewUrl} alt="Selected reference" className="h-16 w-16 rounded-lg border border-border object-cover" /><p className="min-w-0 flex-1 truncate text-xs">{referenceImage.file.name}</p><button type="button" disabled={disabled} aria-label="Remove reference image" className="forge-option p-2" onClick={() => setReferenceImage(null)}><X size={16} /></button></div><div className="grid grid-cols-2 gap-2">{[['inspiration', 'Inspiration'], ['edit', 'Edit this image']].map(([mode, label]) => <button type="button" key={mode} disabled={disabled} aria-pressed={referenceImage.mode === mode} className="forge-option px-2 py-2 text-xs" onClick={() => setReferenceImage(previous => ({ ...previous, mode }))}>{label}</button>)}</div></div> : <button type="button" disabled={disabled} onClick={() => input.current?.click()} className={`forge-dropzone flex min-h-[100px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-sm ${dragging ? 'forge-dropzone-active' : ''}`}><Upload className="forge-accent" size={21} /><span>Drop an image or browse</span><span className="forge-muted text-[11px]">PNG, JPG or WebP · up to 10 MB</span></button>}
+    {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+    <p className="forge-muted mt-3 text-xs leading-relaxed">Uploaded privately when you render. A temporary link lets the image provider use it.</p>
+  </section>;
 }
