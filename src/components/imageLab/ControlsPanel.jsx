@@ -1,190 +1,27 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { Sliders, Lock, Unlock } from "lucide-react";
+import { useId } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
+import ForgeControlSlider from '@/components/imageLab/ForgeControlSlider';
 
-export default function ControlsPanel({ controls, setControls }) {
-  const handleSliderChange = (key, value) => {
-    setControls(prev => ({ ...prev, [key]: value }));
-  };
-
-  const toggleSeedLock = () => {
-    setControls(prev => ({ ...prev, seedLocked: !prev.seedLocked }));
-  };
-
+export default function ControlsPanel({ controls, setControls, disabled, hasReference }) {
+  const negativeId = useId();
+  const change = (key, value) => setControls(previous => ({ ...previous, [key]: value }));
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="glass-card border-[#00E4FF]/30 p-6 rounded-2xl"
-    >
-      <div className="flex items-center gap-3 mb-6">
-        <Sliders className="w-5 h-5 text-[#00E4FF]" />
-        <h3 className="text-xl font-bold text-white">Advanced Controls</h3>
-      </div>
-
-      <div className="space-y-6">
-        {/* Aspect Ratio */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block">Aspect Ratio</label>
-          <div className="grid grid-cols-5 gap-2">
-            {['1:1', '16:9', '4:5', '3:2', '9:16'].map((ratio) => (
-              <button
-                key={ratio}
-                onClick={() => handleSliderChange('aspectRatio', ratio)}
-                className={`py-2 rounded-lg text-sm font-medium transition-all ${
-                  controls.aspectRatio === ratio
-                    ? 'bg-gradient-to-r from-[#8C4BFF] to-[#00E4FF] text-white'
-                    : 'bg-white/5 text-white/60 hover:bg-white/10'
-                }`}
-              >
-                {ratio}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Model Strength */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block flex justify-between">
-            <span>Model Strength</span>
-            <span className="text-[#00E4FF]">{controls.modelStrength}%</span>
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={controls.modelStrength}
-            onChange={(e) => handleSliderChange('modelStrength', parseInt(e.target.value))}
-            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer slider-uv"
-          />
-        </div>
-
-        {/* Sharpness */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block flex justify-between">
-            <span>Sharpness</span>
-            <span className="text-[#00E4FF]">{controls.sharpness}%</span>
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={controls.sharpness}
-            onChange={(e) => handleSliderChange('sharpness', parseInt(e.target.value))}
-            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer slider-uv"
-          />
-        </div>
-
-        {/* Creativity */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block flex justify-between">
-            <span>Creativity</span>
-            <span className="text-[#00E4FF]">{controls.creativity}%</span>
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={controls.creativity}
-            onChange={(e) => handleSliderChange('creativity', parseInt(e.target.value))}
-            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer slider-uv"
-          />
-        </div>
-
-        {/* Guidance Scale */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block flex justify-between">
-            <span>Guidance Scale</span>
-            <span className="text-[#00E4FF]">{controls.guidanceScale}</span>
-          </label>
-          <input
-            type="range"
-            min="1"
-            max="20"
-            step="0.5"
-            value={controls.guidanceScale}
-            onChange={(e) => handleSliderChange('guidanceScale', parseFloat(e.target.value))}
-            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer slider-uv"
-          />
-        </div>
-
-        {/* Seed Control */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block">Seed</label>
-          <div className="flex gap-2">
-            <input
-              type="number"
-              value={controls.seed}
-              onChange={(e) => handleSliderChange('seed', parseInt(e.target.value) || 0)}
-              disabled={!controls.seedLocked}
-              className="flex-1 bg-black/50 border border-[#8C4BFF]/30 rounded-lg px-3 py-2 text-white text-sm disabled:opacity-50"
-            />
-            <button
-              onClick={toggleSeedLock}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-[#8C4BFF]/30 rounded-lg transition-colors"
-            >
-              {controls.seedLocked ? (
-                <Lock className="w-5 h-5 text-[#00E4FF]" />
-              ) : (
-                <Unlock className="w-5 h-5 text-white/40" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Quality Mode */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block">Quality Mode</label>
-          <div className="grid grid-cols-3 gap-2">
-            {['Fast', 'Standard', 'Ultra'].map((mode) => (
-              <button
-                key={mode}
-                onClick={() => handleSliderChange('qualityMode', mode)}
-                className={`py-2 rounded-lg text-sm font-medium transition-all ${
-                  controls.qualityMode === mode
-                    ? 'bg-gradient-to-r from-[#8C4BFF] to-[#00E4FF] text-white'
-                    : 'bg-white/5 text-white/60 hover:bg-white/10'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Negative Prompt */}
-        <div>
-          <label className="text-sm text-white/70 mb-2 block">Negative Prompt</label>
-          <textarea
-            value={controls.negativePrompt}
-            onChange={(e) => handleSliderChange('negativePrompt', e.target.value)}
-            placeholder="What to avoid..."
-            rows={3}
-            className="w-full bg-black/50 border border-[#8C4BFF]/30 rounded-lg p-3 text-white text-sm placeholder:text-white/30 resize-none"
-          />
-        </div>
-      </div>
-
-      <style>{`
-        .slider-uv::-webkit-slider-thumb {
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          background: linear-gradient(135deg, #8C4BFF, #00E4FF);
-          border-radius: 50%;
-          cursor: pointer;
-          box-shadow: 0 0 10px rgba(140, 75, 255, 0.5);
-        }
-        .slider-uv::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          background: linear-gradient(135deg, #8C4BFF, #00E4FF);
-          border-radius: 50%;
-          cursor: pointer;
-          box-shadow: 0 0 10px rgba(140, 75, 255, 0.5);
-          border: none;
-        }
-      `}</style>
-    </motion.div>
+    <section className="forge-card p-5 sm:p-6" aria-label="Creative settings">
+      <div className="mb-5 flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-semibold"><SlidersHorizontal className="forge-accent" size={19} /> Art direction</h2><span className="forge-kicker">02 / SHAPE</span></div>
+      <p className="forge-muted mb-5 text-xs leading-relaxed">These choices become instructions in your prompt. The provider decides the final dimensions and detail.</p>
+      <fieldset disabled={disabled} className="space-y-6">
+        <div><p className="mb-3 text-sm font-medium">Framing suggestion</p><div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Framing suggestion">{['1:1', '16:9', '4:5', '3:2', '9:16'].map(ratio => <button type="button" key={ratio} aria-pressed={controls.aspectRatio === ratio} className="forge-option px-1 py-3 text-xs" onClick={() => change('aspectRatio', ratio)}>{ratio}</button>)}</div></div>
+        <div><p className="mb-3 text-sm font-medium">Detail direction</p><div className="grid grid-cols-3 gap-2" role="group" aria-label="Detail direction">{[['Fast', 'Simple'], ['Standard', 'Balanced'], ['Ultra', 'Detailed']].map(([value, label]) => <button type="button" key={value} aria-pressed={controls.qualityMode === value} className="forge-option px-2 py-2 text-xs" onClick={() => change('qualityMode', value)}>{label}</button>)}</div></div>
+        <ForgeControlSlider label="Creative freedom" value={controls.creativity} onChange={value => change('creativity', value)} low="Literal" high="Experimental" />
+        <div><label htmlFor={negativeId} className="mb-2 block text-sm font-medium">Elements to avoid</label><textarea id={negativeId} maxLength={1000} value={controls.negativePrompt} onChange={event => change('negativePrompt', event.target.value)} placeholder="For example: text, clutter, harsh lighting…" rows={3} className="forge-input w-full resize-y p-3 text-sm" /></div>
+        <details className="border-t border-border pt-4"><summary className="cursor-pointer text-sm font-medium">Fine-tune prompt direction</summary><div className="mt-5 space-y-5">
+          <ForgeControlSlider label="Detail emphasis" value={controls.sharpness} onChange={value => change('sharpness', value)} low="Soft" high="Crisp" />
+          <ForgeControlSlider label="Prompt adherence" value={controls.guidanceScale} min={1} max={20} step={0.5} onChange={value => change('guidanceScale', value)} low="Interpretive" high="Close to the brief" />
+          <ForgeControlSlider label="Reference influence" value={controls.modelStrength} onChange={value => change('modelStrength', value)} low="Loose inspiration" high="Close resemblance" disabled={!hasReference} />
+          {!hasReference && <p className="forge-muted text-xs">Add a reference image to use reference influence.</p>}
+          <p className="forge-muted rounded-lg border border-border p-3 text-xs leading-relaxed">Seed and model sampling are provider-managed. Reusing a recipe creates a new interpretation; it cannot reproduce identical pixels.</p>
+        </div></details>
+      </fieldset>
+    </section>
   );
 }

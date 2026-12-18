@@ -1,0 +1,46 @@
+/* Scoped studio treatments. Palette values live in index.css. */
+.forge-shell {
+  --background: var(--forge-background);
+  --foreground: var(--forge-foreground);
+  --card: var(--forge-card);
+  --card-foreground: var(--forge-foreground);
+  --muted: var(--forge-surface);
+  --muted-foreground: var(--forge-muted);
+  --border: var(--forge-border);
+  --input: var(--forge-border);
+  --ring: var(--forge-cyan);
+  color: hsl(var(--foreground));
+  color-scheme: dark;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.forge-background { background: hsl(var(--forge-background)); }
+.forge-atmosphere {
+  background: radial-gradient(ellipse at 10% 0%, hsl(var(--forge-violet) / .14), transparent 48%), radial-gradient(ellipse at 100% 25%, hsl(var(--forge-cyan) / .06), transparent 40%);
+}
+.forge-title { font-family: 'Oxanium', 'Space Grotesk', sans-serif; }
+.forge-gradient-text { background: linear-gradient(110deg, hsl(var(--forge-violet-light)), hsl(var(--forge-cyan))); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.forge-card { background: hsl(var(--forge-card) / .97); border: 1px solid hsl(var(--forge-border)); border-radius: 18px; box-shadow: 0 12px 48px hsl(var(--forge-shadow) / .15); }
+.forge-muted { color: hsl(var(--forge-muted)); }
+.forge-accent { color: hsl(var(--forge-cyan)); }
+.forge-kicker { color: hsl(var(--forge-muted)); font-size: 10px; font-weight: 600; letter-spacing: .15em; }
+.forge-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid hsl(var(--forge-border)); border-radius: 8px; padding: 6px 9px; color: hsl(var(--forge-muted)); background: hsl(var(--forge-card) / .92); }
+.forge-input { background: hsl(var(--forge-background)); border: 1px solid hsl(var(--forge-border)); border-radius: 11px; color: hsl(var(--forge-foreground)); transition: border-color .18s, box-shadow .18s; }
+.forge-input::placeholder { color: hsl(var(--forge-muted) / .75); }
+.forge-input:focus { outline: none; border-color: hsl(var(--forge-violet-light)); box-shadow: 0 0 0 3px hsl(var(--forge-violet) / .12); }
+.forge-option { border: 1px solid hsl(var(--forge-border)); border-radius: 9px; background: hsl(var(--forge-surface) / .55); color: hsl(var(--forge-foreground)); transition: background .18s, border-color .18s; }
+.forge-option:hover:not(:disabled) { border-color: hsl(var(--forge-violet-light) / .6); background: hsl(var(--forge-violet) / .12); }
+.forge-option[aria-pressed='true'] { border-color: hsl(var(--forge-violet-light)); background: hsl(var(--forge-violet) / .2); color: hsl(var(--forge-foreground)); }
+.forge-primary { color: hsl(var(--forge-primary-text)); background: linear-gradient(110deg, hsl(var(--forge-violet)), hsl(var(--forge-violet-deep))); border: 1px solid hsl(var(--forge-violet-light) / .6); box-shadow: 0 4px 24px hsl(var(--forge-violet) / .16); transition: filter .18s; }
+.forge-primary:hover:not(:disabled) { filter: brightness(1.14); }
+.forge-shell button:focus-visible, .forge-shell a:focus-visible, .forge-shell summary:focus-visible, .forge-shell input:focus-visible, .forge-shell select:focus-visible { outline: 2px solid hsl(var(--forge-cyan)); outline-offset: 3px; }
+.forge-shell button:disabled, .forge-shell fieldset:disabled button, .forge-shell input:disabled, .forge-shell textarea:disabled { opacity: .5; cursor: not-allowed; }
+.forge-dropzone { border-color: hsl(var(--forge-border)); background: hsl(var(--forge-background) / .65); }
+.forge-dropzone:hover:not(:disabled), .forge-dropzone-active { border-color: hsl(var(--forge-cyan)); background: hsl(var(--forge-cyan) / .06); }
+.forge-slider, .forge-progress { accent-color: hsl(var(--forge-violet-light)); }
+.forge-slider { min-height: 24px; cursor: pointer; }
+.forge-notice { background: hsl(var(--forge-cyan) / .06); border: 1px solid hsl(var(--forge-cyan) / .24); color: hsl(var(--forge-foreground)); }
+.forge-error { background: hsl(var(--forge-error) / .08); border: 1px solid hsl(var(--forge-error) / .35); color: hsl(var(--forge-error-text)); }
+.forge-canvas { background-color: hsl(var(--forge-background)); background-image: linear-gradient(hsl(var(--forge-border) / .25) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--forge-border) / .25) 1px, transparent 1px); background-size: 28px 28px; }
+.forge-shell .forge-canvas img { height: 100%; }
+.forge-orb { color: hsl(var(--forge-violet-light)); background: linear-gradient(135deg, hsl(var(--forge-violet) / .15), hsl(var(--forge-cyan) / .05)); border: 1px solid hsl(var(--forge-violet-light) / .35); box-shadow: 0 0 55px hsl(var(--forge-violet) / .1); }
+@media (prefers-reduced-motion: reduce) { .forge-shell *, .forge-shell *::before, .forge-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

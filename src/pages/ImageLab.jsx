@@ -218,7 +218,7 @@ export default function ImageLab() {
                     className="min-h-[48px] rounded-xl text-xs uppercase tracking-wider font-bold data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-600 data-[state=active]:to-blue-600 data-[state=active]:text-white text-white/50"
                   >
                     <Zap className="w-4 h-4 mr-2" />
-                    Forge (Original)
+                    Quantum Forge
                   </TabsTrigger>
                 </TabsList>
 

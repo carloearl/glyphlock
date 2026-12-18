@@ -4,6 +4,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Quantum Image Forge palette; scoped consumers leave other modules intact. */
+:root, .dark {
+  --forge-background: 231 32% 7%;
+  --forge-foreground: 224 28% 94%;
+  --forge-card: 232 25% 11%;
+  --forge-surface: 232 24% 16%;
+  --forge-border: 231 22% 22%;
+  --forge-muted: 228 16% 69%;
+  --forge-cyan: 185 82% 65%;
+  --forge-violet: 259 79% 60%;
+  --forge-violet-deep: 262 63% 47%;
+  --forge-violet-light: 260 91% 78%;
+  --forge-primary-text: 0 0% 100%;
+  --forge-shadow: 230 45% 2%;
+  --forge-error: 4 80% 65%;
+  --forge-error-text: 5 80% 84%;
+}
+
 
 /* :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;

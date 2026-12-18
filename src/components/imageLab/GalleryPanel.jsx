@@ -1,132 +1,37 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { FolderOpen, Trash2, RotateCw, Calendar, SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React, { useId, useMemo, useState } from 'react';
+import { Archive, FileDown, Search, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import GalleryCard from '@/components/imageLab/GalleryCard';
+import { filterForgeImages } from '@/components/imageLab/forgeStorage';
 
-export default function GalleryPanel({ onImageSelect }) {
-  const [savedImages, setSavedImages] = useState([]);
-  const [filter, setFilter] = useState('all');
-
-  useEffect(() => {
-    const stored = localStorage.getItem('glyphlock_generated_images');
-    if (stored) {
-      setSavedImages(JSON.parse(stored));
-    }
-  }, []);
-
-  const saveImage = (imageData) => {
-    const newImages = [...savedImages, { ...imageData, id: Date.now(), timestamp: new Date().toISOString() }];
-    setSavedImages(newImages);
-    localStorage.setItem('glyphlock_generated_images', JSON.stringify(newImages));
-  };
-
-  const removeImage = (id) => {
-    const filtered = savedImages.filter(img => img.id !== id);
-    setSavedImages(filtered);
-    localStorage.setItem('glyphlock_generated_images', JSON.stringify(filtered));
-  };
-
+export default function GalleryPanel({ images = [], onImageSelect, onReuse, onDownload, onRemove, onClear, warning, onExport, disabled }) {
+  const id = useId();
+  const [query, setQuery] = useState('');
+  const [style, setStyle] = useState('all');
+  const [period, setPeriod] = useState('all');
+  const filtered = useMemo(() => filterForgeImages(images, { query, style, period }), [images, query, style, period]);
+  const styles = [...new Set([...images.map(image => image.style), ...(style === 'all' ? [] : [style])])].sort();
   const clearAll = () => {
-    if (confirm('Are you sure you want to clear all saved images?')) {
-      setSavedImages([]);
-      localStorage.removeItem('glyphlock_generated_images');
-    }
+    if (window.confirm('Remove all saved creations from this browser? Export recipes or download any images you want to keep first.')) onClear();
   };
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-card border-[#8C4BFF]/30 p-6 rounded-2xl"
-    >
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <FolderOpen className="w-5 h-5 text-[#8C4BFF]" />
-          <h3 className="text-xl font-bold text-white">Saved Creations</h3>
+    <section className="forge-card space-y-5 p-4 sm:p-6" aria-labelledby={`${id}-heading`}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div><h2 id={`${id}-heading`} className="flex items-center gap-2 text-xl font-semibold"><Archive className="h-5 w-5 text-primary" aria-hidden="true" />Saved creations</h2><p className="mt-1 text-sm forge-muted">{images.length} image{images.length === 1 ? '' : 's'} · Stored in this browser</p></div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" className="min-h-10" onClick={onExport} disabled={!images.length && !warning}><FileDown aria-hidden="true" />Export recipes</Button>
+          {!!images.length && <Button variant="ghost" className="min-h-10 text-destructive" onClick={clearAll} disabled={disabled}><Trash2 aria-hidden="true" />Clear library</Button>}
         </div>
-        {savedImages.length > 0 && (
-          <Button
-            onClick={clearAll}
-            size="sm"
-            variant="outline"
-            className="border-red-500/50 text-red-400 hover:bg-red-500/10"
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Clear All
-          </Button>
-        )}
       </div>
-
-      {/* Filters */}
-      <div className="flex gap-2 mb-4">
-        {['all', 'recent', 'photorealistic', 'anime', '3d'].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-              filter === f
-                ? 'bg-gradient-to-r from-[#8C4BFF] to-[#00E4FF] text-white'
-                : 'bg-white/5 text-white/60 hover:bg-white/10'
-            }`}
-          >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
-          </button>
-        ))}
+      <p className="text-xs forge-muted">Recipes include prompts, settings and image links. Download images separately to keep their original files.</p>
+      {warning && <p role="status" className="rounded-lg border border-border bg-muted/40 p-3 text-sm">{warning}</p>}
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,auto)_minmax(8rem,auto)]">
+        <div className="relative"><label className="sr-only" htmlFor={`${id}-search`}>Search saved creations</label><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 forge-muted" aria-hidden="true" /><input id={`${id}-search`} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search prompts or styles" className="forge-input min-h-10 w-full pl-10 pr-3" type="search" /></div>
+        <div><label className="sr-only" htmlFor={`${id}-style`}>Filter by style</label><select id={`${id}-style`} className="forge-input min-h-10 w-full px-3" value={style} onChange={event => setStyle(event.target.value)}><option value="all">All styles</option>{styles.map(value => <option key={value} value={value}>{value === 'legacy' ? 'Saved images' : value.replaceAll('-', ' ')}</option>)}</select></div>
+        <div><label className="sr-only" htmlFor={`${id}-period`}>Filter by date</label><select id={`${id}-period`} className="forge-input min-h-10 w-full px-3" value={period} onChange={event => setPeriod(event.target.value)}><option value="all">Any date</option><option value="today">Today</option><option value="recent">Last 7 days</option></select></div>
       </div>
-
-      {/* Gallery Grid */}
-      {savedImages.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="text-4xl mb-3 opacity-20">📁</div>
-          <p className="text-white/60 text-sm">No saved images yet</p>
-          <p className="text-white/40 text-xs mt-1">Generated images will be saved here</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-96 overflow-y-auto pr-2">
-          {savedImages.map((img, idx) => (
-            <motion.div
-              key={img.id || idx}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: idx * 0.05 }}
-              className="relative group cursor-pointer"
-              onClick={() => onImageSelect && onImageSelect(img)}
-            >
-              <div className="aspect-square rounded-lg overflow-hidden border-2 border-[#8C4BFF]/20 hover:border-[#00E4FF]/50 transition-colors">
-                <img
-                  src={img.url}
-                  alt={`Saved ${idx + 1}`}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-
-              {/* Actions */}
-              <div className="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                <button
-                  onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}
-                  className="flex-1 p-1.5 bg-red-500/80 hover:bg-red-600 rounded text-xs"
-                >
-                  <Trash2 className="w-3 h-3 mx-auto" />
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); }}
-                  className="flex-1 p-1.5 bg-[#00E4FF]/80 hover:bg-[#00E4FF] rounded text-xs"
-                >
-                  <RotateCw className="w-3 h-3 mx-auto" />
-                </button>
-              </div>
-
-              {/* Date Badge */}
-              {img.timestamp && (
-                <div className="absolute top-2 right-2 px-2 py-1 bg-black/60 backdrop-blur-sm rounded text-xs text-white/80">
-                  {new Date(img.timestamp).toLocaleDateString()}
-                </div>
-              )}
-            </motion.div>
-          ))}
-        </div>
-      )}
-    </motion.div>
+      {filtered.length ? <div className="grid max-h-[48rem] grid-cols-1 gap-4 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">{filtered.map(image => <GalleryCard key={image.galleryKey} image={image} onImageSelect={onImageSelect} onReuse={onReuse} onDownload={onDownload} onRemove={onRemove} disabled={disabled} />)}</div>
+        : <div className="rounded-xl border border-dashed border-border py-10 text-center"><p className="forge-muted">{images.length ? 'No creations match these filters.' : 'Your next idea starts the collection.'}</p>{images.length ? <Button variant="ghost" className="mt-2" onClick={() => { setQuery(''); setStyle('all'); setPeriod('all'); }}>Reset filters</Button> : <p className="mt-2 text-xs forge-muted">Completed renders appear here automatically.</p>}</div>}
+    </section>
   );
 }

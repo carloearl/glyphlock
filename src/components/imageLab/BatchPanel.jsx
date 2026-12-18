@@ -1,43 +1,9 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { Grid3x3, Image } from "lucide-react";
+import { Grid2X2 } from 'lucide-react';
 
-export default function BatchPanel({ batchCount, setBatchCount }) {
-  const batchOptions = [1, 2, 4, 8];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-card border-[#8C4BFF]/30 p-4 rounded-xl"
-    >
-      <div className="flex items-center gap-3 mb-4">
-        <Grid3x3 className="w-5 h-5 text-[#8C4BFF]" />
-        <h3 className="text-lg font-bold text-white">Batch Generation</h3>
-      </div>
-
-      <p className="text-sm text-white/60 mb-4">Generate multiple variations simultaneously</p>
-
-      <div className="grid grid-cols-4 gap-3">
-        {batchOptions.map((count) => (
-          <motion.button
-            key={count}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setBatchCount(count)}
-            className={`aspect-square rounded-xl font-bold text-lg transition-all ${
-              batchCount === count
-                ? 'bg-gradient-to-br from-[#8C4BFF] to-[#00E4FF] text-white shadow-lg shadow-[#8C4BFF]/50'
-                : 'bg-white/5 text-white/60 hover:bg-white/10 border border-white/10'
-            }`}
-          >
-            <div className="flex flex-col items-center justify-center gap-1">
-              <Image className="w-5 h-5" />
-              <span>{count}</span>
-            </div>
-          </motion.button>
-        ))}
-      </div>
-    </motion.div>
-  );
+export default function BatchPanel({ batchCount, setBatchCount, disabled }) {
+  return <section className="forge-card p-5" aria-label="Batch size">
+    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Grid2X2 className="forge-accent" size={17} /> Variations</h3>
+    <div className="grid grid-cols-4 gap-2">{[1, 2, 4, 8].map(count => <button type="button" key={count} disabled={disabled} aria-label={`${count} image${count === 1 ? '' : 's'}`} aria-pressed={batchCount === count} onClick={() => setBatchCount(count)} className="forge-option py-3 font-mono text-base">{count}</button>)}</div>
+    <p className="forge-muted mt-3 text-xs leading-relaxed">Rendered one at a time. Keep every success and stop the remaining queue whenever you need.</p>
+  </section>;
 }

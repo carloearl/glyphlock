@@ -41,6 +41,7 @@
     "test:dce-walkthrough",
     "test:card-chain",
     "test:agent-brain",
-    "test:open-audit"
+    "test:open-audit",
+    "test:quantum-forge"
   ]
 }

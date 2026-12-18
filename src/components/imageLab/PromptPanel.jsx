@@ -1,153 +1,25 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Sparkles, Wand2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useId } from 'react';
+import { ArrowUpRight, Loader2, WandSparkles } from 'lucide-react';
+import ForgePresetPicker from '@/components/imageLab/ForgePresetPicker';
+import ForgeStylePicker from '@/components/imageLab/ForgeStylePicker';
 
-const STYLE_PRESETS = [
-  { id: "photorealistic", name: "Photorealistic", icon: "📸" },
-  { id: "illustration", name: "Hyper-illustration", icon: "🎨" },
-  { id: "anime", name: "Anime", icon: "🌸" },
-  { id: "3d", name: "3D Render", icon: "🎲" },
-  { id: "cyberpunk", name: "Neon Cyberpunk", icon: "⚡" },
-  { id: "cosmic", name: "Cosmic Fractal", icon: "🌌" },
-  { id: "portrait", name: "Studio Portrait", icon: "👤" },
-  { id: "watercolor", name: "Watercolor", icon: "💧" },
-  { id: "pixar", name: "Pixar-style", icon: "🎬" },
-  { id: "lineart", name: "Line Art", icon: "✏️" },
-  { id: "vaporwave", name: "Vaporwave", icon: "🌆" },
-];
-
-export default function PromptPanel({ prompt, setPrompt, onGenerate, loading, selectedStyle, setSelectedStyle }) {
-  const [isFocused, setIsFocused] = useState(false);
-
-  const handleStyleSelect = (styleId) => {
-    setSelectedStyle(styleId);
-    const style = STYLE_PRESETS.find(s => s.id === styleId);
-    if (style) {
-      const styleText = `, ${style.name.toLowerCase()} style`;
-      if (!prompt.toLowerCase().includes(style.name.toLowerCase())) {
-        setPrompt(prompt + styleText);
-      }
-    }
-  };
-
+export default function PromptPanel({ prompt, setPrompt, onGenerate, loading, selectedStyle, setSelectedStyle, onPreset, batchCount, notice }) {
+  const inputId = useId();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-card border-[#8C4BFF]/30 p-6 rounded-2xl relative overflow-hidden"
-    >
-      {/* Holographic Glow */}
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-[#8C4BFF]/10 via-[#00E4FF]/10 to-[#8C4BFF]/10 pointer-events-none"
-        animate={{
-          x: ['-100%', '100%'],
-        }}
-        transition={{
-          duration: 6,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      />
-
-      <div className="relative z-10">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <Wand2 className="w-6 h-6 text-[#00E4FF]" />
-          <h2 className="text-2xl font-bold text-white">Prompt Input</h2>
-        </div>
-
-        {/* Style Presets */}
-        <div className="mb-4">
-          <p className="text-sm text-white/60 mb-3">Style Preset:</p>
-          <div className="flex flex-wrap gap-2">
-            {STYLE_PRESETS.map((style) => (
-              <button
-                key={style.id}
-                onClick={() => handleStyleSelect(style.id)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                  selectedStyle === style.id
-                    ? 'bg-gradient-to-r from-[#8C4BFF] to-[#00E4FF] text-white shadow-lg shadow-[#8C4BFF]/50'
-                    : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
-                }`}
-              >
-                <span className="mr-1.5">{style.icon}</span>
-                {style.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Prompt Input */}
-        <div className="relative">
-          <motion.div
-            className={`absolute inset-0 rounded-xl bg-gradient-to-r from-[#8C4BFF] to-[#00E4FF] opacity-0 blur-xl transition-opacity duration-300 ${
-              isFocused ? 'opacity-30' : ''
-            }`}
-          />
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            placeholder="Describe the visual you want to forge..."
-            rows={6}
-            className="w-full bg-black/50 border-2 border-[#8C4BFF]/30 rounded-xl p-4 text-white placeholder:text-white/40 focus:border-[#00E4FF] focus:outline-none transition-colors duration-300 relative z-10 resize-none"
-          />
-          {!prompt && (
-            <motion.div
-              className="absolute top-4 right-4 text-white/20 pointer-events-none"
-              animate={{
-                opacity: [0.2, 0.5, 0.2],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-              }}
-            >
-              <Sparkles className="w-6 h-6" />
-            </motion.div>
-          )}
-        </div>
-
-        {/* Prompt Hints */}
-        <p className="text-xs text-white/40 mt-2">
-          💡 Try: "neon biomechanical wolf, 8K, ultra detailed, cosmic background"
-        </p>
-
-        {/* Generate Button */}
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="mt-6"
-        >
-          <Button
-            onClick={onGenerate}
-            disabled={loading || !prompt.trim()}
-            className="w-full h-14 bg-gradient-to-r from-[#8C4BFF] via-[#00E4FF] to-[#8C4BFF] bg-size-200 bg-pos-0 hover:bg-pos-100 text-white font-bold text-lg rounded-xl shadow-lg shadow-[#8C4BFF]/50 transition-all duration-500 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group"
-          >
-            {/* Spark Animation */}
-            <motion.div
-              className="absolute inset-0 opacity-0 group-hover:opacity-100"
-              animate={{
-                background: [
-                  'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
-                  'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
-                ],
-                x: ['-100%', '200%'],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                repeatDelay: 1,
-              }}
-            />
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              ⚡ {loading ? "Forging..." : "Ignite Render"}
-            </span>
-          </Button>
-        </motion.div>
+    <section className="forge-card p-5 sm:p-6" aria-label="Create an image">
+      <div className="mb-5 flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-semibold"><WandSparkles className="forge-accent" size={20} /> Your creative direction</h2><span className="forge-kicker">01 / PROMPT</span></div>
+      <ForgePresetPicker onSelect={onPreset} disabled={loading} />
+      <div className="my-5">
+        <div className="mb-2 flex items-center justify-between gap-3"><label htmlFor={inputId} className="text-sm font-medium">Describe your image</label><span className="forge-muted text-xs">{prompt.length.toLocaleString()} / 4,000</span></div>
+        <textarea id={inputId} value={prompt} disabled={loading} maxLength={4000} onChange={event => setPrompt(event.target.value)} onKeyDown={event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); if (!loading && prompt.trim()) onGenerate(); } }} placeholder="A subject, a place, a mood. Add lighting, materials, and the details that make it yours…" rows={6} className="forge-input w-full resize-y p-4 text-sm leading-relaxed" aria-describedby={`${inputId}-help`} />
+        <p id={`${inputId}-help`} className="forge-muted mt-2 text-xs">Start with a preset or write your own. Ctrl / ⌘ + Enter to render.</p>
       </div>
-    </motion.div>
+      <ForgeStylePicker selectedStyle={selectedStyle} setSelectedStyle={setSelectedStyle} disabled={loading} />
+      {notice && <p role="status" className="forge-notice mt-4 rounded-lg p-3 text-sm">{notice}</p>}
+      <button type="button" onClick={onGenerate} disabled={loading || !prompt.trim()} className="forge-primary mt-6 flex min-h-14 w-full items-center justify-center gap-3 rounded-xl px-4 py-4 text-base font-semibold">
+        {loading ? <Loader2 size={19} className="motion-safe:animate-spin" /> : <WandSparkles size={19} />}{loading ? 'Forging your images…' : `Ignite Render${batchCount > 1 ? ` · ${batchCount} images` : ''}`}<ArrowUpRight size={18} />
+      </button>
+      <p className="forge-muted mt-3 text-center text-xs">One generation request per image. Uses your existing integration credits.</p>
+    </section>
   );
 }
