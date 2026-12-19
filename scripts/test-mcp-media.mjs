@@ -44,7 +44,7 @@ function fakeService({ foreign = false, failAudit = false } = {}) {
         update: async (id, data) => { calls.push(['share-activate', id]); Object.assign(shares.find((share) => share.id === id), data); },
       },
     },
-    asServiceRole: { entities: { GlyphLockWriteAudit: { create: async (data) => {
+    asServiceRole: { entities: { AIMediaAccessPause: { filter: async () => [] }, GlyphLockWriteAudit: { create: async (data) => {
       calls.push(['audit', data]); if (failAudit) throw new Error('database unavailable'); return { id: 'audit-1' };
     } } } },
   };
@@ -167,7 +167,7 @@ test('handler rejects anonymous access, malformed bodies and invalid methods bef
   const anonymous = () => ({ auth: { me: async () => null } });
   const response = await runMediaHandler(new Request('https://example.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }), anonymous, operation, appId);
   assert.equal(response.status, 401); assert.equal(operated, false);
-  const authenticated = () => ({ auth: { me: async () => user } });
+  const authenticated = () => ({ auth: { me: async () => user }, asServiceRole: { entities: { AIMediaAccessPause: { filter: async () => [] } } } });
   assert.equal((await runMediaHandler(new Request('https://example.com'), authenticated, operation, appId)).status, 405);
   assert.equal((await runMediaHandler(new Request('https://example.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }), authenticated, operation, appId)).status, 400);
   const failed = await runMediaHandler(new Request('https://example.com', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }), authenticated,

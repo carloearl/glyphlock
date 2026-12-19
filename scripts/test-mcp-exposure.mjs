@@ -19,7 +19,14 @@ function fixture(run) {
       excluded_agents: ['internal'],
       functions: Object.entries(MCP_HANDLERS).map(([name, handler]) => ({
         name, handler, description: 'A reviewed domain operation.',
-        input_schema: { type: 'object', properties: {}, additionalProperties: false },
+        input_schema: name === 'glyphlock_verify_connection' ? {
+          type: 'object', additionalProperties: false,
+          properties: {
+            challenge_id: { type: 'string', minLength: 1, maxLength: 160, pattern: '^[A-Za-z0-9_-]{1,160}$' },
+            challenge_code: { type: 'string', minLength: 64, maxLength: 64, pattern: '^[a-f0-9]{64}$' },
+          },
+          required: ['challenge_id', 'challenge_code'],
+        } : { type: 'object', properties: {}, additionalProperties: false },
       })),
     },
   };
@@ -43,7 +50,7 @@ test('accepts explicit exclusions and handles JSONC strings/comments/trailing co
     "name": "Artwork", "description": "https://example.com/\\\"art\\\"/*literal*/",
     "properties": { "label": { "type": "string", }, },
   }`);
-  assert.deepEqual(checkMcpExposure(root), { entityCount: 2, agentCount: 1, toolCount: 7 });
+  assert.deepEqual(checkMcpExposure(root), { entityCount: 2, agentCount: 1, toolCount: 8 });
 }));
 
 test('blocks a new entity, including the alternate legacy source directory', () => {
@@ -132,6 +139,39 @@ test('rejects missing implementations and incorrect consent routing', () => {
     config.consent_path = 'https://other.example/consent';
     save();
     assert.throws(() => checkMcpExposure(root), /consent_path/);
+  });
+});
+
+test('keeps account controls and connection records outside native MCP access', () => {
+  fixture(({ root, config, save }) => {
+    config.tools.functions.push({
+      name: 'glyphlock_connection_manager', handler: 'glyphlockConnectionManager',
+      description: 'Change account access.',
+      input_schema: { type: 'object', properties: {}, additionalProperties: false },
+    });
+    save();
+    assert.throws(() => checkMcpExposure(root), /Unreviewed MCP tool/);
+  });
+  for (const name of ['AIConnectionAttempt', 'AIMediaAccessPause']) fixture(({ root, write, config, save }) => {
+    write(`base44/entities/${name}.jsonc`, { name });
+    assert.throws(() => checkMcpExposure(root), /Entity is exposed by default/);
+    config.tools.entity_overrides[name] = { operations: ['read'] };
+    save();
+    assert.throws(() => checkMcpExposure(root), /Direct entity access/);
+  });
+});
+
+test('connection verification cannot accept permission fields or weaken challenge requirements', () => {
+  for (const mutate of [
+    (schema) => { schema.properties.enabled = { type: 'boolean' }; },
+    (schema) => { schema.required = ['challenge_id']; },
+    (schema) => { schema.properties.challenge_code.minLength = 1; },
+    (schema) => { schema.properties.challenge_code.pattern = '.*'; },
+    (schema) => { schema.properties.challenge_id.maxLength = 10000; },
+  ]) fixture(({ root, config, save }) => {
+    mutate(config.tools.functions.find((tool) => tool.name === 'glyphlock_verify_connection').input_schema);
+    save();
+    assert.throws(() => checkMcpExposure(root), /Connection verification/);
   });
 });
 

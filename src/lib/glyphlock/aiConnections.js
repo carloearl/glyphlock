@@ -1,9 +1,11 @@
 /** The endpoint is supplied by the authenticated service, never guessed in the UI. */
 export function validateMcpEndpoint(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
+  const endpoint = value.trim();
+  if (/[\u0000-\u0020\u007f\\]/.test(endpoint)) return null;
 
   try {
-    const url = new URL(value.trim());
+    const url = new URL(endpoint);
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
       return null;
     }

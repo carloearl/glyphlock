@@ -1,328 +1,277 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight, Check, CheckCircle2, Copy, ExternalLink, Info,
-  Loader2, LockKeyhole, PlugZap, RefreshCw, ShieldCheck,
-} from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, Code2, Image, Loader2, LockKeyhole, MessageSquare, PlugZap, QrCode, RefreshCw, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
 import { toast } from 'sonner';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SEOHead from '@/components/SEOHead';
-import {
-  createCursorMcpConfig, formatUploadLimit, getMcpStatusError, normalizeMcpStatus,
-} from '@/lib/glyphlock/aiConnections';
+import ConnectionSetupDialog from '@/components/aiConnections/ConnectionSetupDialog';
+import ConnectionManagement, { ToolCheckBadge } from '@/components/aiConnections/ConnectionManagement';
+import { ConnectionCopyButton } from '@/components/aiConnections/ConnectionCopy';
+import { formatUploadLimit, getMcpStatusError, normalizeMcpStatus } from '@/lib/glyphlock/aiConnections';
+import { CONNECTION_CLIENTS, connectionManagerError, mergeConnectionSnapshot, normalizeConnectionManager } from '@/lib/glyphlock/aiConnectionCenter';
 
-const CLIENTS = [
-  {
-    id: 'chatgpt',
-    name: 'ChatGPT',
-    docs: 'https://developers.openai.com/plugins/deploy/connect-chatgpt',
-    steps: [
-      'Open Plugins in ChatGPT, select the plus button, then Add custom MCP server.',
-      'Name it GlyphLock, paste the server URL above, and select OAuth authentication.',
-      'Create the plugin, complete the GlyphLock sign-in and authorization, then review and install its tools.',
-      'Start a new conversation and select GlyphLock with @. Ask it to list the available GlyphLock tools.',
-    ],
-    note: 'Custom MCP access depends on your account and workspace settings. This setup adds your own connection; it does not publish a directory listing.',
-  },
-  {
-    id: 'claude',
-    name: 'Claude',
-    docs: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
-    steps: [
-      'Open Settings → Connectors in Claude, then Add custom connector.',
-      'Name it GlyphLock and paste the server URL above. Use OAuth when a sign-in method is requested.',
-      'Complete the GlyphLock sign-in and review the authorization request.',
-      'Enable GlyphLock for your conversation and ask it to list the available GlyphLock tools.',
-    ],
-    note: 'A Team or Enterprise owner may need to allow the connector before members can connect.',
-  },
-  {
-    id: 'cursor',
-    name: 'Cursor',
-    docs: 'https://cursor.com/docs/context/mcp',
-    steps: [
-      'Open .cursor/mcp.json in your project, or ~/.cursor/mcp.json for your user configuration.',
-      'Add the glyphlock entry below to mcpServers. Keep any servers already in the file.',
-      'Open the client’s MCP settings and follow the GlyphLock OAuth sign-in and authorization flow.',
-      'Check the client’s tool list, then ask the agent to list the available GlyphLock tools.',
-    ],
-    note: 'This configuration is for Cursor-compatible clients that support remote HTTP MCP and OAuth. A cloud agent can require its own authorization.',
-  },
-];
-
-function CopyButton({ text, label, className = '' }) {
-  const [copied, setCopied] = useState(false);
-  const timeout = useRef(null);
-
-  useEffect(() => () => window.clearTimeout(timeout.current), []);
-  useEffect(() => setCopied(false), [text]);
-
-  async function copy() {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.clearTimeout(timeout.current);
-      timeout.current = window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      toast.error('Copy is unavailable in this browser. Select and copy the displayed text.');
-    }
-  }
-
-  return (
-    <Button
-      type="button"
-      onClick={copy}
-      disabled={!text}
-      variant="outline"
-      className={`min-h-11 gap-2 border-slate-600 bg-slate-900 text-slate-100 hover:bg-slate-800 hover:text-white ${className}`}
-      aria-label={copied ? `${label} copied` : label}
-    >
-      {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-      <span aria-live="polite">{copied ? 'Copied' : label}</span>
-    </Button>
-  );
-}
+const CLIENT_ICONS = { chatgpt: MessageSquare, claude: Sparkles, cursor: Terminal };
 
 export default function AIConnections() {
   const { isAuthenticated, isLoadingAuth, user, navigateToLogin } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [service, setService] = useState(null);
-  const [checking, setChecking] = useState(false);
-  const [error, setError] = useState(null);
-  const [checkedAt, setCheckedAt] = useState(null);
-  const requestId = useRef(0);
+  const [serviceChecking, setServiceChecking] = useState(false);
+  const [serviceError, setServiceError] = useState(null);
+  const [manager, setManager] = useState(null);
+  const [managerLoading, setManagerLoading] = useState(false);
+  const [managerError, setManagerError] = useState(null);
+  const [managerAuthRequired, setManagerAuthRequired] = useState(false);
+  const [changingAccess, setChangingAccess] = useState(false);
+  const [cancellingId, setCancellingId] = useState(null);
+  const serviceRequest = useRef(0);
+  const managerRequest = useRef(0);
+  const sessionGeneration = useRef(0);
+  const managerMutation = useRef(false);
+  const accessSection = useRef(null);
+  const cardsSection = useRef(null);
 
   const checkService = useCallback(async () => {
-    const currentRequest = ++requestId.current;
-    setChecking(true);
-    setError(null);
-    // A failed refresh must never leave a previously copyable endpoint behind.
+    const request = ++serviceRequest.current;
+    setServiceChecking(true);
+    setServiceError(null);
     setService(null);
-    setCheckedAt(null);
     try {
       const response = await base44.functions.invoke('glyphlockMcpStatus', {});
-      const nextService = normalizeMcpStatus(response);
-      if (currentRequest !== requestId.current) return;
-      setService(nextService);
-      setCheckedAt(new Date());
-    } catch (statusError) {
-      if (currentRequest !== requestId.current) return;
-      setError(getMcpStatusError(statusError));
+      const result = normalizeMcpStatus(response);
+      if (request === serviceRequest.current) setService(result);
+    } catch (error) {
+      if (request === serviceRequest.current) setServiceError(getMcpStatusError(error));
     } finally {
-      if (currentRequest === requestId.current) setChecking(false);
+      if (request === serviceRequest.current) setServiceChecking(false);
+    }
+  }, []);
+
+  const refreshManager = useCallback(async () => {
+    if (managerMutation.current) return;
+    const request = ++managerRequest.current;
+    setManagerLoading(true);
+    setManagerError(null);
+    setManagerAuthRequired(false);
+    try {
+      const response = await base44.functions.invoke('glyphlockConnectionManager', { action: 'list' });
+      const result = normalizeConnectionManager(response);
+      if (request !== managerRequest.current) return;
+      setManager(previous => mergeConnectionSnapshot(previous, result));
+    } catch (error) {
+      if (request !== managerRequest.current) return;
+      setManager(null);
+      setManagerError(connectionManagerError(error));
+      setManagerAuthRequired((error?.response?.status ?? error?.status) === 401);
+    } finally {
+      if (request === managerRequest.current) setManagerLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    sessionGeneration.current += 1;
+    managerMutation.current = false;
+    setManager(null);
+    setManagerError(null);
+    setManagerAuthRequired(false);
+    setChangingAccess(false);
+    setCancellingId(null);
     if (isAuthenticated && !isLoadingAuth) {
       void checkService();
+      void refreshManager();
     } else {
-      requestId.current += 1;
+      serviceRequest.current += 1;
+      managerRequest.current += 1;
       setService(null);
-      setError(null);
-      setCheckedAt(null);
-      setChecking(false);
+      setServiceError(null);
+      setServiceChecking(false);
+      setManagerLoading(false);
     }
-    return () => { requestId.current += 1; };
-  }, [isAuthenticated, isLoadingAuth, user?.id, checkService]);
+    return () => {
+      sessionGeneration.current += 1;
+      serviceRequest.current += 1;
+      managerRequest.current += 1;
+    };
+  }, [isAuthenticated, isLoadingAuth, user?.id, checkService, refreshManager]);
 
-  const needsSignIn = !isAuthenticated || error?.code === 'auth_required';
-  const endpoint = service?.endpoint ?? null;
-  const cursorConfig = service?.configured ? createCursorMcpConfig(endpoint) : null;
+  const acceptSnapshot = useCallback(result => {
+    managerRequest.current += 1;
+    setManagerLoading(false);
+    setManagerError(null);
+    setManager(previous => mergeConnectionSnapshot(previous, result));
+  }, []);
+
+  const needsSignIn = !isAuthenticated || serviceError?.code === 'auth_required' || managerAuthRequired;
+  const selectedClient = CONNECTION_CLIENTS.find(client => client.id === searchParams.get('client')) || null;
+
+  function selectClient(id) {
+    const next = new URLSearchParams(searchParams);
+    if (id) next.set('client', id);
+    else next.delete('client');
+    setSearchParams(next, { replace: true });
+  }
+
+  async function setPaused(paused) {
+    if (!manager || managerMutation.current) return;
+    managerMutation.current = true;
+    const generation = sessionGeneration.current;
+    managerRequest.current += 1;
+    setChangingAccess(true);
+    setManagerError(null);
+    try {
+      const response = await base44.functions.invoke('glyphlockConnectionManager', { action: 'set_access', paused });
+      const result = normalizeConnectionManager(response);
+      if (generation !== sessionGeneration.current) return;
+      acceptSnapshot(result);
+      if (result.partial) {
+        setManagerError('The access change was saved, but its audit could not be recorded. The displayed access state is the observed current state. Refresh access before another change.');
+      } else if (result.resumeIncomplete && result.mediaAccess.paused) {
+        setManagerError('Some pause records remain. Media tools stay paused; select Resume again to continue.');
+      } else if (result.mediaAccess.paused !== paused) {
+        setManagerError(result.concurrentPause ? 'Another pause is still active. Media tools remain paused.' : 'The requested access change was not confirmed. The displayed state is the current state returned by GlyphLock.');
+      } else {
+        toast.success(paused ? 'AI media tools paused' : 'AI media tools resumed');
+      }
+    } catch (error) {
+      if (generation !== sessionGeneration.current) return;
+      // An unknown outcome must never appear as a successful Resume.
+      setManager(null);
+      setManagerError(connectionManagerError(error));
+    } finally {
+      if (generation === sessionGeneration.current) {
+        managerMutation.current = false;
+        setChangingAccess(false);
+      }
+    }
+  }
+
+  async function cancelCheck(challengeId) {
+    if (managerMutation.current) return;
+    managerMutation.current = true;
+    managerRequest.current += 1;
+    const generation = sessionGeneration.current;
+    setCancellingId(challengeId);
+    setManagerError(null);
+    try {
+      const response = await base44.functions.invoke('glyphlockConnectionManager', { action: 'cancel', challenge_id: challengeId });
+      const result = normalizeConnectionManager(response);
+      if (!result.attempt || result.attempt.id !== challengeId) throw new Error('Missing check state.');
+      if (generation === sessionGeneration.current) acceptSnapshot(result);
+    } catch (error) {
+      if (generation === sessionGeneration.current) setManagerError(connectionManagerError(error));
+    } finally {
+      if (generation === sessionGeneration.current) {
+        managerMutation.current = false;
+        setCancellingId(null);
+      }
+    }
+  }
+
+  function showAccess() {
+    selectClient(null);
+    window.setTimeout(() => accessSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+
+  const statusLabel = isLoadingAuth || serviceChecking ? 'Checking OAuth service'
+    : needsSignIn ? 'Sign in to connect'
+      : serviceError ? 'Service check unavailable'
+        : service?.configured ? 'Ready for OAuth setup' : 'OAuth setup pending';
+  const statusDescription = needsSignIn ? 'Use the GlyphLock account whose artwork your assistant will access.'
+    : serviceError ? serviceError.message
+      : service?.configured ? 'Choose an assistant below. Each connection completes its own authorization.'
+        : serviceChecking ? 'Checking the published endpoint and its authorization discovery.'
+          : 'The app’s OAuth deployment must pass its readiness check before installation is available.';
   const uploadLimit = formatUploadLimit(service?.limits.uploadBytes);
-  const statusTitle = checking || isLoadingAuth
-    ? 'Checking service'
-    : needsSignIn
-      ? 'Sign in to get started'
-      : error
-        ? 'Service check unavailable'
-        : service?.configured
-          ? 'Service configured'
-          : 'OAuth setup pending';
 
   return (
-    <div className="min-h-screen bg-slate-950/90 px-4 pb-16 pt-20 text-slate-100 sm:px-6">
-      <SEOHead
-        title="AI Connections — GlyphLock"
-        description="Connect an AI assistant to GlyphLock image and QR tools using MCP and OAuth."
-      />
+    <div className="min-h-screen bg-slate-950/95 px-4 pb-16 pt-20 text-slate-100 sm:px-6">
+      <SEOHead title="Connect GlyphLock to your AI — GlyphLock" description="Connect ChatGPT, Claude, or Cursor to GlyphLock’s image tools. Authorize your account, run a tool check, and manage AI media access." />
       <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">GlyphLock / Integrations</p>
-            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">AI Connections</h1>
-            <p className="mt-3 text-base leading-7 text-slate-300">
-              Bring GlyphLock’s image and QR tools into your AI assistant.
-              Authorize access with your GlyphLock account, then work from your conversation.
-            </p>
-          </div>
-          <div className="flex w-fit items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/5 px-3 py-2 text-xs font-medium text-cyan-200">
-            <PlugZap className="h-4 w-4" aria-hidden="true" />
-            MCP <span className="text-slate-500" aria-hidden="true">/</span> OAuth
+        <header className="mb-8 max-w-3xl">
+          <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300"><PlugZap className="h-4 w-4" aria-hidden="true" />AI Connections</p>
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Connect GlyphLock<br className="hidden sm:block" /> to your AI.</h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Make artwork clickable, generate a verified QR image, or hide a URL in a PNG from your assistant.</p>
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
+            <span className="inline-flex items-center gap-2"><Image className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />Your image library</span>
+            <span className="inline-flex items-center gap-2"><QrCode className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />QR + hidden PNG payloads</span>
+            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />OAuth authorization</span>
           </div>
         </header>
 
-        <section aria-labelledby="connection-status-title" className="mb-8 rounded-2xl border border-slate-700 bg-slate-900/80 p-5 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex min-w-0 gap-3" role="status" aria-live="polite" aria-atomic="true">
-              <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${service?.configured ? 'bg-cyan-400/10 text-cyan-300' : 'bg-slate-800 text-slate-300'}`}>
-                {checking || isLoadingAuth
-                  ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                  : service?.configured
-                    ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                    : <LockKeyhole className="h-5 w-5" aria-hidden="true" />}
-              </div>
-              <div>
-                <h2 id="connection-status-title" className="text-base font-semibold text-white">{statusTitle}</h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-300">
-                  {checking || isLoadingAuth
-                    ? 'Checking your signed-in account and the GlyphLock service configuration.'
-                    : error
-                      ? error.message
-                      : needsSignIn
-                        ? 'Sign in to GlyphLock to check the service and get its configured connection address.'
-                        : service?.configured
-                          ? 'The signed-in service returned a configured MCP address. Complete authorization in your assistant to connect it.'
-                          : 'The service responded, but its OAuth readiness check has not passed. The app owner needs to finish deployment before a client can connect.'}
-                </p>
-                {checkedAt && <p className="mt-2 text-xs text-slate-400">Service checked at {checkedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. External client connection has not been verified here.</p>}
-              </div>
+        <div className="mb-7 flex flex-col gap-3 rounded-xl border border-blue-400/20 bg-blue-950/25 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex min-w-0 gap-3" role="status" aria-live="polite">
+            {serviceChecking || isLoadingAuth ? <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-cyan-300" aria-hidden="true" /> : service?.configured ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-cyan-300" aria-hidden="true" /> : <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />}
+            <div>
+              <h2 id="connection-status-title" className="text-sm font-semibold text-white">{statusLabel}</h2>
+              <p className="mt-1 text-xs leading-6 text-slate-400">{statusDescription}</p>
             </div>
-            <Button
-              type="button"
-              onClick={needsSignIn ? navigateToLogin : checkService}
-              disabled={checking || isLoadingAuth}
-              className="min-h-11 shrink-0 gap-2 bg-cyan-300 font-semibold text-slate-950 hover:bg-cyan-200"
-            >
-              {needsSignIn ? <LockKeyhole className="h-4 w-4" aria-hidden="true" /> : <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} aria-hidden="true" />}
-              {needsSignIn ? 'Sign in to GlyphLock' : checking ? 'Checking…' : 'Check service'}
-            </Button>
           </div>
-
-          <div className="mt-5 border-t border-slate-700/80 pt-5">
-            <label htmlFor="glyphlock-mcp-endpoint" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">MCP server URL</label>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
-                id="glyphlock-mcp-endpoint"
-                type="text"
-                readOnly
-                value={endpoint ?? ''}
-                placeholder={checking ? 'Checking configuration…' : 'Available after a service check'}
-                aria-describedby="mcp-endpoint-help"
-                className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-sm text-cyan-100 placeholder:font-sans placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                onFocus={event => event.target.select()}
-              />
-              <CopyButton text={service?.configured ? endpoint : null} label="Copy server URL" className="sm:min-w-40" />
-            </div>
-            <p id="mcp-endpoint-help" className="mt-2 text-xs leading-5 text-slate-400">
-              {service && !service.configured
-                ? 'OAuth setup must pass the service check before the connection settings can be copied. The displayed address alone does not prove the service is ready.'
-                : 'Streamable HTTP with OAuth. Copying the URL does not authorize or verify a connection.'}
-            </p>
-          </div>
-        </section>
-
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <section aria-labelledby="assistant-setup-title" className="min-w-0">
-            <div className="mb-4">
-              <h2 id="assistant-setup-title" className="text-xl font-semibold text-white">Choose your assistant</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-400">Each client completes its own sign-in and authorization.</p>
-            </div>
-            <Tabs defaultValue="chatgpt" className="min-w-0">
-              <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl border border-slate-700 bg-slate-900 p-1">
-                {CLIENTS.map(client => (
-                  <TabsTrigger key={client.id} value={client.id} className="min-h-11 rounded-lg text-slate-300 data-[state=active]:bg-cyan-300 data-[state=active]:text-slate-950">
-                    {client.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              {CLIENTS.map(client => (
-                <TabsContent key={client.id} value={client.id} className="mt-4 space-y-5 rounded-2xl border border-slate-700 bg-slate-900/60 p-5 sm:p-6">
-                  <ol className="space-y-5">
-                    {client.steps.map((step, index) => (
-                      <li key={step} className="flex gap-3 text-sm leading-6 text-slate-200">
-                        <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-400/5 text-xs font-semibold text-cyan-300">{index + 1}</span>
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  {client.id === 'cursor' && (
-                    <div className="overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-3 py-2">
-                        <span className="font-mono text-xs text-slate-400">mcp.json</span>
-                        <CopyButton text={cursorConfig} label="Copy config" className="min-h-10 text-xs" />
-                      </div>
-                      {cursorConfig
-                        ? <pre tabIndex={0} aria-label="Cursor MCP configuration" className="max-h-64 overflow-auto p-4 text-xs leading-6 text-cyan-100"><code>{cursorConfig}</code></pre>
-                        : <p className="p-4 text-sm leading-6 text-slate-400">The configuration appears after the GlyphLock service passes its OAuth readiness check.</p>}
-                    </div>
-                  )}
-                  <p className="border-t border-slate-700/80 pt-4 text-xs leading-6 text-slate-400">{client.note}</p>
-                  <a href={client.docs} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cyan-300 hover:text-cyan-100 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-                    {client.name} setup documentation <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </TabsContent>
-              ))}
-            </Tabs>
-          </section>
-
-          <section aria-labelledby="available-tools-title" className="min-w-0">
-            <h2 id="available-tools-title" className="text-xl font-semibold text-white">GlyphLock tools</h2>
-            <p className="mb-4 mt-1 text-sm leading-6 text-slate-400">Capabilities reported by the signed-in service.</p>
-            <div className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
-              {service?.capabilities.length ? (
-                <ul className="divide-y divide-slate-700/70">
-                  {service.capabilities.map(capability => (
-                    <li key={capability.name} className="px-5 py-4">
-                      <h3 className="text-sm font-semibold text-white">{capability.title}</h3>
-                      <p className="mt-1 text-sm leading-6 text-slate-300">{capability.description}</p>
-                      <p className="mt-2 break-all font-mono text-[11px] text-slate-400">{capability.name}</p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="px-5 py-6">
-                  <PlugZap className="mb-3 h-5 w-5 text-cyan-300" aria-hidden="true" />
-                  <p className="text-sm leading-6 text-slate-300">
-                    {service ? 'No tool capabilities were returned. Check the service configuration before connecting.' : 'Sign in and check the service to see its available tools and limits.'}
-                  </p>
-                </div>
-              )}
-              {service && (
-                <div className="space-y-2 border-t border-slate-700 bg-slate-950/50 px-5 py-4 text-xs leading-6 text-slate-400">
-                  {uploadLimit && <p><span className="font-medium text-slate-300">Upload limit:</span> {uploadLimit} per image.</p>}
-                  {service.limits.qrSafetyScore !== null && <p><span className="font-medium text-slate-300">QR safety threshold:</span> {service.limits.qrSafetyScore}/100. Blocked URLs remain blocked in connected clients.</p>}
-                  <p>Hidden image payloads use the original PNG and GlyphLock’s decoder. Steganography is not encryption.</p>
-                </div>
-              )}
-            </div>
-          </section>
+          <Button type="button" variant="ghost" disabled={serviceChecking || isLoadingAuth} onClick={needsSignIn ? navigateToLogin : checkService} className="min-h-11 w-fit shrink-0 gap-2 text-cyan-300 hover:bg-cyan-400/10 hover:text-cyan-100">
+            {needsSignIn ? <LockKeyhole className="h-4 w-4" aria-hidden="true" /> : <RefreshCw className={`h-4 w-4 ${serviceChecking ? 'animate-spin' : ''}`} aria-hidden="true" />}{needsSignIn ? 'Sign in' : 'Check service'}
+          </Button>
         </div>
 
-        <section aria-labelledby="authorization-title" className="mt-10 border-t border-slate-700 pt-7">
-          <div className="grid gap-7 md:grid-cols-2">
-            <div className="flex gap-3">
-              <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-cyan-300" aria-hidden="true" />
-              <div>
-                <h2 id="authorization-title" className="text-sm font-semibold text-white">Authorization stays with your account</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-400">Review the OAuth consent screen before granting access. Your assistant uses its own authorization; being signed in to another browser does not establish that connection.</p>
-                <Link to="/AccountSecurity" className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-cyan-300 hover:text-cyan-100">Account security <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Info className="mt-1 h-5 w-5 shrink-0 text-cyan-300" aria-hidden="true" />
-              <div>
-                <h3 className="text-sm font-semibold text-white">Manage access in your assistant</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">Open the assistant’s connector settings to disconnect or remove GlyphLock, and use its authorization controls to revoke access. Deleting a local config file alone does not confirm OAuth access was revoked.</p>
-                <p className="mt-2 text-xs leading-6 text-slate-500">This page checks the GlyphLock service. It does not list connected clients or change their grants.</p>
-              </div>
-            </div>
+        <section ref={cardsSection} id="choose-assistant" aria-labelledby="choose-assistant-title" className="scroll-mt-24">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <h2 id="choose-assistant-title" className="text-xl font-semibold text-white">Choose your assistant</h2>
+            <span className="text-xs text-slate-400">Native setup · Your GlyphLock account</span>
           </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {CONNECTION_CLIENTS.map(client => {
+              const Icon = CLIENT_ICONS[client.id];
+              const lastCheck = manager?.attempts.find(attempt => attempt.clientLabel === client.label);
+              return (
+                <article key={client.id} className="group flex min-w-0 flex-col rounded-2xl border border-blue-400/20 bg-gradient-to-b from-blue-950/45 to-slate-900/65 p-5 transition-colors hover:border-cyan-400/40 sm:p-6">
+                  <div className="mb-5 flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/10 text-cyan-200"><Icon className="h-5 w-5" aria-hidden="true" /></div>
+                    <h3 className="text-xl font-semibold tracking-tight text-white">{client.label}</h3>
+                  </div>
+                  <p className="mb-5 min-h-12 text-sm leading-6 text-slate-400">{client.description}</p>
+                  <div className="mb-5 min-h-7">{lastCheck ? <ToolCheckBadge state={lastCheck.state} /> : <p className="text-xs leading-7 text-slate-400">OAuth authorization required</p>}</div>
+                  <Button type="button" onClick={() => selectClient(client.id)} disabled={isLoadingAuth || changingAccess || Boolean(cancellingId)} className="mt-auto min-h-12 w-full justify-between gap-2 bg-blue-600 px-4 font-semibold text-white hover:bg-blue-500">Connect {client.label}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                </article>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-xs leading-6 text-slate-400">Setup opens your chosen client. A confirmed tool check is recorded only after GlyphLock receives the temporary check using your account.</p>
         </section>
+
+        <details className="group my-8 overflow-hidden rounded-xl border border-slate-700 bg-slate-900/30">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-medium text-slate-200 focus-visible:rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+            <span className="inline-flex items-center gap-2"><Code2 className="h-4 w-4 text-cyan-300" aria-hidden="true" />Tools and connection details</span><ChevronDown className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="border-t border-slate-800 px-5 py-5">
+            <div className="mb-5">
+              <label htmlFor="glyphlock-mcp-endpoint" className="mb-2 block text-xs font-medium text-slate-400">MCP server URL · Streamable HTTP with OAuth</label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input id="glyphlock-mcp-endpoint" readOnly value={service?.endpoint || ''} placeholder="Available after a service check" onFocus={event => event.target.select()} className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+                <ConnectionCopyButton value={service?.configured ? service.endpoint : null} label="Copy server URL" />
+              </div>
+              <p className="mt-2 text-xs leading-6 text-slate-400">A service check verifies OAuth discovery. Copying the address or opening a client does not verify an external connection.</p>
+            </div>
+            {service?.capabilities.length ? <ul className="grid gap-x-7 gap-y-5 md:grid-cols-2">{service.capabilities.map(capability => <li key={capability.name}><h3 className="text-sm font-medium text-white">{capability.title}</h3><p className="mt-1 text-xs leading-6 text-slate-400">{capability.description}</p><p className="mt-1 break-all font-mono text-[10px] text-slate-400">{capability.name}</p></li>)}</ul> : <p className="text-sm text-slate-400">Sign in and check the service to see its reported tools.</p>}
+            {service && <div className="mt-5 space-y-1 border-t border-slate-800 pt-4 text-xs leading-6 text-slate-400">
+              {uploadLimit && <p>Original PNG upload limit: {uploadLimit} per image.</p>}
+              {service.limits.qrSafetyScore !== null && <p>QR safety threshold: {service.limits.qrSafetyScore}/100. Blocked URLs remain blocked in connected clients.</p>}
+              <p>Hidden payloads require the original PNG and a GlyphLock-compatible decoder. Steganography does not encrypt the URL.</p>
+            </div>}
+          </div>
+        </details>
+
+        <div ref={accessSection} className="scroll-mt-24">
+          <ConnectionManagement isAuthenticated={!needsSignIn} manager={manager} loading={managerLoading} error={managerError} changingAccess={changingAccess} cancellingId={cancellingId}
+            onSignIn={navigateToLogin} onRefresh={refreshManager} onSetPaused={setPaused} onCancel={cancelCheck} onStart={() => cardsSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+        </div>
+        <footer className="mt-9 flex flex-col gap-2 border-t border-slate-800 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>GlyphLock permissions and content safeguards apply in every assistant.</p>
+          <Link to="/AccountSecurity" className="inline-flex min-h-11 items-center gap-1 text-cyan-300 hover:text-cyan-100">Account security<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+        </footer>
       </div>
+      <ConnectionSetupDialog key={`${user?.id || 'signed-out'}:${needsSignIn ? 'signed-out' : 'signed-in'}:${selectedClient?.id || 'none'}`} client={selectedClient} open={Boolean(selectedClient)} onOpenChange={open => { if (!open) selectClient(null); }}
+        service={service} serviceChecking={serviceChecking} isAuthenticated={!needsSignIn} onSignIn={navigateToLogin} manager={manager} managerError={managerError}
+        onRetryManager={refreshManager} onRetryService={checkService} onSnapshot={acceptSnapshot} onManageAccess={showAccess} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import {
   readBoundedBytes, validatePayloadUrl,
 } from './mcpQrPolicy.js';
 import { decodePng } from './mcpQrCodec.js';
+import { requireMediaAccess } from './mcpConnectionService.js';
 
 export const UPLOAD_LIMIT = 8 * 1024 * 1024;
 export const MCP_ENDPOINT = 'https://glyphlock.io/api/mcp';
@@ -225,6 +226,7 @@ export async function runMediaHandler(req, createClientFromRequest, operation, a
       if (status !== 401 && status !== 403) throw new McpQrError(503, 'AUTH_SERVICE_UNAVAILABLE', 'The account service is temporarily unavailable. Try again.', { retry_safe: true });
     }
     if (!user?.id || !user?.email) throw new McpQrError(401, 'AUTH_REQUIRED', 'Sign in to authorize GlyphLock.');
+    if (operation !== connectionStatus) await requireMediaAccess(base44, user);
     if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) throw new McpQrError(415, 'JSON_REQUIRED', 'Send application/json.');
     const max = operation === uploadArtwork ? Math.ceil(UPLOAD_LIMIT / 3) * 4 + 4096 : 8192;
     if (Number(req.headers.get('content-length')) > max) throw new McpQrError(413, 'BODY_TOO_LARGE', 'Request exceeds the supported limit.');

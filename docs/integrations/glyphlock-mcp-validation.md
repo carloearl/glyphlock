@@ -1,8 +1,8 @@
-# GlyphLock MCP validation record
+# GlyphLock MCP baseline validation record
 
 Recorded December 18, 2026 for `carloearl/glyphlock`, branch `feat/glyphlock-ai-connections`, against source baseline `24c19d7062b3ce79c5c10de0aac52a79363a820e`.
 
-**Status: local code gates passed. Production publication, live OAuth authorization, and live tool execution remain unverified.** Record the final PR commit, hosted CI run, and deployment before treating this record as release evidence for a deployed version.
+**Scope: the seven-tool media connector in PR #71.** Local and hosted code gates passed on head `89e5d35be97018f7d8d480b2c3858b9f84ab7810`; the merged main commit is `7e70c704f93b969703bdf3689fe6cb70ad132f6d`. Production publication, live OAuth authorization, and live tool execution are not established by this record. The subsequent [AI Connections feature](glyphlock-ai-connections.md) adds an eighth tool and account controls and requires a new validation run.
 
 ## Completed checks
 
@@ -14,9 +14,11 @@ Recorded December 18, 2026 for `carloearl/glyphlock`, branch `feat/glyphlock-ai-
 | `npm run typecheck` | Exit 0. |
 | `npm run lint` | Exit 0; four pre-existing unused ESLint-disable warnings under `games/eclipse/`. |
 | `npm run build` | Exit 0; pre-existing large-chunk warnings remain. |
+| Hosted NUPS CI | Passed on the exact PR #71 head: [run 50414103539](https://github.com/carloearl/glyphlock/actions/runs/50414103539). |
+| Hosted repository governance | Passed on the exact PR #71 head: [run 50414410080](https://github.com/carloearl/glyphlock/actions/runs/50414410080), with required status `Repository Governance / Validate protected controls`. The original `pull_request_target` startup failure is historical; this later run passed. |
 | Base44 source inventory comparison | Live stored source inventory contained 186 entity files and five agents. MCP excludes all 188 entity names in the combined source/registry/built-in inventory and all five agents. |
 
-The test command is defined in `package.json` and registered through `.base44/ci-checks.json`; no GitHub workflow changes were required. Local passing checks do not establish a successful hosted CI run or external-client handshake.
+The test command is defined in `package.json` and registered through `.base44/ci-checks.json`; no GitHub workflow changes were required. The hosted runs above establish code-gate results for that head, not an external-client handshake or production deployment. Counts below describe the PR #71 snapshot.
 
 ## Verified implementation boundaries
 

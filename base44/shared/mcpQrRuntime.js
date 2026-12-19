@@ -3,6 +3,7 @@ import {
   readBoundedBytes, validateQrInput,
 } from './mcpQrPolicy.js';
 import { generateVerifiedQrPng, encodeStegoPng, decodeStegoPng } from './mcpQrCodec.js';
+import { requireMediaAccess } from './mcpConnectionService.js';
 
 const RESPONSE_HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
@@ -150,6 +151,7 @@ export function createMcpQrHandler({ operation, createClientFromRequest, getAppI
         throw new McpQrError(503, 'AUTH_SERVICE_UNAVAILABLE', 'GlyphLock could not verify the session right now. Retry later.', { retry_safe: true });
       }
       if (!user?.id || !user?.email) throw new McpQrError(401, 'AUTH_REQUIRED', 'Authorize your GlyphLock account to use this tool.');
+      await requireMediaAccess(base44, user);
       if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
         throw new McpQrError(415, 'JSON_REQUIRED', 'Send application/json.');
       }
