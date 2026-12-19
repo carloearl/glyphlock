@@ -6,7 +6,7 @@ Unicode True
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlyphLockUseDAW75"
 Name "${APP}"
 Caption "${APP}   •   Personal"
-OutFile "UseDAW-7.5-Setup.exe"
+OutFile "UseDAW-7.5.1-Setup.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\GlyphLock\UseDAW-7.5"
 SetCompressor zlib
@@ -14,12 +14,12 @@ SetDatablockOptimize off
 CRCCheck force
 ShowInstDetails nevershow
 BrandingText "GlyphLock   /   Personal private studio"
-VIProductVersion 7.5.0.0
+VIProductVersion 7.5.1.0
 VIAddVersionKey /LANG=1033 "ProductName" "${APP}"
 VIAddVersionKey /LANG=1033 "CompanyName" "GlyphLock LLC"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "UseDAW Studio. Included sounds belong to their respective rights holders."
 VIAddVersionKey /LANG=1033 "FileDescription" "${APP} personal desktop setup"
-VIAddVersionKey /LANG=1033 "FileVersion" "7.5.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "7.5.1"
 !define MUI_ICON "${PKG}/resources/Studio/usedaw.ico"
 !define MUI_UNICON "${PKG}/resources/Studio/usedaw.ico"
 !define MUI_ABORTWARNING
@@ -61,7 +61,7 @@ Section "Studio"
  CreateShortcut "$SMPROGRAMS\${APP}\Kontakt and VST3.lnk" "$INSTDIR\UseDAW.exe" '--kontakt' "$INSTDIR\resources\Studio\usedaw.ico"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  WriteRegStr HKCU "${ARP}" "DisplayName" "${APP}"
- WriteRegStr HKCU "${ARP}" "DisplayVersion" "7.5.0"
+ WriteRegStr HKCU "${ARP}" "DisplayVersion" "7.5.1"
  WriteRegStr HKCU "${ARP}" "Publisher" "GlyphLock LLC"
  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\resources\Studio\usedaw.ico"
  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

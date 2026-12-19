@@ -39,6 +39,21 @@ function panel(id){
  front();
  win.webContents.send('studio:panel',id);
 }
+const commands={
+ open:'openFile',
+ save:'saveAll',
+ importAudio:'bring',
+ exportAudio:'export'
+};
+function command(action){
+ if(!win||!engineReady||!Object.hasOwn(commands,action))return;
+ const page=win.webContents;
+ if(new URL(page.getURL()).origin!==origin)return;
+ // The file picker needs a user gesture when launched from the application menu.
+ const button=JSON.stringify(commands[action]);
+ page.executeJavaScript(`if(location.origin===${JSON.stringify(origin)}) document.getElementById(${button})?.click()`,true)
+   .catch(()=>dialog.showErrorBox('UseDAW Studio','The studio could not open that command.'));
+}
 function start(){
  return new Promise((resolve,reject)=>{
    const cmd=process.platform==='win32'?path.join(home,'runtime','python.exe'):'python3';
@@ -94,7 +109,13 @@ function menus(){
    {label:'Studio',submenu:[
     ...Object.entries(panels).map(([id,label],i)=>({label,accelerator:'CmdOrCtrl+Alt+'+(i+1),click:()=>panel(id)})),
     {type:'separator'},{label:'Cloud library',click:()=>external(cloud)},
-    {type:'separator'},{label:'Quit UseDAW',role:'quit'}]},
+   {type:'separator'},{label:'Quit UseDAW',role:'quit'}]},
+   {label:'File',submenu:[
+    {label:'Open Project…',accelerator:'CmdOrCtrl+O',click:()=>command('open')},
+    {label:'Save Project Copy…',accelerator:'CmdOrCtrl+S',click:()=>command('save')},
+    {type:'separator'},
+    {label:'Import Audio…',accelerator:'CmdOrCtrl+I',click:()=>command('importAudio')},
+    {label:'Export Audio…',accelerator:'CmdOrCtrl+Shift+E',click:()=>command('exportAudio')}]},
    {label:'Edit',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},
    {label:'View',submenu:['resetZoom','zoomIn','zoomOut','togglefullscreen'].map(role=>({role}))},
    {label:'Help',submenu:[{label:'Studio guide',click:()=>shell.openPath(path.join(home,'Read-Me.txt'))},
