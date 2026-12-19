@@ -95,9 +95,14 @@ def electron(tmp, resources):
         raise RuntimeError("Smoke harness must load the production entry point")
     manifest.write_text(json.dumps({**package, "main": "smoke.cjs"}))
     env = dict(os.environ, HOME=str(tmp), XDG_CONFIG_HOME=str(tmp / "config"))
-    sandbox = Path("/opt/google/chrome/chrome-sandbox")
-    if sandbox.exists():
-        env["CHROME_DEVEL_SANDBOX"] = str(sandbox)
+    # Chromium looks beside the executable first. Reuse a system-managed
+    # helper; never elevate files from the downloaded archive or change sysctls.
+    for sandbox in (Path("/opt/google/chrome/chrome-sandbox"), Path("/usr/lib/chromium/chrome-sandbox")):
+        if sandbox.is_file() and sandbox.stat().st_uid == 0 and sandbox.stat().st_mode & 0o7777 == 0o4755:
+            bundled = resources.parent / "chrome-sandbox"
+            bundled.unlink()
+            bundled.symlink_to(sandbox)
+            break
     result = run("xvfb-run", "-a", resources.parent / "electron",
                  "--fixture", env=env, stdout=subprocess.PIPE, text=True)
     print(result.stdout)
