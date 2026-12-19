@@ -1,0 +1,13 @@
+{
+  "name": "AIMediaAccessPause",
+  "type": "object",
+  "description": "Server-owned account media-tool pause records. Any active pause blocks the six media tools. Resume clears a snapshot of individual records, so a concurrent new pause survives. This does not revoke native OAuth grants.",
+  "properties": {
+    "owner_user_id": { "type": "string" },
+    "state": { "type": "string", "enum": ["paused", "resumed"] },
+    "paused_at": { "type": "string", "format": "date-time" },
+    "resumed_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["owner_user_id", "state", "paused_at"],
+  "rls": { "create": false, "read": false, "update": false, "delete": false }
+}

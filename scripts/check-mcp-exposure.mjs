@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 // connector limited to reviewed domain handlers, including as inventory grows.
 export const MCP_HANDLERS = Object.freeze({
   glyphlock_connection_status: 'glyphlockMcpStatus',
+  glyphlock_verify_connection: 'glyphlockMcpVerifyConnection',
   glyphlock_upload_artwork: 'glyphlockMcpUploadArtwork',
   glyphlock_list_images: 'glyphlockMcpListImages',
   glyphlock_create_interactive_image: 'glyphlockMcpCreateInteractiveImage',
@@ -171,6 +172,23 @@ export function checkMcpExposure(root = process.cwd()) {
     ensure(!Object.hasOwn(schema, 'required') || (Array.isArray(schema.required)
       && schema.required.every((name) => typeof name === 'string' && Object.hasOwn(schema.properties, name))),
     `${tool.name} required fields do not match its properties`);
+    if (tool.name === 'glyphlock_verify_connection') {
+      const expected = {
+        challenge_id: { minLength: 1, maxLength: 160, pattern: '^[A-Za-z0-9_-]{1,160}$' },
+        challenge_code: { minLength: 64, maxLength: 64, pattern: '^[a-f0-9]{64}$' },
+      };
+      ensure(Object.keys(schema.properties).length === 2
+        && Object.keys(expected).every((name) => Object.hasOwn(schema.properties, name))
+        && Array.isArray(schema.required) && schema.required.length === 2
+        && Object.keys(expected).every((name) => schema.required.includes(name)),
+      'Connection verification must require only challenge_id and challenge_code; permission management is never an MCP tool');
+      for (const [name, bounds] of Object.entries(expected)) {
+        const field = schema.properties[name];
+        ensure(isObject(field) && field.type === 'string'
+          && Object.entries(bounds).every(([key, value]) => field[key] === value),
+        `Connection verification ${name} must retain its strict bounded format`);
+      }
+    }
     const entries = ['entry.ts', 'entry.js'].filter((filename) => {
       try {
         const stat = lstatSync(path.join(root, 'base44/functions', tool.handler, filename));

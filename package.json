@@ -67,7 +67,7 @@
     "test:usedaw-desktop": "python3 scripts/test-usedaw-desktop.py",
     "check:mcp-exposure": "node scripts/check-mcp-exposure.mjs",
     "test:mcp-exposure": "node --test scripts/test-mcp-exposure.mjs",
-    "test:mcp-media": "node --test scripts/test-mcp-media.mjs base44/shared/mcp*.test.js src/lib/glyphlock/aiConnections.test.js src/lib/glyphlock/sharedImage.test.js"
+    "test:mcp-media": "node --test scripts/test-mcp-media.mjs base44/shared/mcp*.test.js src/lib/glyphlock/aiConnection*.test.js src/lib/glyphlock/sharedImage.test.js"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",

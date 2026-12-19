@@ -1,0 +1,17 @@
+{
+  "name": "AIConnectionAttempt",
+  "type": "object",
+  "description": "Account-owned setup checks. A verified check proves an authenticated function call, not the identity of an AI provider or the MCP transport. Server-only lifecycle; never an OAuth credential.",
+  "properties": {
+    "owner_user_id": { "type": "string" },
+    "client_label": { "type": "string", "maxLength": 80 },
+    "challenge_hash": { "type": "string", "maxLength": 64 },
+    "state": { "type": "string", "enum": ["pending", "verified", "expired", "cancelled"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "verified_at": { "type": "string", "format": "date-time" },
+    "cancelled_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["owner_user_id", "client_label", "challenge_hash", "state", "created_at", "expires_at"],
+  "rls": { "create": false, "read": false, "update": false, "delete": false }
+}

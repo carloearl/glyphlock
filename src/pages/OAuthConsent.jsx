@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { appParams } from "@/lib/app-params";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, Loader2 } from "lucide-react";
-import AuthLayout from "@/components/AuthLayout";
+import { ShieldCheck, Loader2, Check } from "lucide-react";
+import AuthLayout from "@/components/aiConnections/ConnectionConsentLayout";
 
 // App-side OAuth consent page for the app's MCP server. The platform redirects
 // AI clients here (see base44/mcp/config.json `consent_path`) with an opaque
@@ -137,7 +137,7 @@ export default function OAuthConsent() {
   if (checking) {
     return (
       <AuthLayout icon={ShieldCheck} title="Authorize access">
-        <div className="flex items-center justify-center py-6 text-muted-foreground">
+        <div className="flex items-center justify-center py-6 text-slate-300" role="status">
           <Loader2 className="w-5 h-5 mr-2 animate-spin" aria-hidden="true" />
           Loading…
         </div>
@@ -152,9 +152,15 @@ export default function OAuthConsent() {
     return (
       <AuthLayout
         icon={ShieldCheck}
-        title={decided === "approve" ? "Access granted" : "Access denied"}
+        title={decided === "approve" ? "Authorization approved" : "Authorization declined"}
         subtitle={`You can return to ${client} and close this window.`}
-      />
+      >
+        <p className="text-sm leading-6 text-slate-300">
+          {decided === "approve"
+            ? "Finish setup in your assistant, then return to AI Connections to run the tool check."
+            : "This request was declined. Start a new connection from your assistant if you change your mind."}
+        </p>
+      </AuthLayout>
     );
   }
 
@@ -164,7 +170,7 @@ export default function OAuthConsent() {
   if (reconnect) {
     return (
       <AuthLayout icon={ShieldCheck} title="Reconnect required">
-        <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <div className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm leading-6 text-amber-100" role="alert">
           {reconnect}
         </div>
       </AuthLayout>
@@ -177,7 +183,7 @@ export default function OAuthConsent() {
   if (error && !info) {
     return (
       <AuthLayout icon={ShieldCheck} title="Authorize access">
-        <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <div className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm leading-6 text-amber-100" role="alert">
           {error}
         </div>
       </AuthLayout>
@@ -189,49 +195,51 @@ export default function OAuthConsent() {
   return (
     <AuthLayout
       icon={ShieldCheck}
-      title="Authorize access"
+      title={`Connect ${client}`}
       subtitle={`${client} wants to access ${appName} on your behalf`}
     >
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <div className="mb-4 rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm leading-6 text-amber-100" role="alert">
           {error}
         </div>
       )}
 
-      <p className="text-sm font-medium text-foreground mb-2">
-        {tools.length ? `It will be able to use these tools in ${appName}:` : "No tools requested"}
+      <p className="mb-4 text-sm font-semibold text-white">
+        {tools.length ? `Requested access · ${tools.length} ${tools.length === 1 ? "tool" : "tools"}` : "No tools requested"}
       </p>
       {tools.length > 0 && (
-        <ul className="space-y-2 text-sm mb-6">
+        <ul className="mb-6 space-y-4 text-sm">
           {tools.map((tool) => (
-            <li key={tool.name} className="flex flex-col">
-              <span className="text-foreground font-medium">
-                {tool.title || tool.name}
-              </span>
-              {tool.description && (
-                <span className="text-muted-foreground">{tool.description}</span>
-              )}
+            <li key={tool.name} className="flex gap-3">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="break-words font-medium text-slate-100">{tool.title || tool.name}</p>
+                {tool.description && <p className="mt-1 break-words text-sm leading-6 text-slate-400">{tool.description}</p>}
+              </div>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="flex gap-3">
+      <p className="mb-6 rounded-xl border border-slate-700 bg-slate-950/60 p-4 text-xs leading-5 text-slate-400">
+        You can pause GlyphLock media tools from AI Connections. To remove this assistant’s OAuth connection, use its connection settings.
+      </p>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
         <Button
           variant="outline"
-          className="flex-1 h-12 font-medium"
+          className="h-12 flex-1 border-slate-600 bg-slate-900 font-medium text-slate-100 hover:bg-slate-800 hover:text-white"
           disabled={submitting}
           onClick={() => respond("deny")}
         >
-          Deny
+          Decline
         </Button>
         <Button
-          className="flex-1 h-12 font-medium"
+          className="h-12 flex-1 bg-cyan-300 font-semibold text-slate-950 hover:bg-cyan-200"
           disabled={submitting}
           onClick={() => respond("approve")}
         >
-          {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-          Approve
+          {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {submitting ? "Completing request…" : "Authorize access"}
         </Button>
       </div>
     </AuthLayout>

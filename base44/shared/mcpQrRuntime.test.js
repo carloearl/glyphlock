@@ -36,7 +36,7 @@ function fixture(options = {}) {
       if (options.registrationFails && payload.action === 'interactive_image_create') throw new Error('connection closed before write acknowledgement');
       return { data: { ok: true, value: payload.action === 'interactive_image_create' ? { id: 'new-image' } : [] } };
     } },
-    asServiceRole: { entities: { SystemAuditLog: { create: async (entry) => {
+    asServiceRole: { entities: { AIMediaAccessPause: { filter: async () => [] }, SystemAuditLog: { create: async (entry) => {
       if (options.auditFails) throw new Error('audit unavailable');
       calls.audits.push(entry); return { id: 'log1' };
     } } } },

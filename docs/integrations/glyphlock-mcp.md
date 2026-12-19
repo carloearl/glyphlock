@@ -2,18 +2,18 @@
 
 ## Implementation and release state
 
-This change configures GlyphLock's native Base44 App MCP server for OAuth and seven specific artwork tools. It does not operate a separate OAuth server, forward browser cookies to an LLM, or grant an assistant general database access.
+GlyphLock's native Base44 App MCP server uses OAuth and eight specific tools: six artwork operations, a service status check, and an authenticated connection test. The [AI Connections feature](glyphlock-ai-connections.md) provides setup, test receipts, and an account-wide media access pause. It does not operate a separate OAuth server, forward browser cookies to an LLM, or grant an assistant general database access.
 
 - Canonical repository: `carloearl/glyphlock`.
-- Task branch: `feat/glyphlock-ai-connections`.
-- Source baseline: `24c19d7062b3ce79c5c10de0aac52a79363a820e`.
+- Task branch: `feat/ai-connection-center`.
+- Integrated source baseline: `0dc2f244b4832d7bc5cc8125feece5cb74d45070` (includes the prior media connector and subsequent upstream CI changes).
 - Canonical Base44 app: `697a087fb354faebb72df54b`.
 - Verified existing endpoint: **<https://glyphlock.io/api/mcp>**.
 - Authentication after this configuration is published: OAuth, using `/login` and `/OAuthConsent`.
 
 On December 18, 2026, a read-only `initialize` probe from the Base44 runtime reached that endpoint and returned HTTP 200, `text/event-stream`, protocol `2025-11-25`, and server name `Base44 App`. Its instructions described public read-only mode. This proves the endpoint exists; it does **not** prove that this branch's OAuth configuration or new tools are deployed. The previous source configuration contained `{"auth":"none"}`.
 
-**Release status: local code gates passed; hosted CI/review, publication, and an authenticated external-client smoke test remain outstanding. Do not label this connector live or verified from a source change or service status check alone.** See the [validation record](glyphlock-mcp-validation.md) for completed checks and remaining evidence. Record the exact commit, CI run, deployment, OAuth result, and tool results before changing this status.
+**Release status: the connection center passed local code gates; hosted required CI/review, publication, and authenticated external-client smoke evidence remain outstanding. Do not label a connector installed or live from a launch click, consent screen, or service status check.** See the [current validation record](glyphlock-ai-connection-center-validation.md), [baseline validation record](glyphlock-mcp-validation.md), and [feature contract](glyphlock-ai-connections.md). Record the exact commit, CI run, deployment, OAuth result, and tool results before changing release status.
 
 ## Tool contract
 
@@ -22,6 +22,7 @@ The contract lives in `base44/mcp/config.json`. Base44 advertises custom tools w
 | Configured tool | Backend handler | Inputs and result purpose |
 |---|---|---|
 | `glyphlock_connection_status` | `glyphlockMcpStatus` | No inputs. Reports the signed-in account and service configuration; distinguishes setup requirements from a confirmed client connection. |
+| `glyphlock_verify_connection` | `glyphlockMcpVerifyConnection` | Required `challenge_id` and `challenge_code` from the signed-in connection page. Records an authenticated call for that account; provider identity remains unverified and transport is not attested. |
 | `glyphlock_upload_artwork` | `glyphlockMcpUploadArtwork` | Required `name`, `content_base64`, `mime_type`. Non-interlaced PNG only; at most 8 MiB decoded and 16 million pixels. Fully decodes and checks the PNG before uploading promotional artwork; returns its owned image ID and actual file URL. |
 | `glyphlock_list_images` | `glyphlockMcpListImages` | Optional `limit`, 1–50, default 20. Lists the signed-in user's image IDs. |
 | `glyphlock_create_interactive_image` | `glyphlockMcpCreateInteractiveImage` | Required `image_id`, `target_url`; optional `label`, `publish`. Sets one full-image HTTPS link of at most 2,000 characters after URL normalization. `publish` defaults to `false`; `true` requests a tokenized public viewer URL. |
@@ -52,11 +53,13 @@ The source inventory is the union of:
 - `config/base44-entities.json`;
 - built-in `User`, even if no schema file declares it.
 
-The initial union contains 188 entity names and five agents. Extra exclusions for legacy names are intentional. The live Base44 stored source inventory was compared: 186 entity files and five agents are covered by these exclusions. Source CI cannot discover future dashboard-only resources; repeat the comparison before publishing and commit any missing exclusions. Keep future schema changes in the same reviewed source workflow.
+The baseline union contained 188 entity names and five agents. The connection center adds `AIConnectionAttempt` and `AIMediaAccessPause`, bringing exclusions to 190 entity names and five agents. Extra exclusions for legacy names are intentional. The prior live Base44 comparison covered 186 entity files and five agents. Source CI cannot discover future dashboard-only resources; repeat the comparison before publishing and commit any missing exclusions. Keep future schema changes in the same reviewed source workflow.
 
 Custom handlers must verify the authenticated app user, restrict image access to its owner, validate URLs and file bytes, and retain the existing QR security decision. A score below 65 remains blocked. No assistant parameter overrides the score, claims ownership, chooses arbitrary entity names, invokes arbitrary backend functions, or elevates the caller's role.
 
 Uploads in this workflow are public promotional artwork. Private identity evidence, API keys, credentials, payroll, venue financial data, and privileged configuration are outside the tool contract. Setting `publish:true` creates a public share link: anyone holding it can view the image. The link is a capability, not a password-protected publication.
+
+The account-wide AI access pause denies the six media operations for new requests. Service status and connection testing remain available. Pausing does not revoke native OAuth tokens or remove a connector from an AI client. The connection manager is an authenticated app function and is not advertised as an MCP tool; clients cannot use the verification tool to change permissions. A test receipt records `proof_kind: authenticated_tool_call`, `provider_identity: unverified`, and `transport_attested: false`.
 
 ### Invariant review
 
@@ -83,11 +86,11 @@ npm run typecheck
 npm run build
 ```
 
-Local `ci:base44` passed all 44 configured checks, including 10 exposure tests and 65 media/share/frontend tests. Lint, typecheck, and build also exited 0. Existing lint and build warnings, visual-testing limits, and outstanding live checks are recorded in the [validation record](glyphlock-mcp-validation.md). These results do not verify live OAuth, storage integrations, scanning, or publication.
+The current connection center passed all 45 configured `ci:base44` checks after upstream integration, including 12 exposure tests and 89 media/connection/share/frontend tests. Lint, typecheck, and build also exited 0. See the [current validation record](glyphlock-ai-connection-center-validation.md) for exact scope, warnings, and remaining live evidence. The [PR #71 record](glyphlock-mcp-validation.md) remains historical evidence for the prior connector. Local results do not verify live OAuth, storage integrations, scanning, publication, or deployed controls.
 
 ## Publish and connect
 
-1. Review the complete diff and exclusions. Confirm the seven handlers exist and their input contracts match this configuration. Compare Base44's actual entity and agent inventory with the exclusions.
+1. Review the complete diff and exclusions. Confirm the eight handlers exist and their input contracts match this configuration. Compare Base44's actual entity and agent inventory with the exclusions.
 2. Complete the repository's required CI and owner review for protected scripts/package bindings. Merge through the normal protected-main process. Do not change or disable the governance checks to make this feature pass.
 3. Publish the approved commit to the canonical Base44 app. Native App MCP access and tool changes become active on publication; committing this file alone is insufficient.
 4. In Base44 Dashboard → MCP, verify **Sign in required · OAuth**, the intended tool set, and the connection URL. The verified existing URL is `https://glyphlock.io/api/mcp`; use the dashboard value if a later platform migration changes it.
@@ -102,7 +105,7 @@ The connection uses the user's OAuth authorization. Do not paste a GlyphLock pas
 
 ### Claude
 
-Add a custom remote connector in Settings → Connectors with the same URL and OAuth. Sign in to GlyphLock and approve the presented tools. Team/Enterprise administrators may need to add or allow the connector before members connect. Claude's remote connection originates in Anthropic's infrastructure, not in the user's local browser session.
+Open [Add GlyphLock to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GlyphLock&connectorUrl=https%3A%2F%2Fglyphlock.io%2Fapi%2Fmcp) to prefill the custom connector dialog. Alternatively, use Customize → Connectors → Add → Custom → Web and enter the same URL. Review the values, select OAuth, sign in to GlyphLock, and approve the presented tools. The link itself grants no access. Team/Enterprise administrators may need to add or allow the connector before members connect. Claude's remote connection originates in Anthropic's infrastructure, not in the user's local browser session.
 
 ### Cursor-compatible clients
 
@@ -127,8 +130,10 @@ Use a non-sensitive test artwork and a destination that passes the existing scan
 | Check | Expected evidence |
 |---|---|
 | Signed out | OAuth discovery/authorization requirement; no app data or write tools executed anonymously. |
-| Consent | Actual client name and seven intended tools; denial returns without a grant; approval returns to the originating client. |
-| Tool discovery | Seven configured custom tools; no native entity or agent tools. |
+| Consent | Server-provided client display name and eight intended tools; denial returns without a grant; approval returns to the originating client. A display name is not proof of the provider's identity. |
+| Tool discovery | Eight configured custom tools; no native entity or agent tools and no connection-manager tool. |
+| Connection test | Expiring challenge accepted only for its owner; wrong/expired/cancelled codes fail. A receipt is an authenticated call, not provider or transport attestation. Compatible retries return the existing receipt. |
+| AI access pause | All six media operations reject new requests while paused; status and testing remain available. Resume restores app permission without claiming new OAuth authorization. |
 | Owner boundaries | Listing shows only caller-owned artwork; another account cannot read, encode, decode, or publish the first account's image by ID. |
 | Upload | Valid non-interlaced PNG bytes save with an actual image ID; JPEG/WebP, interlaced PNGs, oversized input, invalid CRCs, and truncated images fail without a saved asset. |
 | QR | Saved output decodes to the requested permitted URL. A blocked destination remains blocked and produces no successful asset. |
@@ -141,11 +146,11 @@ A service status call or an HTTP 200 initialization response cannot substitute f
 
 ## Production impact and rollback
 
-After publication, OAuth replaces the previous anonymous configuration and direct entity/agent tools disappear from this connector. Clients depending on the previous tool surface can break or require reconnecting. Public artwork storage and explicit image sharing are the only intended external content effects. The connector grants no new administrative, financial, payroll, role, or venue-management capability.
+Publication preserves the baseline OAuth configuration and direct entity/agent exclusions and adds the connection test tool. Native consent may require approval of the newly available tool. The app can also deny all six media operations for an account through its pause control. Public artwork storage and explicit image sharing remain the intended external content effects. The connector grants no new administrative, financial, payroll, role, or venue-management capability.
 
-For a handler defect, publish a reviewed fix or set that custom tool's documented `disabled:true` flag and publish while retaining OAuth and all exclusions. For a wider incident, use the platform's supported App MCP disable/revoke controls and record the resulting connection state. Do not restore the earlier `auth:none` configuration as a rollback. Do not delete or make private-user data public to repair a tool call.
+For a handler defect, publish a reviewed fix or set that custom tool's documented `disabled:true` flag and publish while retaining OAuth and all exclusions. For a wider incident, use supported client disconnect or platform access controls and record the observed result. Do not claim the app's pause control revokes OAuth tokens. Do not restore the earlier `auth:none` configuration as a rollback. Do not delete or make private-user data public to repair a tool call.
 
-Record the last known-good deployed commit before release. If reverting application code, keep the hardened MCP configuration or replace it with a reviewed disabled configuration. Removing/unreadable MCP configuration on publish can stop OAuth connections, and restoring it does not restore those authorizations; clients may have to reconnect. A rollback must account for artwork already saved or links already issued instead of assuming code reversal undoes those effects.
+Record the last known-good deployed commit before release. If reverting application code, keep the hardened MCP configuration or replace it with a reviewed disabled configuration, and preserve enforcement for accounts that paused media access. Removing/unreadable MCP configuration on publish can stop OAuth connections, and restoring it does not restore those authorizations; clients may have to reconnect. A rollback must account for artwork already saved or links already issued instead of assuming code reversal undoes those effects.
 
 ## Primary platform references
 
@@ -155,6 +160,9 @@ Record the last known-good deployed commit before release. If reverting applicat
 - [ChatGPT custom MCP/plugin connection and testing](https://developers.openai.com/plugins/deploy/connect-chatgpt).
 - [OpenAI OAuth and discovery requirements](https://developers.openai.com/plugins/build/auth).
 - [Claude remote custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+- [Claude custom connector install links](https://claude.com/docs/connectors/building/directory-vs-custom).
+- [ChatGPT account disconnect controls](https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt).
+- [Claude connector disconnect controls](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities).
 - [Cursor-compatible MCP configuration](https://cursor.com/docs/context/mcp) (redirects to the current vendor documentation).
 
 References checked December 18, 2026. The actual deployed platform metadata and observed client results take precedence over assumptions about a URL or authentication state.
