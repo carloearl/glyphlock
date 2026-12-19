@@ -2,6 +2,7 @@
 from pathlib import Path
 import io, json, os, re, secrets, subprocess, sys, tempfile, time, wave, urllib.request, urllib.error
 base=Path(sys.argv[1]).resolve()
+fixture=sys.argv[2:]==['--fixture']
 origin='http://127.0.0.1:8797'
 net=urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def request(path,headers=None,body=None,code=200):
@@ -33,18 +34,26 @@ with tempfile.TemporaryDirectory() as tmp:
             token=re.search(rb"'X-UseDAW':'([0-9a-f]{48})'",html).group(1).decode()
             assert request('/voice-74.wasm',window)[:4]==b'\x00asm'
             api={'Origin':origin,'X-UseDAW':token}
+            assert json.loads(request('/api/status',api))['instrument74']
+            request('/api/job',code=403)
+            request('/api/status',{'Origin':'https://example.org'},code=403)
+            if cycle:
+                request('/',{'X-Studio-Window':previous},code=403)
+                request('/api/job',old,code=403)
+            else:
+                dup=subprocess.run(start,cwd=base,env=env,input=(key+'\n').encode(),capture_output=True,timeout=8)
+                assert dup.returncode==3 and b'PORT_BUSY' in dup.stdout
+            if fixture:
+                previous,old=key,api
+                continue
             request('/api/packs/list',code=403)
             request('/api/packs/list',{**api,'Origin':'https://example.org'},code=403)
-            assert json.loads(request('/api/status',api))['instrument74']
             sample=next((base/'Personal').glob('*.ogg'))
             assert request('/api/packs/built/'+sample.stem,api)==sample.read_bytes()
             if not cycle:
-                dup=subprocess.run(start,cwd=base,env=env,input=(key+'\n').encode(),capture_output=True,timeout=8)
-                assert dup.returncode==3 and b'PORT_BUSY' in dup.stdout
                 for _ in range(2):
                     request('/api/packs/import',{**api,'X-File':'session-take.wav','X-Label':'Sessions'},clip)
             else:
-                request('/',{'X-Studio-Window':previous},code=403)
                 request('/api/packs/list',old,code=403)
             for _ in range(50):
                 items=json.loads(request('/api/packs/list',api))['items']
@@ -57,4 +66,5 @@ with tempfile.TemporaryDirectory() as tmp:
         finally:
             p.stdin.close()
             assert p.wait(timeout=7)==0
-print('PASS restart, persisted WAV bytes, key rotation and port ownership')
+print('PASS host restart, key rotation and port ownership' if fixture else
+      'PASS restart, persisted WAV bytes, key rotation and port ownership')

@@ -2,6 +2,14 @@
 
 This update replaces the 7.4 browser launcher with an Electron app. The window starts the bundled Python host on loopback port 8797, opens Sounds and uses a persistent Chromium profile. Quit closes the host's input pipe. The editor refuses an occupied port and requires a new secret for each launch. A paired Base44 client uses the existing short-lived session and confirmation flow. Use the Studio menu or Ctrl+Alt+3 for Kontakt.
 
+## Public CI versus private release evidence
+
+From the repository root, run `npm run test:usedaw-desktop` on Linux x64 with Python 3.11+, Node, curl, unzip, Xvfb, xauth and Chromium sandbox support. CI downloads the pinned Electron Linux archive, checks its SHA-256, and runs the real shell and preload against a temporary test page. The local subset `npm run test:usedaw-desktop -- --offline` omits the Electron launch and is blocked in CI.
+
+The public tests use the real loopback server with stand-ins for native model status and storage. They exercise restart, window keys, origin checks, port ownership and the installer verifier with generated payloads. They do **not** validate the licensed bank, the shipped installer, or actual plugin audio. Never use `--fixture` for a release.
+
+Before distribution, run the private commands below with the actual extracted setup and record the installer digest. On a clean Windows x64 profile, install and launch, import a WAV, restart and confirm playback, scan an activated Kontakt VST3, render a MIDI phrase and play the resulting track. Record OS, plugin version and results privately; keep media, credentials and license data out of CI.
+
 ## Local setup
 
 The personal installer includes the licensed 7.4 sound bank, MIDI patterns, Windows Python runtime and VST3 worker. It does not include Native Instruments software or a license. Install and activate a 64-bit Kontakt VST3 and instrument through Native Access. Scan, choose a MIDI phrase and render to a track. ACE-Step and voice cloning require separate models. Use the desktop library for local imports. The browser has its own authenticated library. Save projects with audio for transfer.

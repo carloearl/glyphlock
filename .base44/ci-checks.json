@@ -43,6 +43,7 @@
     "test:agent-brain",
     "test:open-audit",
     "test:quantum-forge",
+    "test:usedaw-desktop",
     "check:mcp-exposure",
     "test:mcp-exposure",
     "test:mcp-media"
