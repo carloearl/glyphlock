@@ -139,6 +139,10 @@ export async function runMcpQrOperation({ operation, base44, user, input, appId,
   return output;
 }
 
+/** QR generation needs both codecs. The two PNG-only operations do not.
+ * @param {{operation:string, createClientFromRequest:Function, getAppId:Function,
+ *   PNG:unknown, QRCode?:unknown, jsQR?:unknown, fetchImpl?:typeof fetch}} options
+ */
 export function createMcpQrHandler({ operation, createClientFromRequest, getAppId, QRCode, PNG, jsQR, fetchImpl }) {
   return async function handle(req) {
     if (req.method !== 'POST') return Response.json({ ok: false, code: 'METHOD_NOT_ALLOWED', error: 'Use POST.' }, { status: 405, headers: { ...RESPONSE_HEADERS, Allow: 'POST' } });
