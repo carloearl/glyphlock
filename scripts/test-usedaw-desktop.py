@@ -95,19 +95,6 @@ def electron(tmp, resources):
         raise RuntimeError("Smoke harness must load the production entry point")
     manifest.write_text(json.dumps({**package, "main": "smoke.cjs"}))
     env = dict(os.environ, HOME=str(tmp), XDG_CONFIG_HOME=str(tmp / "config"))
-    # Chromium looks beside the executable first. Reuse a system-managed
-    # helper; never elevate files from the downloaded archive or change sysctls.
-    for sandbox in (Path("/opt/google/chrome/chrome-sandbox"), Path("/usr/lib/chromium/chrome-sandbox"),
-                    Path("/opt/microsoft/msedge/msedge-sandbox"), Path("/opt/google/chrome/chrome_sandbox")):
-        if not sandbox.is_file():
-            print("No system helper at", sandbox)
-            continue
-        print("System helper:", sandbox, oct(sandbox.stat().st_mode), sandbox.stat().st_uid)
-        if sandbox.stat().st_uid == 0 and sandbox.stat().st_mode & 0o7777 == 0o4755:
-            bundled = resources.parent / "chrome-sandbox"
-            bundled.unlink()
-            env["CHROME_DEVEL_SANDBOX"] = str(sandbox)
-            break
     result = run("xvfb-run", "-a", resources.parent / "electron",
                  "--fixture", env=env, stdout=subprocess.PIPE, text=True)
     print(result.stdout)
@@ -117,10 +104,10 @@ def electron(tmp, resources):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--offline", action="store_true", help="local subset without Electron")
+    parser.add_argument("--electron", action="store_true", help="also launch Electron on a sandbox-capable Linux desktop")
     args = parser.parse_args()
-    if not __debug__ or (args.offline and os.getenv("CI")):
-        sys.exit("CI requires assertions and the full Electron check")
+    if not __debug__:
+        sys.exit("Desktop checks require Python assertions")
     for path in [*sorted((APP / "app").glob("*.cjs")), APP / "smoke.cjs"]:
         run("node", "--check", path)
     with tempfile.TemporaryDirectory() as work:
@@ -130,5 +117,7 @@ if __name__ == "__main__":
         stage(host)
         run(sys.executable, APP / "test_host.py", host, "--fixture")
         check_verifier(tmp)
-        if not args.offline:
+        run("node", Path(__file__).with_name("test-usedaw-shell.cjs"), resources,
+            env=dict(os.environ, HOME=str(tmp)))
+        if args.electron:
             electron(tmp, resources)

@@ -4,7 +4,9 @@ This update replaces the 7.4 browser launcher with an Electron app. The window s
 
 ## Public CI versus private release evidence
 
-From the repository root, run `npm run test:usedaw-desktop` on Linux x64 with Python 3.11+, Node, curl, unzip, Xvfb, xauth and Chromium sandbox support. CI downloads the pinned Electron Linux archive, checks its SHA-256, and runs the real shell and preload against a temporary test page. The local subset `npm run test:usedaw-desktop -- --offline` omits the Electron launch and is blocked in CI.
+From the repository root, run `npm run test:usedaw-desktop` on Linux with Python 3.11+ and Node 20+. CI exercises the production main and preload scripts with a simulated Electron window, real Python host and temporary profile. This checks configuration and wiring, not Chromium sandbox enforcement.
+
+For a real window smoke test run `npm run test:usedaw-desktop -- --electron` on sandbox-capable Linux x64 with curl, unzip, Xvfb and xauth. This verifies the pinned Electron archive and launches a test page. Do not disable the sandbox if the host lacks support.
 
 The public tests use the real loopback server with stand-ins for native model status and storage. They exercise restart, window keys, origin checks, port ownership and the installer verifier with generated payloads. They do **not** validate the licensed bank, the shipped installer, or actual plugin audio. Never use `--fixture` for a release.
 
