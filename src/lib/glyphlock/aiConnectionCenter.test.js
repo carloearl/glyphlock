@@ -63,17 +63,17 @@ test('manager status fails closed on missing policy, forged grants, and malforme
 });
 
 test('temporary verification prompt requires the exact tool and a one-time 64-character code', () => {
-  const started = normalizeVerificationStart({ ok: true, media_access: access, attempt, challenge_code: CODE, verify_tool: 'glyphlock_verify_connection' });
+  const started = normalizeVerificationStart({ ok: true, media_access: access, attempt, challenge_code: CODE, verify_tool: 'invoke_glyphlock_verify_connection' });
   const prompt = createVerificationPrompt(started.attempt, started.challengeCode);
-  assert.match(prompt, /glyphlock_verify_connection/);
+  assert.match(prompt, /^Use the GlyphLock invoke_glyphlock_verify_connection tool with these exact arguments:/);
   assert.match(prompt, /"challenge_id": "check-1"/);
   assert.ok(prompt.includes(CODE));
   assert.equal('challengeCode' in normalizeConnectionManager(response), false);
   assert.equal(createVerificationPrompt(started.attempt, 'bad'), null);
-  for (const change of [{ challenge_code: 'a'.repeat(63) }, { verify_tool: 'other_tool' },
+  for (const change of [{ challenge_code: 'a'.repeat(63) }, { verify_tool: 'other_tool' }, { verify_tool: 'glyphlock_verify_connection' },
     { ok: false, code: 'CONTROL_AUDIT_FAILED', audit_recorded: false },
     { attempt: { ...attempt, state: 'verified', verified_at: '2026-12-18T12:01:00Z' } }]) {
-    assert.throws(() => normalizeVerificationStart({ ok: true, media_access: access, attempt, challenge_code: CODE, verify_tool: 'glyphlock_verify_connection', ...change }));
+    assert.throws(() => normalizeVerificationStart({ ok: true, media_access: access, attempt, challenge_code: CODE, verify_tool: 'invoke_glyphlock_verify_connection', ...change }));
   }
 });
 

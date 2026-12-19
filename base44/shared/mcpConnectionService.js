@@ -143,7 +143,7 @@ async function startCheck(base44, user, body, now) {
   await audit(base44, user, 'setup_check_started', record.id);
   return {
     ok: true, attempt: projectConnectionAttempt(record, now), challenge_code: code,
-    verify_tool: 'glyphlock_verify_connection', media_access: access,
+    verify_tool: 'invoke_glyphlock_verify_connection', media_access: access,
   };
 }
 
