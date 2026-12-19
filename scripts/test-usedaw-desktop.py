@@ -97,11 +97,16 @@ def electron(tmp, resources):
     env = dict(os.environ, HOME=str(tmp), XDG_CONFIG_HOME=str(tmp / "config"))
     # Chromium looks beside the executable first. Reuse a system-managed
     # helper; never elevate files from the downloaded archive or change sysctls.
-    for sandbox in (Path("/opt/google/chrome/chrome-sandbox"), Path("/usr/lib/chromium/chrome-sandbox")):
-        if sandbox.is_file() and sandbox.stat().st_uid == 0 and sandbox.stat().st_mode & 0o7777 == 0o4755:
+    for sandbox in (Path("/opt/google/chrome/chrome-sandbox"), Path("/usr/lib/chromium/chrome-sandbox"),
+                    Path("/opt/microsoft/msedge/msedge-sandbox"), Path("/opt/google/chrome/chrome_sandbox")):
+        if not sandbox.is_file():
+            print("No system helper at", sandbox)
+            continue
+        print("System helper:", sandbox, oct(sandbox.stat().st_mode), sandbox.stat().st_uid)
+        if sandbox.stat().st_uid == 0 and sandbox.stat().st_mode & 0o7777 == 0o4755:
             bundled = resources.parent / "chrome-sandbox"
             bundled.unlink()
-            bundled.symlink_to(sandbox)
+            env["CHROME_DEVEL_SANDBOX"] = str(sandbox)
             break
     result = run("xvfb-run", "-a", resources.parent / "electron",
                  "--fixture", env=env, stdout=subprocess.PIPE, text=True)
