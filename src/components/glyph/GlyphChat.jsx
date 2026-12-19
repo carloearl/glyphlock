@@ -51,6 +51,7 @@ const QUICK = [...NODES.left, NODES.right[0], NODES.right[2]];
 
 // Plain, checkable facts only. Glyph may link to these paths and no others.
 const VERIFIED_PAGES = [
+  { name: "AI Connections", path: "/AIConnections", about: "connect ChatGPT, Claude or Cursor via MCP, authorize tools, approve a request or pause access" },
   { name: "Home", path: "/", about: "overview of GlyphLock LLC, an Arizona software company" },
   { name: "Consultation", path: "/Consultation", about: "book a consultation with the GlyphLock team; the place to send any question Glyph can't confirm" },
   { name: "Contact", path: "/Contact", about: "contact form" },

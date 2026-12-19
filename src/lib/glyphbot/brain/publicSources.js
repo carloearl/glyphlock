@@ -11,6 +11,8 @@ const mapSources = modules.map(m => reference(
 ));
 
 export const publicSources = [
+  reference('ai-connections','AI Connections','/AIConnections','mcp plugin integrations connect chatgpt claude cursor oauth assistants authorize setup',
+    'Open AI Connections to connect a custom MCP client with OAuth. Sign in, choose an assistant, authorize GlyphLock and run Check tools. The server address is https://glyphlock.io/api/mcp. Approve sensitive requests on AI Connections. Pausing tools leaves OAuth installed.'),
   reference('overview','GlyphLock','/','glyphlock company ecosystem overview platform build verify operate system map seven layers orbit',
     'GlyphLock LLC builds GlyphBot, QR Studio, interactive image tools, NUPS venue operations and DCE transaction evidence. Use the homepage system map to explore the products and how they connect.'),
   reference('assistant','GlyphBot','/GlyphBot','glyphbot glyph chatbot persona assistant help history voice live research chat drafts',

@@ -1,0 +1,46 @@
+{
+  "name": "AIWorkspaceApproval",
+  "type": "object",
+  "description": "One-use MCP approvals issued on AI Connections. No prompts, responses or credentials.",
+  "properties": {
+    "owner_user_id": {
+      "type": "string"
+    },
+    "operation_key": {
+      "type": "string",
+      "enum": [
+        "glyphBot",
+        "brainSessions",
+        "dceReport",
+        "forgeImage"
+      ]
+    },
+    "venue_id": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "consumed",
+        "cancelled"
+      ]
+    }
+  },
+  "required": [
+    "owner_user_id",
+    "operation_key",
+    "expires_at",
+    "state"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

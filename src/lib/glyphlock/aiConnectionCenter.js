@@ -2,7 +2,7 @@ import { validateMcpEndpoint } from './aiConnections.js';
 
 export const CONNECTION_CLIENTS = [
   {
-    id: 'chatgpt', label: 'ChatGPT', description: 'Create and manage your artwork from a conversation.',
+    id: 'chatgpt', label: 'ChatGPT', description: 'Research, create and check reports in a conversation.',
     actionLabel: 'Open ChatGPT plugins',
     setupInstructions: 'Select the plus button, then Add custom MCP server. Name it GlyphLock, paste the server URL, and choose OAuth.',
     authorizationInstructions: 'Create the plugin, review the tools, and complete GlyphLock’s sign-in and consent. Install it, then select GlyphLock with @ in a new conversation.',
@@ -13,7 +13,7 @@ export const CONNECTION_CLIENTS = [
     disconnectDocumentationUrl: 'https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt',
   },
   {
-    id: 'claude', label: 'Claude', description: 'Bring GlyphLock’s image tools into your Claude workspace.',
+    id: 'claude', label: 'Claude', description: 'Bring GlyphLock’s tools into your Claude workspace.',
     actionLabel: 'Add to Claude',
     setupInstructions: 'Open the prefilled connector form. Review the GlyphLock name and server URL, then add the custom connector.',
     authorizationInstructions: 'Connect GlyphLock, complete its sign-in and consent, then enable its tools in your conversation.',
@@ -116,8 +116,8 @@ export function connectionManagerError(error) {
   const status = error?.response?.status ?? error?.status;
   const code = error?.response?.data?.code ?? error?.code;
   if (status === 401) return 'Sign in to GlyphLock again to manage AI access.';
-  if (code === 'MEDIA_TOOLS_PAUSED') return 'AI media tools are paused. Resume access to use image and QR tools.';
-  if (code === 'MEDIA_ACCESS_UNAVAILABLE') return 'The account access state could not be verified. Media tools remain blocked until the service can check it.';
+  if (code === 'MEDIA_TOOLS_PAUSED') return 'AI tools are paused. Resume access to use connected tools.';
+  if (code === 'MEDIA_ACCESS_UNAVAILABLE') return 'The account access state could not be verified. AI tools remain blocked until the service can check it.';
   if (code === 'CHECK_NOT_FOUND') return 'This tool check is no longer available in your account. Start a new check.';
   if (status === 403) return 'This account cannot complete that connection action.';
   if (status === 404) return 'Connection management is not available in this deployment yet.';

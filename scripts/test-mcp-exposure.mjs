@@ -50,7 +50,7 @@ test('accepts explicit exclusions and handles JSONC strings/comments/trailing co
     "name": "Artwork", "description": "https://example.com/\\\"art\\\"/*literal*/",
     "properties": { "label": { "type": "string", }, },
   }`);
-  assert.deepEqual(checkMcpExposure(root), { entityCount: 2, agentCount: 1, toolCount: 8 });
+  assert.deepEqual(checkMcpExposure(root), { entityCount: 2, agentCount: 1, toolCount: 18 });
 }));
 
 test('blocks a new entity, including the alternate legacy source directory', () => {

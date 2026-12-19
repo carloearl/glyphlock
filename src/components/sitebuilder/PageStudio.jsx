@@ -53,6 +53,20 @@ export default function PageStudio({accountId,onReview}) {
       setPage(data.page);setPreset(data.preset);setDirty(false);setStatus('Draft loaded from this browser.');
     } catch {setStatus('Saved draft unavailable or invalid. Your open draft is unchanged.');}
   }
+  function importDraft() {
+    const raw=window.prompt('Paste the draft JSON returned by GlyphLock. Leave out the HTML.');
+    if(!raw) return;
+    try {
+      if(raw.length>16000) throw Error();
+      const data=JSON.parse(raw);
+      const draft=data?.draft ?? data;
+      if(typeof draft?.preset!=='string'||!Object.hasOwn(layouts,draft.preset)||issues(draft.page).length) throw Error();
+      if(dirty&&!confirm('Replace your unsaved edits with this draft?')) return;
+      const {brand,headline,intro,path,theme,action,blocks}=draft.page;
+      setPage({...newPage(draft.preset),brand,headline,intro,path,theme,action,blocks});
+      setPreset(draft.preset);setDirty(true);setSection('copy');setStatus('Draft loaded. Review before saving.');
+    } catch {setStatus('Invalid draft. Your current page is unchanged.');}
+  }
   function forget() {
     if (!accountId || !confirm('Remove the copy stored on this browser? The current page stays open.')) return;
     try {localStorage.removeItem(key);setSaved(false);setDirty(true);setStatus('The saved copy was removed.');}
@@ -74,6 +88,7 @@ export default function PageStudio({accountId,onReview}) {
     <div className="flex items-center justify-between gap-4 flex-wrap mb-5">
       <div><h2 className="font-bold text-2xl">Page Studio</h2><p className="text-sm text-slate-300 mt-1">Edit a standalone landing page. Downloads stay separate from the live site.</p></div>
       <div className="flex flex-wrap gap-2">
+        <button type="button" className={btn} onClick={importDraft}>Import MCP draft</button>
         <button type="button" className={btn} onClick={()=>exportPage(true)} disabled={!!problems.length}><Copy size={16}/> Copy HTML</button>
         <button type="button" className={btn+' !bg-cyan-200 !text-slate-950'} onClick={()=>exportPage(false)} disabled={!!problems.length}><Download size={16}/> Download HTML</button>
       </div>

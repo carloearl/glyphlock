@@ -1,3 +1,4 @@
+import WorkspaceApproval from '@/components/aiConnections/WorkspaceApproval';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, Code2, Image, Loader2, LockKeyhole, MessageSquare, PlugZap, QrCode, RefreshCw, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
@@ -128,11 +129,11 @@ export default function AIConnections() {
       if (result.partial) {
         setManagerError('The access change was saved, but its audit could not be recorded. The displayed access state is the observed current state. Refresh access before another change.');
       } else if (result.resumeIncomplete && result.mediaAccess.paused) {
-        setManagerError('Some pause records remain. Media tools stay paused; select Resume again to continue.');
+        setManagerError('Some pause records remain. AI tools stay paused; select Resume again to continue.');
       } else if (result.mediaAccess.paused !== paused) {
-        setManagerError(result.concurrentPause ? 'Another pause is still active. Media tools remain paused.' : 'The requested access change was not confirmed. The displayed state is the current state returned by GlyphLock.');
+        setManagerError(result.concurrentPause ? 'Another pause is still active. AI tools remain paused.' : 'The requested access change was not confirmed. The displayed state is the current state returned by GlyphLock.');
       } else {
-        toast.success(paused ? 'AI media tools paused' : 'AI media tools resumed');
+        toast.success(paused ? 'AI tools paused' : 'AI tools resumed');
       }
     } catch (error) {
       if (generation !== sessionGeneration.current) return;
@@ -178,7 +179,7 @@ export default function AIConnections() {
     : needsSignIn ? 'Sign in to connect'
       : serviceError ? 'Service check unavailable'
         : service?.configured ? 'Ready for OAuth setup' : 'OAuth setup pending';
-  const statusDescription = needsSignIn ? 'Use the GlyphLock account whose artwork your assistant will access.'
+  const statusDescription = needsSignIn ? 'Use the GlyphLock account whose tools your assistant will access.'
     : serviceError ? serviceError.message
       : service?.configured ? 'Choose an assistant below. Each connection completes its own authorization.'
         : serviceChecking ? 'Checking the published endpoint and its authorization discovery.'
@@ -187,12 +188,12 @@ export default function AIConnections() {
 
   return (
     <div className="min-h-screen bg-slate-950/95 px-4 pb-16 pt-20 text-slate-100 sm:px-6">
-      <SEOHead title="Connect GlyphLock to your AI — GlyphLock" description="Connect ChatGPT, Claude, or Cursor to GlyphLock’s image tools. Authorize your account, run a tool check, and manage AI media access." />
+      <SEOHead title="Connect GlyphLock to your AI — GlyphLock" description="Connect ChatGPT, Claude, or Cursor to GlyphLock’s tools. Authorize your account, run a tool check, and manage tool access." />
       <div className="mx-auto max-w-6xl">
         <header className="mb-8 max-w-3xl">
           <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300"><PlugZap className="h-4 w-4" aria-hidden="true" />AI Connections</p>
           <h1 className="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Connect GlyphLock<br className="hidden sm:block" /> to your AI.</h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Make artwork clickable, generate a verified QR image, or hide a URL in a PNG from your assistant.</p>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Ask GlyphBot, search Agent Brain, create images and WAV loops, draft pages or review a closed venue batch.</p>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
             <span className="inline-flex items-center gap-2"><Image className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />Your image library</span>
             <span className="inline-flex items-center gap-2"><QrCode className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />QR + hidden PNG payloads</span>
@@ -261,6 +262,7 @@ export default function AIConnections() {
         </details>
 
         <div ref={accessSection} className="scroll-mt-24">
+          {!needsSignIn && <WorkspaceApproval key={user?.id} paused={!manager || manager.mediaAccess.paused || changingAccess}/>}
           <ConnectionManagement isAuthenticated={!needsSignIn} manager={manager} loading={managerLoading} error={managerError} changingAccess={changingAccess} cancellingId={cancellingId}
             onSignIn={navigateToLogin} onRefresh={refreshManager} onSetPaused={setPaused} onCancel={cancelCheck} onStart={() => cardsSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         </div>

@@ -2,20 +2,13 @@ import {
   McpQrError, assertTrustedArtworkUrl, loadOwnedImage,
   readBoundedBytes, validatePayloadUrl,
 } from './mcpQrPolicy.js';
+import { publishedTools } from './mcpCatalog.js';
 import { decodePng } from './mcpQrCodec.js';
 import { requireMediaAccess } from './mcpConnectionService.js';
 
 export const UPLOAD_LIMIT = 8 * 1024 * 1024;
 export const MCP_ENDPOINT = 'https://glyphlock.io/api/mcp';
-export const MEDIA_CAPABILITIES = [
-  { name: 'glyphlock_connection_status', title: 'Check connection service', description: 'Check account authentication and native OAuth discovery.' },
-  { name: 'glyphlock_upload_artwork', title: 'Upload artwork', description: 'Upload verified public PNG artwork into your image library.' },
-  { name: 'glyphlock_list_images', title: 'Find my images', description: 'Read a limited list of your own images.' },
-  { name: 'glyphlock_create_interactive_image', title: 'Make an image clickable', description: 'Save one full-image link; publish only when explicitly requested.' },
-  { name: 'glyphlock_generate_qr', title: 'Create a QR image', description: 'Run the security check and verify that the generated PNG decodes to the requested URL.' },
-  { name: 'glyphlock_encode_stego', title: 'Hide a URL in a PNG', description: 'Embed and verify a GLQR payload in your PNG. This does not encrypt the URL.' },
-  { name: 'glyphlock_decode_stego', title: 'Extract a PNG payload', description: 'Read and check the hidden payload without following its contents.' },
-];
+export const MEDIA_CAPABILITIES = publishedTools;
 
 function invalid(message) { throw new McpQrError(400, 'INVALID_INPUT', message); }
 function fields(body, allowed) {
@@ -228,7 +221,7 @@ export async function runMediaHandler(req, createClientFromRequest, operation, a
     if (!user?.id || !user?.email) throw new McpQrError(401, 'AUTH_REQUIRED', 'Sign in to authorize GlyphLock.');
     if (operation !== connectionStatus) await requireMediaAccess(base44, user);
     if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) throw new McpQrError(415, 'JSON_REQUIRED', 'Send application/json.');
-    const max = operation === uploadArtwork ? Math.ceil(UPLOAD_LIMIT / 3) * 4 + 4096 : 8192;
+    const max = operation === uploadArtwork ? Math.ceil(UPLOAD_LIMIT / 3) * 4 + 4096 : dependencies.maxBytes || 8192;
     if (Number(req.headers.get('content-length')) > max) throw new McpQrError(413, 'BODY_TOO_LARGE', 'Request exceeds the supported limit.');
     const bytes = await readBoundedBytes(req.body, max);
     let body;
@@ -236,6 +229,6 @@ export async function runMediaHandler(req, createClientFromRequest, operation, a
     return Response.json(await operation({ ...dependencies, base44, user, appId }, body), { headers });
   } catch (error) {
     if (error instanceof McpQrError) return Response.json({ ok: false, code: error.code, error: error.message, ...error.details }, { status: error.status, headers });
-    return Response.json({ ok: false, code: 'MEDIA_OPERATION_FAILED', error: 'GlyphLock could not complete this media operation. Retry or check the service status.' }, { status: 502, headers });
+    return Response.json({ ok: false, code: 'MEDIA_OPERATION_FAILED', error: 'GlyphLock could not confirm completion. Check the result before trying again.' }, { status: 502, headers });
   }
 }
