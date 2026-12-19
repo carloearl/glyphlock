@@ -5,6 +5,16 @@ import { fileURLToPath } from 'node:url';
 // Native App MCP exposes omitted entities and agents by default. Keep the
 // connector limited to reviewed domain handlers, including as inventory grows.
 export const MCP_HANDLERS = Object.freeze({
+  glyphlock_glyphbot: 'glyphlockMcpGlyphBot',
+  glyphlock_glyphcard_search: 'glyphlockMcpCardSearch',
+  glyphlock_agent_brain: 'glyphlockMcpBrainSearch',
+  glyphlock_brain_sessions: 'glyphlockMcpBrainSessions',
+  glyphlock_forge_image: 'glyphlockMcpForgeImage',
+  glyphlock_site_draft: 'glyphlockMcpSiteDraft',
+  glyphlock_bitcoin_lookup: 'glyphlockMcpBitcoinLookup',
+  glyphlock_verify_proof: 'glyphlockMcpVerifyProof',
+  glyphlock_dce_report: 'glyphlockMcpDceReport',
+  glyphlock_usedaw_loop: 'glyphlockMcpUseDawLoop',
   glyphlock_connection_status: 'glyphlockMcpStatus',
   glyphlock_verify_connection: 'glyphlockMcpVerifyConnection',
   glyphlock_upload_artwork: 'glyphlockMcpUploadArtwork',

@@ -192,7 +192,7 @@ export default function ConnectionSetupDialog({
             <div className="rounded-xl border-slate-700 bg-slate-900 p-5">
               <LockKeyhole className="mb-3 h-5 w-5 text-cyan-300" aria-hidden="true" />
               <h3 className="font-semibold text-white">Sign in to GlyphLock</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">Use the account whose artwork you want your assistant to access. This setup will stay selected when you return.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">Use the account whose tools you want your assistant to access. This setup will stay selected when you return.</p>
               <Button type="button" onClick={onSignIn} className="mt-4 min-h-11 w-full bg-cyan-300 font-semibold text-slate-950 hover:bg-cyan-200 sm:w-auto">Sign in to continue</Button>
             </div>
           ) : (
@@ -238,7 +238,7 @@ export default function ConnectionSetupDialog({
                     </div>
                   </div>
                   <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm leading-6 text-slate-300">
-                    Review the native GlyphLock consent screen. The connection uses your account’s image tools and existing access rules. Return here after completing that flow.
+                    Review the native GlyphLock consent screen. The connection uses your account’s tools and existing access rules. Return here after completing that flow.
                   </div>
                   {installUrl && <a href={installUrl} target={client.id === 'cursor' ? undefined : '_blank'} rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cyan-300 hover:text-cyan-100">Reopen {client.label} setup<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
                   <p className="text-xs leading-6 text-slate-400">Your assistant completes its own authorization. An existing login in another browser does not establish this connection.</p>
@@ -262,7 +262,7 @@ export default function ConnectionSetupDialog({
                       </div>
                       {manager?.mediaAccess.paused && (
                         <div className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-4">
-                          <p className="text-sm leading-6 text-amber-200">Media tools are paused. You can finish this connection check, then resume access when you’re ready to use image and QR tools.</p>
+                          <p className="text-sm leading-6 text-amber-200">AI tools are paused. You can finish this connection check, then resume access when you’re ready to use connected tools.</p>
                           <Button type="button" variant="ghost" onClick={onManageAccess} className="mt-2 min-h-11 px-0 text-cyan-300 hover:bg-transparent hover:text-cyan-100">Manage AI access<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
                         </div>
                       )}

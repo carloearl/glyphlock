@@ -34,18 +34,18 @@ export default function ConnectionManagement({
           <div className="mb-4 flex items-start justify-between gap-3">
             <ShieldCheck className="h-6 w-6 text-cyan-300" aria-hidden="true" />
             <span role="status" className={`rounded-full border px-2.5 py-1 text-xs ${!manager ? 'border-slate-700 text-slate-400' : paused ? 'border-amber-400/25 bg-amber-400/5 text-amber-200' : 'border-cyan-400/25 bg-cyan-400/5 text-cyan-200'}`}>
-              {!isAuthenticated ? 'Sign-in required' : !manager ? loading ? 'Checking access' : 'Status unavailable' : paused ? 'Media tools paused' : 'Media tools enabled'}
+              {!isAuthenticated ? 'Sign-in required' : !manager ? loading ? 'Checking access' : 'Status unavailable' : paused ? 'AI tools paused' : 'AI tools enabled'}
             </span>
           </div>
-          <h3 className="font-semibold text-white">Your account’s media tools</h3>
-          <p className="mt-2 text-sm leading-6 text-slate-400">Pausing blocks new GlyphLock media tool requests for your account. Operations already running may finish. Existing OAuth grants remain in each assistant.</p>
+          <h3 className="font-semibold text-white">Your account’s AI tools</h3>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Pausing blocks new GlyphLock tool requests for your account. Operations already running may finish. Existing OAuth grants remain in each assistant.</p>
           {!isAuthenticated ? (
             <Button type="button" onClick={onSignIn} className="mt-5 min-h-11 w-full bg-cyan-300 font-semibold text-slate-950 hover:bg-cyan-200">Sign in to manage access</Button>
           ) : (
             <Button type="button" onClick={() => onSetPaused(!paused)} disabled={!manager || changingAccess || loading || Boolean(cancellingId)}
               className={`mt-5 min-h-11 w-full gap-2 ${paused ? 'bg-cyan-300 text-slate-950 hover:bg-cyan-200' : 'border border-slate-600 bg-slate-800 text-white hover:bg-slate-700'}`}>
               {changingAccess ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-              {changingAccess ? 'Confirming access…' : paused ? 'Resume AI media tools' : 'Pause AI media tools'}
+              {changingAccess ? 'Confirming access…' : paused ? 'Resume AI tools' : 'Pause AI tools'}
             </Button>
           )}
           <p className="mt-3 text-xs leading-5 text-slate-400">This applies across your assistants. Each client’s authorization is managed separately below.</p>

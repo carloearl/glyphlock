@@ -1,3 +1,4 @@
+import { manageApproval } from './mcpApproval.js';
 import { McpQrError, readBoundedBytes } from './mcpQrPolicy.js';
 
 export const CONNECTION_CHECK_TTL_MS = 10 * 60 * 1000;
@@ -71,9 +72,9 @@ async function pauseSnapshot(base44, user, limit) {
     rows = await base44.asServiceRole.entities.AIMediaAccessPause.filter(
       { owner_user_id: user.id, state: { $ne: 'resumed' } }, '-created_date', limit,
     );
-  } catch { throw new McpQrError(503, 'MEDIA_ACCESS_UNAVAILABLE', 'The account’s media-tool access could not be checked. Media tools remain blocked until it can be checked.', { retry_safe: true }); }
+  } catch { throw new McpQrError(503, 'MEDIA_ACCESS_UNAVAILABLE', 'The account’s media-tool access could not be checked. AI tools remain blocked until it can be checked.', { retry_safe: true }); }
   if (!Array.isArray(rows) || rows.some((row) => row.owner_user_id !== user.id || row.state !== 'paused' || !idOk(row.id))) {
-    throw new McpQrError(503, 'MEDIA_ACCESS_UNAVAILABLE', 'The account’s media-tool access records could not be verified. Media tools remain blocked.', { retry_safe: true });
+    throw new McpQrError(503, 'MEDIA_ACCESS_UNAVAILABLE', 'The account’s media-tool access records could not be verified. AI tools remain blocked.', { retry_safe: true });
   }
   return rows;
 }
@@ -85,7 +86,7 @@ export async function mediaAccessStatus(base44, user) {
 
 export async function requireMediaAccess(base44, user) {
   const access = await mediaAccessStatus(base44, user);
-  if (access.paused) fail(403, 'MEDIA_TOOLS_PAUSED', 'Media tools are paused for this GlyphLock account. Resume them in AI Connections.', { media_access: access });
+  if (access.paused) fail(403, 'MEDIA_TOOLS_PAUSED', 'AI tools are paused for this GlyphLock account. Resume them in AI Connections.', { media_access: access });
   return access;
 }
 
@@ -197,14 +198,18 @@ async function setAccess(base44, user, body, now) {
   return {
     ok: true, media_access: mediaAccess, audit_recorded: true,
     ...(mediaAccess.paused ? (moreRecords
-      ? { resume_incomplete: true, message: 'Some pause records remain. Media tools stay paused; select Resume again to continue.' }
-      : { concurrent_pause: true, message: 'Another pause is still active. Media tools remain paused.' }) : {}),
+      ? { resume_incomplete: true, message: 'Some pause records remain. AI tools stay paused; select Resume again to continue.' }
+      : { concurrent_pause: true, message: 'Another pause is still active. AI tools remain paused.' }) : {}),
   };
 }
 
 export async function runConnectionManager({ base44, user, now = Date.now }, body) {
   assertUser(user);
   if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'INVALID_INPUT', 'A JSON object is required.');
+  if (body.action === 'approve_once' || body.action === 'cancel_approval') {
+    if (body.action === 'approve_once') await requireMediaAccess(base44, user);
+    return manageApproval(base44,user,body,now);
+  }
   if (body.action === 'start') return startCheck(base44, user, body, now);
   if (body.action === 'cancel') return cancelCheck(base44, user, body, now);
   if (body.action === 'set_access') return setAccess(base44, user, body, now);

@@ -222,7 +222,7 @@ export default function OAuthConsent() {
       )}
 
       <p className="mb-6 rounded-xl border border-slate-700 bg-slate-950/60 p-4 text-xs leading-5 text-slate-400">
-        You can pause GlyphLock media tools from AI Connections. To remove this assistant’s OAuth connection, use its connection settings.
+        You can pause GlyphLock tools from AI Connections. To remove this assistant’s OAuth connection, use its connection settings.
       </p>
       <div className="flex flex-col-reverse gap-3 sm:flex-row">
         <Button
