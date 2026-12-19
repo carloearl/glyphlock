@@ -13,7 +13,7 @@ function setup() {
   const rows=[],audit=[],calls=[];
   const grant={user_id:actor.id,user_email:actor.email,venue_id:'venue',role_key:'VENUE_MANAGER',is_active:true};
   const batch={id:'batch',venue_id:'venue',mode:'REAL',is_demo:false,status:'closed',end_time:'2026-01-02T07:00:00Z'};
-  const sale={id:'tx1',venue_id:'venue',mode:'REAL',is_demo:false,batch_id:'batch',status:'completed',cash_sales:15.15,card_sales:21.09,tip:10,gb_liability:200};
+  const sale={id:'tx1',venue_id:'venue',mode:'REAL',is_demo:false,batch_id:'batch',status:'completed',cash_sales:15.15,card_sales:21.09,total:46.24,tip:10,gb_liability:200};
   const transactions=[sale];
   const db={
     AIMediaAccessPause:{filter:async()=>[]},
@@ -26,6 +26,7 @@ function setup() {
       },
     },
     GlyphLockWriteAudit:{create:async event=>audit.push(event)},
+    NUPSUser:{filter:async()=>[]},
     UserRoleAssignment:{filter:async()=>[grant]},
     VenueRateConfig:{filter:async()=>[{venue_id:'venue',mode:'REAL',active:true}]},
     POSBatch:{filter:async()=>[batch]},
@@ -173,4 +174,32 @@ test('UseDAW renders a one-bar private signed playable WAV and refuses silence',
   assert.equal((await run('useDawLoop',pattern)).expires_in_seconds,600);
   await run('useDawLoop',{...pattern,bpm:0},400);
   await run('useDawLoop',{...pattern,hat:'-'.repeat(16),kick:'-'.repeat(16),snare:'-'.repeat(16)},400);
+});
+
+test('email-only and migrated venue assignments require a real matching identity',async()=>{
+  const {grant,db,run,approve}=setup();
+  const check=async status=>run('dceReport',{venue_id:'venue',approval_id:await approve('dceReport')},status);
+  delete grant.user_id;
+  await check(200);
+  grant.user_id='nups1';
+  const member={id:'nups1',venue_id:'venue',platform_email:actor.email,status:'active',is_demo:false,access_mode:'REAL'};
+  db.NUPSUser.filter=async()=>[member];
+  await check(200);
+  member.platform_email='other@example.invalid';
+  await check(403);
+  member.platform_email=actor.email;member.access_mode='DEMO';
+  await check(403);
+  member.access_mode='REAL';grant.user_email='other@example.invalid';
+  await check(403);
+});
+test('gross cash and card tips come out once, ambiguous splits and unsettled funds are excluded',async()=>{
+  const {run,sale,transactions,approve}=setup();
+  const input=async()=>({venue_id:'venue',approval_id:await approve('dceReport')});
+  Object.assign(sale,{station:'bar',payment_method:'Cash',cash_sales:25,card_sales:0,total:25,tip:5});
+  transactions.push({...sale,id:'card',payment_method:'Credit Card',cash_sales:0,card_sales:25},
+    {...sale,id:'unsettled',funds_settled:false});
+  const report=await run('dceReport',await input());
+  assert.equal(report.cash_sales,20);assert.equal(report.card_sales,20);assert.equal(report.total_sales,40);
+  sale.cash_sales=15;sale.card_sales=10;
+  await run('dceReport',await input(),409);
 });

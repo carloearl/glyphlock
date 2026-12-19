@@ -5,8 +5,8 @@ function unavailable() {
 }
 const validId = id => typeof id==='string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 function cents(value) {
-  const n=Math.round(value*100);
-  if (typeof value!=='number' || !Number.isSafeInteger(n) || n<0 || Math.abs(value*100-n)>0.000001) unavailable();
+  const n=Math.round((value+Number.EPSILON)*100);
+  if (typeof value!=='number' || !Number.isSafeInteger(n) || n<0 || value<0) unavailable();
   return n;
 }
 function real(row,venue) {
@@ -18,12 +18,21 @@ export async function dceReport({base44,user},{venue_id,batch_id}) {
   // Assignment rows are managed by administrators. Never infer an assignment
   // from the global platform role, an editable profile or the caller's inputs.
   const db=base44.asServiceRole.entities;
-  const grants=await db.UserRoleAssignment.filter({user_id:user.id,venue_id,is_active:true},'-created_date',50);
-  const allowed=grants.some(g=>g.user_id===user.id && g.user_email===user.email &&
-    g.venue_id===venue_id && g.is_active===true && !g.deactivated_at &&
-    ['VENUE_OWNER','VENUE_MANAGER'].includes(g.role_key) &&
+  const grants=await db.UserRoleAssignment.filter({user_email:user.email,venue_id,is_active:true},'-created_date',50);
+  const active=grants.filter(g=>g.user_email===user.email && g.venue_id===venue_id &&
+    g.is_active===true && !g.deactivated_at && ['VENUE_OWNER','VENUE_MANAGER'].includes(g.role_key) &&
     (!g.expires_at || Date.parse(g.expires_at)>Date.now()) &&
     (!g.assigned_at || Date.parse(g.assigned_at)<=Date.now()));
+  // Explicit email-only assignments come from manageRoleAssignment. Migrated
+  // IDs can refer to a NUPSUser. Never use its creator as the account binding.
+  let allowed=active.some(g=>g.user_id==null || g.user_id===user.id);
+  if (!allowed && active.length) {
+    const ids=active.map(g=>g.user_id).filter(validId);
+    const members=ids.length ? await db.NUPSUser.filter({venue_id,platform_email:user.email,id:{$in:ids}},
+      '-created_date',50,0,['id','venue_id','platform_email','status','is_demo','access_mode']) : [];
+    allowed=members.some(m=>ids.includes(m.id) && m.platform_email===user.email && m.venue_id===venue_id &&
+      m.status==='active' && m.is_demo===false && m.access_mode==='REAL');
+  }
   if (!allowed) throw new McpQrError(403,'VENUE_DENIED','An active owner or manager assignment for this venue is required.');
   const [config]=await db.VenueRateConfig.filter({venue_id,active:true},'-created_date',1);
   if (!config?.active || config.venue_id!==venue_id || config.mode!=='REAL') unavailable();
@@ -41,7 +50,7 @@ export async function dceReport({base44,user},{venue_id,batch_id}) {
     ids.push(b.batch_id);
   }
   const fields=['id','transaction_id','venue_id','batch_id','mode','is_demo','validation_run',
-    'training_session_id','status','cash_sales','card_sales','payment_method','station'];
+    'training_session_id','status','cash_sales','card_sales','payment_method','station','tip','total','funds_settled'];
   let cash=0, card=0, count=0;
   const records=new Set(), sales=new Set();
   for (let offset=0;;offset+=100) {
@@ -52,13 +61,25 @@ export async function dceReport({base44,user},{venue_id,batch_id}) {
       if (!validId(t.id) || records.has(t.id) || !ids.includes(t.batch_id) ||
           t.venue_id!==venue_id || t.mode!=='REAL' || t.status!=='completed') unavailable();
       records.add(t.id);
-      if (t.validation_run || t.training_session_id || t.is_demo) continue;
+      if (t.funds_settled===false || t.validation_run || t.training_session_id || t.is_demo) continue;
       if (!real(t,venue_id)) unavailable();
       if (t.station==='vip' || t.payment_method==='Comp' || t.payment_method==='GlyphBucks') continue;
       if (t.transaction_id && sales.has(t.transaction_id)) unavailable();
       if (t.transaction_id) sales.add(t.transaction_id);
-      cash+=cents(t.cash_sales);
-      card+=cents(t.card_sales);
+      let cashPart=cents(t.cash_sales),cardPart=cents(t.card_sales);
+      const tip=cents(t.tip??0);
+      // POSCashRegister includes tips in the tender. Do not subtract again
+      // for previously normalized rows. Refuse an ambiguous split allocation.
+      if (tip) {
+        const gross=cents(t.total);
+        if (cashPart+cardPart===gross) {
+          if (cashPart>=tip && !cardPart && t.payment_method==='Cash') cashPart-=tip;
+          else if (cardPart>=tip && !cashPart && ['Credit Card','Debit Card','Digital Wallet'].includes(t.payment_method)) cardPart-=tip;
+          else unavailable();
+        } else if (cashPart+cardPart!==gross-tip) unavailable();
+      }
+      cash+=cashPart;
+      card+=cardPart;
       count++;
     }
     if (rows.length<100) break;
