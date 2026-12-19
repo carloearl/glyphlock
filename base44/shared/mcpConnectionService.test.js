@@ -74,7 +74,7 @@ test('start returns a random code once and persists only its hash with an owner 
   const { manager, state } = fixture();
   const start = await manager({ action: 'start', client_label: 'ChatGPT' });
   assert.match(start.challenge_code, /^[a-f0-9]{64}$/);
-  assert.equal(start.verify_tool, 'glyphlock_verify_connection');
+  assert.equal(start.verify_tool, 'invoke_glyphlock_verify_connection');
   assert.equal(start.attempt.state, 'pending');
   assert.equal(Date.parse(start.attempt.expires_at) - Date.parse(start.attempt.created_at), CONNECTION_CHECK_TTL_MS);
   assert.equal(state.attempts[0].owner_user_id, USER.id);

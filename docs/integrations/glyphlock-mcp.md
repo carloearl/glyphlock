@@ -17,7 +17,7 @@ On December 18, 2026, a read-only `initialize` probe from the Base44 runtime rea
 
 ## Tool contract
 
-The contract lives in `base44/mcp/config.json`. Base44 advertises custom tools with an `invoke_` prefix, so the first configured name below is presented as `invoke_glyphlock_connection_status`.
+The contract lives in `base44/mcp/config.json`. Base44 advertises custom tools with an `invoke_` prefix, so the first configured name below is presented as `invoke_glyphlock_connection_status`. The configured verification ID remains `glyphlock_verify_connection`; connection prompts call its published MCP name, `invoke_glyphlock_verify_connection`.
 
 | Configured tool | Backend handler | Inputs and result purpose |
 |---|---|---|

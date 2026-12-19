@@ -38,7 +38,7 @@ challenge_code: required string, exactly 64, ^[a-f0-9]{64}$
 additionalProperties: false
 ```
 
-Base44 advertises the configured name with its `invoke_` prefix. `glyphlockConnectionManager` is a separate authenticated app function with `status`, `start`, `list`, `cancel`, and `set_access` actions. It is never advertised as an MCP tool. Neither a verification prompt nor an MCP tool can change the account's access setting.
+Base44 advertises the configured name with its `invoke_` prefix. The manager's `verify_tool` value and the copied verification prompt use the published MCP name `invoke_glyphlock_verify_connection`; the configured ID above remains unchanged. `glyphlockConnectionManager` is a separate authenticated app function with `status`, `start`, `list`, `cancel`, and `set_access` actions. It is never advertised as an MCP tool. Neither a verification prompt nor an MCP tool can change the account's access setting.
 
 `AIConnectionAttempt` and `AIMediaAccessPause` are excluded from native MCP entity access and disallow direct app-user CRUD. Server functions enforce the authenticated account boundary. The combined native configuration excludes 190 entity names and five agents; the exposure guard rejects an exposed manager or a verification schema that accepts permission fields or weakens challenge bounds.
 

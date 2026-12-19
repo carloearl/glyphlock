@@ -95,14 +95,14 @@ export function normalizeConnectionManager(response) {
 export function normalizeVerificationStart(response) {
   const data = response?.data ?? response;
   const result = normalizeConnectionManager(response);
-  if (data.ok !== true || !result.attempt || result.attempt.state !== 'pending' || data.verify_tool !== 'glyphlock_verify_connection'
+  if (data.ok !== true || !result.attempt || result.attempt.state !== 'pending' || data.verify_tool !== 'invoke_glyphlock_verify_connection'
     || typeof data.challenge_code !== 'string' || !/^[a-f0-9]{64}$/.test(data.challenge_code)) throw invalidResponse();
   return { ...result, challengeCode: data.challenge_code };
 }
 
 export function createVerificationPrompt(attempt, challengeCode) {
   if (!attempt || !/^[A-Za-z0-9_-]{1,160}$/.test(attempt.id || '') || !/^[a-f0-9]{64}$/.test(challengeCode || '')) return null;
-  return `Use the GlyphLock glyphlock_verify_connection tool with these exact arguments:\n\n${JSON.stringify({ challenge_id: attempt.id, challenge_code: challengeCode }, null, 2)}\n\nReturn the tool result. This request only checks authenticated GlyphLock tool access.`;
+  return `Use the GlyphLock invoke_glyphlock_verify_connection tool with these exact arguments:\n\n${JSON.stringify({ challenge_id: attempt.id, challenge_code: challengeCode }, null, 2)}\n\nReturn the tool result. This request only checks authenticated GlyphLock tool access.`;
 }
 
 export function mergeConnectionSnapshot(previous, next) {
