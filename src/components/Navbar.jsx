@@ -21,7 +21,8 @@ const NAV = filterUiArtifacts(NAV_SECTIONS).map((section) => ({
 }));
 
 // Project Eclipse (separate Base44 app with its own player sign-in)
-const ECLIPSE_URL = "https://project-eclipse-9e79bd99.base44.app";
+const ECLIPSE_URL = "https://project-eclipse-9e79bd99.base44.app/";
+const USEDAW_URL = "https://glyph-lock-use-daw-studio-5ccb672e.base44.app/usedaw-studio";
 
 // Magnetic button effect
 function MagneticButton({ children, className, ...props }) {
@@ -422,22 +423,18 @@ export default function Navbar({ user, onLogin, onLogout }) {
         {/* Desktop Actions */}
         <div className="hidden min-[1280px]:flex items-center gap-2">
           <a
-            href="/usedaw-studio.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open UseDAW Studio in a new tab"
+            href={USEDAW_URL}
+            aria-label="Open UseDAW Studio"
             title="UseDAW Studio"
             className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-teal-300/40 bg-teal-400/10 px-2.5 text-[13px] font-bold text-teal-200 transition-colors hover:border-teal-300/70 hover:bg-teal-400/20 hover:text-white"
           >
             <Music2 size={15} className="hidden xl:block" aria-hidden="true" />
             UseDAW
           </a>
-          {/* Play Eclipse — opens the game in a new tab */}
+          {/* Open the standalone Eclipse app */}
           <a
             href={ECLIPSE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Play Project Eclipse (opens in a new tab)"
+            aria-label="Play Project Eclipse"
             title="Play Eclipse"
             className="group flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-full border border-violet-400/40 bg-violet-500/10 text-[13px] font-bold uppercase tracking-wide text-violet-200 hover:text-white hover:border-violet-300/70 hover:bg-violet-500/20 transition-all whitespace-nowrap shadow-[0_0_15px_rgba(139,92,246,0.25)]"
           >
@@ -597,6 +594,27 @@ export default function Navbar({ user, onLogin, onLogout }) {
             className="min-[1280px]:hidden border-t border-white/10 bg-slate-950/98 backdrop-blur-2xl overflow-hidden"
           >
             <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Creative apps">
+                <a
+                  href={USEDAW_URL}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Open UseDAW Studio"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-md border-2 border-teal-300/40 bg-teal-400/10 text-base font-black text-teal-100 hover:bg-teal-400/20"
+                >
+                  <Music2 size={18} aria-hidden="true" />
+                  UseDAW Studio
+                </a>
+                <a
+                  href={ECLIPSE_URL}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Play Project Eclipse"
+                  style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
+                  className="w-full h-14 flex items-center justify-center gap-2 rounded-md border-2 border-violet-400/50 bg-violet-500/15 text-white font-black text-base shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:bg-violet-500/25 active:scale-95 transition-all"
+                >
+                  <Gamepad2 className="w-5 h-5" />
+                  PLAY ECLIPSE
+                </a>
+              </div>
               {NAV && NAV.map((section, sectionIdx) => (
                 <motion.div
                   key={section.label}
@@ -648,29 +666,6 @@ export default function Navbar({ user, onLogin, onLogout }) {
                 transition={{ delay: 0.4 }}
                 className="pt-6 border-t border-white/10 space-y-3"
               >
-                <a
-                  href="/usedaw-studio.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Open UseDAW Studio in a new tab"
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-md border-2 border-teal-300/40 bg-teal-400/10 text-base font-black text-teal-100 hover:bg-teal-400/20"
-                >
-                  <Music2 size={18} aria-hidden="true" />
-                  UseDAW Studio
-                </a>
-                <a
-                  href={ECLIPSE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Play Project Eclipse (opens in a new tab)"
-                  style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
-                  className="w-full h-14 flex items-center justify-center gap-2 rounded-md border-2 border-violet-400/50 bg-violet-500/15 text-white font-black text-base shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:bg-violet-500/25 active:scale-95 transition-all"
-                >
-                  <Gamepad2 className="w-5 h-5" />
-                  PLAY ECLIPSE
-                </a>
                 {user ? (
                   <>
                     <Link to={createPageUrl("CommandCenter")} onClick={() => setMobileMenuOpen(false)}>
