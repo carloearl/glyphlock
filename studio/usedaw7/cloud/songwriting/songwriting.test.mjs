@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { writingRequest, generateWritingDrafts, writingPrompt } from "./songwriting.js";
+const input={action:"song",title:"",idea:"A new chapter",style:"hip hop",existing:"",language:"English",tone:"Introspective",pointOfView:"First person",rhyme:"Natural",delivery:"Auto",structure:"Radio",bpm:90,seconds:120};
+assert(writingRequest.safeParse(input).success);
+assert(!writingRequest.safeParse({...input,seconds:999}).success);
+assert(!writingRequest.safeParse({...input,existing:"x".repeat(6001)}).success);
+assert(!writingRequest.safeParse({...input,action:"rewrite"}).success);
+assert(writingRequest.safeParse({...input,action:"extend",existing:"[Verse]\nMy words"}).success);
+assert(!writingRequest.safeParse({...input,idea:"",style:""}).success);
+assert(writingPrompt({...input,action:"extend"}).includes("ONLY the new sections"));
+const sample={drafts:[{title:"A",lyrics:"[Verse]\nNew day",style:"Rap"},{title:"B",lyrics:"[Hook]\nNew road",style:"Soul"}]};
+let calls=0;
+const core={InvokeLLM:async request=>{calls++;assert.equal(request.add_context_from_internet,false);return sample}};
+assert.deepEqual(await generateWritingDrafts(core,input),sample);
+assert.equal(calls,1);
+await assert.rejects(()=>generateWritingDrafts({InvokeLLM:async()=>({drafts:[]})},input));
+console.log("Songwriting validation and mocked AI response tests passed.");
