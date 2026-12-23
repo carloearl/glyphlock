@@ -448,7 +448,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
 
           {/* C Dash Lo music room, grouped with Studio and Eclipse. */}
           <a
-            href="/music/"
+            href="/music/index.html"
             aria-label="Open C Dash Lo Music Room"
             title="Music · C Dash Lo Remix Room"
             className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-fuchsia-400/45 bg-fuchsia-500/10 px-3 text-[13px] font-bold uppercase tracking-wide text-fuchsia-200 transition-colors hover:border-fuchsia-300/70 hover:bg-fuchsia-500/20 hover:text-white"
@@ -683,7 +683,7 @@ export default function Navbar({ user, onLogin, onLogout }) {
                   PLAY ECLIPSE
                 </a>
                 <a
-                  href="/music/"
+                  href="/music/index.html"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Open C Dash Lo Music Room"
                   className="flex h-14 w-full items-center justify-center gap-2 rounded-md border-2 border-fuchsia-400/50 bg-fuchsia-500/15 text-fuchsia-100 font-black text-base hover:bg-fuchsia-500/25 active:scale-95 transition-all"
