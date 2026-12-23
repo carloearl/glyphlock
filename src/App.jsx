@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import './App.css'
 import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
@@ -52,6 +52,12 @@ const mainPageKey = mainPage ?? Object.keys(Pages)[0];
 const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
 
 setupIframeMessaging();
+
+// Legacy /music/ bookmarks resolve to the actual static music player document.
+function MusicRoomRedirect() {
+  useEffect(() => { window.location.replace('/music/index.html'); }, []);
+  return <div className="min-h-screen grid place-items-center bg-slate-950 text-fuchsia-200">Opening C Dash Lo Music Room…</div>;
+}
 
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
@@ -312,6 +318,7 @@ const AuthenticatedApp = () => {
       {!['/', '/home','/dce','/glyphbot','/imagelab','/interactiveimagestudio','/secureqrstudio','/sitebuilder'].includes(currentPathLower.replace(/\/$/,'') || '/') && <GlobalBackButton />}
       <Routes>
         <Route path="/" element={<MainPage />} />
+        <Route path="/music/*" element={<MusicRoomRedirect />} />
         <Route path="/SecureQRStudio" element={<SecureQRStudio />} />
         <Route path="/DCE" element={<DCE />} />
         <Route path="/dce" element={<DCE />} />
