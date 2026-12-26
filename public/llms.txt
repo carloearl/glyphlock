@@ -35,6 +35,7 @@ These identifiers document enrollment and development activity. Oracle Cloud Mar
 - Provenance methodology: https://glyphlock.io/ProvenanceMethodology
 - Internal Master Covenant review: https://glyphlock.io/CaseStudyCovenantVictory
 - Security documentation: https://glyphlock.io/SecurityDocs
+- Project Eclipse, an original browser game by GlyphLock Games: https://glyphlock.io/Eclipse
 - Contact: https://glyphlock.io/Contact
 - Privacy: https://glyphlock.io/Privacy
 - Terms: https://glyphlock.io/Terms
