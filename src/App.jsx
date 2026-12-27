@@ -1,3 +1,4 @@
+import VisualizerAccess from "@/components/mixer/VisualizerAccess";
 import { Suspense, useEffect } from 'react';
 import './App.css'
 import { Toaster } from "@/components/ui/toaster"
@@ -211,10 +212,10 @@ const AuthenticatedApp = () => {
         <Route path="/demo/pos-register-preview" element={<DemoPosRegisterPreview />} />
         <Route path="/demo/close-night-preview" element={<DemoCloseNightPreview />} />
         <Route path="/demo/compliance-preview" element={<DemoCompliancePreview />} />
-        <Route path="/ClubTV" element={<ClubTV />} />
-        <Route path="/clubtv" element={<ClubTV />} />
-        <Route path="/FableStage" element={<FableStagePage />} />
-        <Route path="/fablestage" element={<FableStagePage />} />
+        <Route path="/ClubTV" element={<VisualizerAccess><ClubTV /></VisualizerAccess>} />
+        <Route path="/clubtv" element={<VisualizerAccess><ClubTV /></VisualizerAccess>} />
+        <Route path="/FableStage" element={<VisualizerAccess><FableStagePage /></VisualizerAccess>} />
+        <Route path="/fablestage" element={<VisualizerAccess><FableStagePage /></VisualizerAccess>} />
         <Route path="/MobileScanner" element={<MobileScanner />} />
         <Route path="/mobilescanner" element={<MobileScanner />} />
         {/* NUPS operator surface */}
