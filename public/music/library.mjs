@@ -19,12 +19,15 @@ export function groups(rows){
   for(const r of rows){
     if(r.mode!=='music'||!r.listen)continue;
     const key=titleKey(r.title);
-    let item=seen.get(r.listen)||map.get(key);
+    // ReverbNation supplies a shared artist landing page for multiple distinct works.
+    const sharedPage=r.provider==='ReverbNation'&&!r.listen.includes('/song/');
+    let item=(!sharedPage&&seen.get(r.listen))||map.get(key);
     if(!item){
       item={key,title:r.title,sources:[],remix:version.test(r.title)};
       list.push(item);
     }
-    seen.set(r.listen,item); map.set(key,item);
+    if(!sharedPage)seen.set(r.listen,item);
+    map.set(key,item);
     if(!item.sources.some(row=>row.id===r.id))item.sources.push(r);
   }
   for(const item of list){
@@ -32,6 +35,7 @@ export function groups(rows){
       (r.duration>45?100:0) + (r.provider==='Remixes'?50:0) - Math.min(r.title.length,45);
     item.sources.sort((a,b)=>rank(b)-rank(a));
     item.title=item.sources[0].title.replace(artist,'').replace(/\s*\[\d+m\d+s[^\]]*\]/g,'').replace(/^[\s—-]+|[\s—-]+$/g,'').trim()||item.sources[0].title;
+    if(item.key==='untitled'&&item.sources.length>1)item.title='Untitled recordings';
     item.remix=version.test(item.title)||item.sources.some(r=>r.provider==='Remixes'&&r.collection&&!['Original','Remixes'].includes(r.collection)&&titleKey(r.title)!==titleKey(r.collection));
   }
   return list;
