@@ -32,6 +32,37 @@ async function primary(text:string,profile:string[],speed:number,style:string) {
   for (let i=0;i<buf.length;i+=8192) binary+=String.fromCharCode(...buf.subarray(i,i+8192));
   return {audio_base64:btoa(binary),content_type:'audio/mpeg',bytes:buf.length,playback_rate:1};
 }
+// Validate Gemini's unary WAV before handing it to the browser. A RIFF prefix alone
+// does not establish a playable container or even a complete PCM frame.
+function pcmWavBytes(audio: unknown): number | null {
+  if (typeof audio !== 'string' || audio.length > 12_000_000) return null;
+  let binary: string;
+  try { binary = atob(audio); } catch { return null; }
+  if (binary.length < 44 || binary.slice(0,4) !== 'RIFF' || binary.slice(8,12) !== 'WAVE') return null;
+  const view = new DataView(Uint8Array.from(binary, c => c.charCodeAt(0)).buffer);
+  if (view.getUint32(4,true) !== binary.length - 8) return null;
+  let offset = 12, blockAlign = 0, seenData = false;
+  while (offset < binary.length) {
+    if (binary.length - offset < 8) return null;
+    const id = binary.slice(offset,offset+4), size = view.getUint32(offset+4,true);
+    const start = offset + 8, end = start + size, next = end + (size & 1);
+    if (next > binary.length) return null;
+    if (id === 'fmt ') {
+      if (blockAlign || seenData || size < 16 || view.getUint16(start,true) !== 1) return null;
+      const channels = view.getUint16(start+2,true), rate = view.getUint32(start+4,true);
+      const byteRate = view.getUint32(start+8,true), align = view.getUint16(start+12,true);
+      const bits = view.getUint16(start+14,true);
+      if (!channels || !rate || ![8,16,24,32].includes(bits) ||
+          align !== channels * bits / 8 || byteRate !== rate * align) return null;
+      blockAlign = align;
+    } else if (id === 'data') {
+      if (seenData || !blockAlign || !size || size % blockAlign !== 0) return null;
+      seenData = true;
+    }
+    offset = next;
+  }
+  return blockAlign && seenData ? binary.length : null;
+}
 async function secondary(text:string,profile:string[],speed:number,style:string) {
   const key=Deno.env.get('GEMINI_API_KEY');
   if (!key) return null;
@@ -44,9 +75,10 @@ async function secondary(text:string,profile:string[],speed:number,style:string)
   if (!res.ok) return null;
   const body = await res.json();
   const audio=body.steps?.filter((s:any)=>s.type==='model_output').flatMap((s:any)=>s.content||[])
-    .find((part:any)=>part.type==='audio')?.data;
-  if (typeof audio!=='string'||audio.length>12_000_000||!audio.startsWith('UklGR')) return null;
-  return {audio_base64:audio,content_type:'audio/wav',bytes:atob(audio).length,playback_rate:speed};
+    .filter((part:any)=>part.type==='audio').at(-1)?.data;
+  const bytes = pcmWavBytes(audio);
+  if (bytes === null) return null;
+  return {audio_base64:audio,content_type:'audio/wav',bytes,playback_rate:speed};
 }
 
 Deno.serve(async req=>{
