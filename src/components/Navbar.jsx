@@ -421,42 +421,31 @@ export default function Navbar({ user, onLogin, onLogout }) {
 
         {/* Desktop Actions */}
         <div className="hidden min-[1280px]:flex items-center gap-2">
-          <a
-            href="/usedaw-studio.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open UseDAW Studio in a new tab"
-            title="UseDAW Studio"
-            className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-teal-300/40 bg-teal-400/10 px-2.5 text-[13px] font-bold text-teal-200 transition-colors hover:border-teal-300/70 hover:bg-teal-400/20 hover:text-white"
-          >
-            <Music2 size={15} className="hidden xl:block" aria-hidden="true" />
-            UseDAW
-          </a>
-          {/* Play Eclipse — opens the game in a new tab */}
-          <a
-            href={ECLIPSE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Play Project Eclipse (opens in a new tab)"
-            title="Play Eclipse"
-            className="group flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-full border border-violet-400/40 bg-violet-500/10 text-[13px] font-bold uppercase tracking-wide text-violet-200 hover:text-white hover:border-violet-300/70 hover:bg-violet-500/20 transition-all whitespace-nowrap shadow-[0_0_15px_rgba(139,92,246,0.25)]"
-          >
-            <Gamepad2 size={15} className="group-hover:animate-pulse" />
-            {/* Label only on wide screens; the desktop nav row is tight below 1536px */}
-            <span className="hidden 2xl:inline">Play Eclipse</span>
-          </a>
-
-          {/* C Dash Lo music room, grouped with Studio and Eclipse. */}
-          <a
-            href="/music/index.html"
-            aria-label="Open C Dash Lo Music Room"
-            title="Music · C Dash Lo Remix Room"
-            className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-fuchsia-400/45 bg-fuchsia-500/10 px-3 text-[13px] font-bold uppercase tracking-wide text-fuchsia-200 transition-colors hover:border-fuchsia-300/70 hover:bg-fuchsia-500/20 hover:text-white"
-          >
-            <Music2 size={15} aria-hidden="true" />
-            Music
-          </a>
-
+          <DropdownMenu modal={false} onOpenChange={open => { if (open) setOpenSection(null); }}>
+            <DropdownMenuTrigger asChild>
+              <button type="button" aria-label="More destinations"
+                className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-200 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-cyan-300">
+                More <ChevronDown size={15} aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={10} className="z-[10010] w-56 rounded-xl border-white/15 bg-slate-950 p-2 text-slate-100 shadow-2xl">
+              <DropdownMenuItem asChild>
+                <a href="/usedaw-studio.html" target="_blank" rel="noopener noreferrer" className="gap-3 py-3">
+                  <Music2 size={17} className="text-teal-300" aria-hidden="true" /> UseDAW Studio<span className="sr-only"> (new tab)</span>
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href={ECLIPSE_URL} target="_blank" rel="noopener noreferrer" className="gap-3 py-3">
+                  <Gamepad2 size={17} className="text-violet-300" aria-hidden="true" /> Play Eclipse<span className="sr-only"> (new tab)</span>
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href="/music/index.html" className="gap-3 py-3">
+                  <Music2 size={17} className="text-fuchsia-300" aria-hidden="true" /> C Dash Lo Music
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           {/* CTA Button with futuristic design */}
           <Link to={createPageUrl("Consultation")}>
             <MagneticButton>
