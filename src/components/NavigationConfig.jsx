@@ -45,7 +45,8 @@ export const NAV_SECTIONS = [
       { label: "SDK Documentation", page: "SDKDocs", visibility: "public" },
       { label: "Site Intelligence", page: "Sie", visibility: "admin" },
       { label: "System Audit", page: "GlyphLockAudit", visibility: "admin" },
-      { label: "DJ Pro Mixer", page: "GlyphBotMixer", visibility: "public" }
+      { label: "DJ Pro Mixer", page: "GlyphBotMixer", visibility: "public" },
+      { label: "Project Eclipse", page: "Eclipse", visibility: "public" }
     ]
   },
   {
@@ -126,7 +127,8 @@ export const FOOTER_LINKS = {
     { label: "Security Tools", page: "SecurityTools", visibility: "public" },
     { label: "SDK Documentation", page: "SDKDocs", visibility: "public" },
     { label: "DJ Pro Mixer", page: "GlyphBotMixer", visibility: "public" },
-    { label: "DCE Evidence", page: "DCE", visibility: "public" }
+    { label: "DCE Evidence", page: "DCE", visibility: "public" },
+    { label: "Project Eclipse", page: "Eclipse", visibility: "public" }
   ],
   financial: [
     { label: "GlyphLock Financial", page: "GlyphLockFinancial", visibility: "public" },

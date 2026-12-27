@@ -315,7 +315,7 @@ const AuthenticatedApp = () => {
 
   return (
     <LayoutWrapper currentPageName={mainPageKey}>
-      {!['/', '/home','/dce','/glyphbot','/imagelab','/interactiveimagestudio','/secureqrstudio','/sitebuilder'].includes(currentPathLower.replace(/\/$/,'') || '/') && <GlobalBackButton />}
+      {!['/', '/home','/dce','/glyphbot','/imagelab','/interactiveimagestudio','/secureqrstudio','/sitebuilder','/eclipse'].includes(currentPathLower.replace(/\/$/,'') || '/') && <GlobalBackButton />}
       <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/music/*" element={<MusicRoomRedirect />} />
@@ -329,6 +329,7 @@ const AuthenticatedApp = () => {
         <Route path="/NUPS" element={<Navigate to="/NUPSLanding" replace />} />
         <Route path="/ChatStudio" element={<Navigate to="/GlyphBot" replace />} />
         <Route path="/SecurityOperations" element={<Navigate to="/SecurityOperationsCenter" replace />} />
+        <Route path="/ProjectEclipse" element={<Navigate to="/Eclipse" replace />} />
         {Object.entries({
           QRGenerator: '/SecureQRStudio', QrGeneratorCreate: '/SecureQRStudio',
           QrGeneratorStego: '/SecureQRStudio?tab=stego', Steganography: '/SecureQRStudio?tab=stego',
