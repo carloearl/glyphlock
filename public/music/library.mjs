@@ -8,7 +8,8 @@ export function titleKey(title) {
     .replace(/\((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[^)]*\d{4}[^)]*\)/g,'')
     .replace(/\((?:copy\s*)?\d+\)/g,' ')
     .replace(/\b(?:prod\.?\s+by|featuring|feat\.?|ft\.?|w\/)\s+.+$/i,'')
-    .replace(/\b(?:remastered?|master(?:ed)?|preview|converted|official|lyrics?|video|audio|demo|copy|final|extended|showcase|usedaw|radio edit|single edit|v(?:er(?:sion)?)?\.?\s*\d+|\d+(?:\.\d+)?\s*bpm)\b/g,' ')
+    .replace(/\bdj\s+extended\b/g,' ').replace(/(?:\s*\(remix\)){2,}/g,' (remix)')
+    .replace(/\b(?:remastered?|master(?:ed)?|preview|converted|official|lyrics?|video|audio|demo|copy|final mix|final|extended|showcase|usedaw|radio edit|single edit|v(?:er(?:sion)?)?\.?\s*\d+|\d+(?:\.\d+)?\s*bpm)\b/g,' ')
     .replace(/['’]/g,'').replace(/[^\p{L}\p{N}]/gu,'')
     .replace(/(?:fullmix|finalmix|preview|roughmix)$/,'')
     .replace(/^untitled(song|project)?\d*$/,'untitled');

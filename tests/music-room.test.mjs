@@ -34,3 +34,9 @@ test('no lost music entries, skip stems and duplicate URLs',async()=>{
  assert.equal(groups([songs[0],{...songs[0],id:'alt',title:'Another'}]).length,1);
  console.log('Source rows',songs.length,'visible songs',list.length);
 });
+test('keep named remixes while grouping repeat tags and DJ length edits',async()=>{
+ const {titleKey}=await import('../public/music/library.mjs');
+ assert.equal(titleKey('Westbound Smooth DJ Extended'), titleKey('Westbound Smooth'));
+ assert.equal(titleKey('Bite (Remix) (Remix)'),titleKey('Bite (Remix)'));
+ assert.notEqual(titleKey('Bite (Club Remix)'),titleKey('Bite (Trench Remix)'));
+});
