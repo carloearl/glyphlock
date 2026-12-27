@@ -32,6 +32,11 @@ $('lo-unlock').onsubmit=async e=>{
   }catch{ lock('Could not reach GlyphLock. Check your connection and try again.'); }
   finally{$('enter').disabled=false;}
 };
+const originalLink=document.createElement('a');
+originalLink.id='original'; originalLink.target='_blank'; originalLink.rel='noopener noreferrer';
+originalLink.textContent='Original file · source account may be required';
+originalLink.style.fontSize='.875rem';originalLink.hidden=true;
+$('status').after(originalLink);
 function choose(item,start=true,recording){
   if(!ticket||!item)return;
   const records=item.sources.filter(r=>r.audio);
@@ -39,6 +44,9 @@ function choose(item,start=true,recording){
   current=item;
   if(matches.includes(item)&&!['links','originals'].includes($('filter').value))queue=matches.slice();
   $('title').textContent=item.title;$('credit').textContent='C DASH LO  /  '+source.provider.toUpperCase();
+  const link=$('original'), original=safeLink(source.download);
+  link.hidden=!original;
+  if(original)link.href=original;else link.removeAttribute('href');
   $('status').textContent='';toggle('favorite',favorites.has(item.key));
   $('recording').hidden=records.length<2;
   $('recording').replaceChildren(...records.map((r,i)=>new Option((i+1)+' · '+r.title+' · '+r.provider+' '+time(r.duration),String(i),false,r===source)));
