@@ -37,7 +37,7 @@ const SURPRISES = [
 // The card's nodes, as quick asks. Left column then right column, like the card.
 const NODES = {
   left: [
-    { id: "strike", name: "STRIKE", hint: "book a consult", icon: Zap, ask: () => "I want to book a consultation with GlyphLock. How do I do that?" },
+    { id: "strike", name: "STRIKE", hint: "explain anything", icon: Zap, ask: () => "Explain something interesting I probably don't know, in plain words." },
     { id: "lore", name: "LORE", hint: "what we do", icon: BookOpen, ask: () => "What does GlyphLock do?" },
     { id: "aegis", name: "AEGIS", hint: "secure QR", icon: Shield, ask: () => "Make a secure QR code" },
   ],
@@ -736,7 +736,7 @@ export default function GlyphChat({ onClose, onGrab, onPhase, pagePath = "", pag
               </div>
             </div>
             <p className="mt-4 text-center gcd-say text-[13px] text-[color:var(--dim)]">
-              Ask about GlyphLock or turn on Web for public research.
+              Ask me anything. Turn on Web for live sources.
             </p>
             <button type="button" className="mt-1 mx-auto gcd-say text-[12px] underline underline-offset-2 text-[color:var(--dim)] hover:text-white min-h-[36px]" onClick={() => setSheet("map")}>
               Every answer climbs a phase and unlocks a new power. See all 13.
