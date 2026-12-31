@@ -3,15 +3,16 @@
 // InvokeLLM calls in components. Model/token/stream settings resolve from
 // brainConfig (MDL-23). Product-domain law: zero NUPS imports (R-006A-3).
 //
-// STREAMING LIMITATION (A1, reported, not faked): Base44's Core.InvokeLLM
-// returns complete responses — no token streaming API exists. Approved
-// fallback implemented here: callers get an immediate call start (typing
-// indicator) and a chunked progressive reveal via onChunk.
+// Dec 30 2026: the brain runs outside Base44 (Supabase edge function "glyph-brain"
+// calling Gemini), so answers keep working when Base44 integration credits are out.
+// The AI key lives only on that server. Responses arrive complete; callers still
+// get the typing indicator and the chunked progressive reveal via onChunk.
 
-import { base44 } from '@/api/base44Client';
 import { BRAIN_CONFIG, resolveModel } from './brainConfig';
 import { buildSystemInstructions } from './personaRegistry';
 import { retrieveForMessages, sourcePrompt } from './retrieval';
+
+const GLYPH_BRAIN_URL = 'https://dctvigzhxrrgclvehtrq.supabase.co/functions/v1/glyph-brain';
 
 /**
  * A4 — in-session memory. Keep full history within the char budget;
@@ -71,10 +72,10 @@ export function streamReveal(fullText, onChunk) {
  * @param {string}   personaId    persona registry id (e.g. 'GENERAL', 'glyphbot_jr')
  * @param {Array}    messages     conversation history [{role, content|text}] incl. latest user msg
  * @param {string}   extraContext optional surface-specific context (e.g. Jr site knowledge)
- * @param {boolean}  webContext   authenticated web lookup — routes to the web-capable tier
- * @param {Array}    fileUrls     uploaded attachment URLs passed to the model (§3)
+ * @param {boolean}  webContext   live web lookup (Google Search grounding on the brain server)
+ * @param {Array}    fileUrls     uploaded attachment URLs, passed to the model as links
  * @param {Function} onChunk      optional (partialText) => void for progressive reveal
- * @returns {Promise<{text, model, personaId, truncated, sourceIds}>}
+ * @returns {Promise<{text, model, personaId, truncated, sourceIds, webSources}>}
  */
 export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraContext = '', webContext = false, fileUrls = [], onChunk = null }) {
   const sourceIds = retrieveForMessages(messages);
@@ -86,23 +87,37 @@ export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraC
   const prompt = [
     system,
     extraContext ? `[SURFACE CONTEXT]\n${extraContext}\n[END SURFACE CONTEXT]` : '',
+    fileUrls && fileUrls.length > 0 ? `[ATTACHED FILE LINKS]\n${fileUrls.join('\n')}\n[END ATTACHED FILE LINKS]` : '',
     `[CONVERSATION]\n${transcript}\n[END CONVERSATION]`,
     'Respond to the last user message as the Assistant. Output only your reply.',
   ].filter(Boolean).join('\n\n');
 
-  const response = await base44.integrations.Core.InvokeLLM({
-    prompt,
-    model,
-    add_context_from_internet: !!webContext,
-    // §3 — attached files (image/PDF/text URLs) reach the model as input.
-    file_urls: fileUrls && fileUrls.length > 0 ? fileUrls : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(GLYPH_BRAIN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, web: !!webContext }),
+    });
+  } catch {
+    throw new Error('No reply was returned. Please retry.');
+  }
+  let response = null;
+  try { response = await res.json(); } catch { response = null; }
 
-  const text = typeof response === 'string' ? response : (response?.text || '');
+  // Per-visitor limit reached: show the friendly line instead of an error.
+  if (res.status === 429 && response?.text) {
+    if (onChunk) await streamReveal(response.text, onChunk);
+    return { text: response.text, model: 'rate_limited', personaId, truncated, sourceIds, webSources: [] };
+  }
+  if (!res.ok || !response) throw new Error('No reply was returned. Please retry.');
+
+  const text = typeof response.text === 'string' ? response.text : '';
   if (!text.trim()) throw new Error('No reply was returned. Please retry.');
+  const webSources = Array.isArray(response.sources) ? response.sources.filter(s => s && s.url) : [];
   if (onChunk) await streamReveal(text, onChunk);
 
-  return { text, model, personaId, truncated, sourceIds };
+  return { text, model: response.model || model, personaId, truncated, sourceIds, webSources };
 }
 
 export default { askGlyphBot, streamReveal };
