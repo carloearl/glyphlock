@@ -8,6 +8,8 @@ import { plainText, splitNext } from './glyphFeatures';
 
 const owner = 'glyph-card';
 const key = 'glyph_card_voice_v2';
+// Glyph's outside brain (Supabase). Runs the same free web sources when Base44 functions are paused.
+const GLYPH_BRAIN_URL = 'https://dctvigzhxrrgclvehtrq.supabase.co/functions/v1/glyph-brain';
 function saved() {
   try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
 }
@@ -17,8 +19,15 @@ const trusted = s => typeof s?.title==='string' && typeof s.url==='string' &&
   /^https:\/\/(news\.google\.com\/rss\/articles\/|en\.wikipedia\.org\/\?curid=)/.test(s.url);
 
 export async function findWeb(query) {
+  const q = query.slice(0,350);
   try {
-    const { data } = await base44.functions.invoke('glyphCardWeb',{query:query.slice(0,350)});
+    const { data } = await base44.functions.invoke('glyphCardWeb',{query:q});
+    const list = Array.isArray(data?.sources) ? data.sources.filter(trusted).slice(0,8) : [];
+    if (list.length) return list;
+  } catch { /* Base44 functions can pause; fall through to the outside brain. */ }
+  try {
+    const r = await fetch(GLYPH_BRAIN_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'web',query:q})});
+    const data = await r.json();
     if (Array.isArray(data?.sources)) return data.sources.filter(trusted).slice(0,8);
   } catch { /* Internet context remains independent from the source list. */ }
   return [];
