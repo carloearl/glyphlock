@@ -48,12 +48,10 @@ function GlyphRain() {
 export default function FounderEasterEggs() {
   const [toast, setToast] = useState(null);
   const [rain, setRain] = useState(false);
-  const [burgundy, setBurgundy] = useState(false);
   const seq = useRef([]);
   const typed = useRef("");
   const toastTimer = useRef(null);
   const rainTimer = useRef(null);
-  const burgundyTimer = useRef(null);
 
   useEffect(() => {
     const showToast = (message) => {
@@ -87,16 +85,10 @@ export default function FounderEasterEggs() {
         return;
       }
 
-      // Easter eggs 2 & 3 — type "burgundy" or "glyph".
+      // Easter egg 2 — type "glyph".
       if (key.length === 1) {
         typed.current = (typed.current + key).slice(-12);
-        if (typed.current.includes("burgundy")) {
-          typed.current = "";
-          setBurgundy(true);
-          clearTimeout(burgundyTimer.current);
-          burgundyTimer.current = setTimeout(() => setBurgundy(false), 4200);
-          showToast("BURGUNDY \u2014 the book that became this page.");
-        } else if (typed.current.includes("glyph")) {
+        if (typed.current.includes("glyph")) {
           typed.current = "";
           showToast("GlyphLock \u2014 the record behind the interface.");
         }
@@ -108,19 +100,12 @@ export default function FounderEasterEggs() {
       window.removeEventListener("keydown", onKey);
       clearTimeout(toastTimer.current);
       clearTimeout(rainTimer.current);
-      clearTimeout(burgundyTimer.current);
     };
   }, []);
 
   return (
     <>
       {rain && <GlyphRain />}
-      {burgundy && (
-        <div
-          aria-hidden="true"
-          className="founder-burgundy-flash pointer-events-none fixed inset-x-0 top-0 z-[9997] h-1 bg-gradient-to-r from-transparent via-[#9B2335] to-transparent"
-        />
-      )}
       {toast && (
         <div
           role="status"

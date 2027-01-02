@@ -451,13 +451,12 @@ a {
   }
 }
 
-/* Founder page — GlyphLock visual effects + easter eggs */
+/* Founder page. Names start with "founder" so they can't change other pages. */
 @keyframes founderGradientShift {
-  0% { background-position: 0% 50%; }
+  0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
 }
-.gradient-animate {
+.founder-gradient {
   background-size: 200% 100%;
   animation: founderGradientShift 4s ease infinite;
 }
@@ -466,8 +465,8 @@ a {
   0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-in {
-  animation: founderFadeIn 0.8s ease-out forwards;
+.founder-fade-in {
+  animation: founderFadeIn 0.5s ease-out both;
 }
 
 @keyframes glyphRainFall {
@@ -479,14 +478,6 @@ a {
   animation: glyphRainFall linear forwards;
 }
 
-@keyframes founderScanline {
-  0% { transform: translateY(-40%); }
-  100% { transform: translateY(900%); }
-}
-.founder-scanline {
-  animation: founderScanline 10s linear infinite;
-}
-
 @keyframes founderOrbDrift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(26px, -30px, 0) scale(1.08); }
@@ -495,10 +486,10 @@ a {
   animation: founderOrbDrift 13s ease-in-out infinite;
 }
 
-@keyframes founderBurgundyFlash {
-  0%, 100% { opacity: 0; }
-  15%, 75% { opacity: 1; }
-}
-.founder-burgundy-flash {
-  animation: founderBurgundyFlash 4.2s ease-in-out forwards;
+@media (prefers-reduced-motion: reduce) {
+  .founder-gradient,
+  .founder-fade-in,
+  .founder-orb {
+    animation: none;
+  }
 }
