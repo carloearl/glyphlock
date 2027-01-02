@@ -1,4 +1,6 @@
-// The owner's controls for GlyphBot's notebook (functions/glyphbotLearn). Admins only.
+// GlyphBot's study sessions, and the owner's controls for its notebook (functions/glyphbotLearn).
+// Any GlyphBot page may start a session, because a session only does work that is already due,
+// once, and returns nothing. Everything else is for admins.
 import { askOwnKeys, hasKey as savedKey, OWN_KEY_BRAIN } from './ownKeyBrain.js';
 import { GROWTH, grow, openStore, words } from './glyphbotGrowth.js';
 import { isAdmin } from './glyphbotBrainHandler.js';
@@ -50,13 +52,22 @@ const view = (book, hasKey) => ({
 export function createLearnHandler({ createClientFromRequest, ask = askOwnKeys, library, now = Date.now, log = console, hasKey = savedKey, pause }) {
   return async (req) => {
     if (req.method !== 'POST') return json({ error: 'POST required' }, 405);
+    const body = await req.json().catch(() => null);
     const client = createClientFromRequest(req);
+    const store = openStore(client, { now });
+    if (body?.action === 'session') {
+      try {
+        const done = await grow({ store, ask, library, hasKey, now, pause });
+        if (done.length) log.log('[glyphbotGrowth]', JSON.stringify(done));
+      } catch (error) {
+        log.error('[glyphbotGrowth] stopped', error?.name || 'Error', JSON.stringify(error?.attempts || []));
+      }
+      return json({ ok: true });
+    }
     const user = req.headers.get('authorization') ? await client.auth.me().catch(() => null) : null;
     if (!isAdmin(user)) return json({ error: 'Administrator access required.' }, 403);
-    const body = await req.json().catch(() => null);
     const action = Object.hasOwn(actions, body?.action) ? actions[body.action] : null;
     if (!action) return json({ error: 'Unknown action.' }, 400);
-    const store = openStore(client, { now });
     try {
       return json(view(await action({ store, body, ask, library, hasKey, now, pause, log, at: new Date(now()).toISOString() }), hasKey));
     } catch (error) {

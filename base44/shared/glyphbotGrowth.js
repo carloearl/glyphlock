@@ -30,10 +30,10 @@ export const GROWTH = {
   PAGES_PER_STUDY: 5,
   STUDY_EVERY_MS: 60 * MINUTE,
   TRYOUT_EVERY_MS: 7 * DAY,
-  SESSION_MS: 20000, // after a visitor's reply, stop starting new steps after this long
+  SESSION_MS: 60000, // a session stops starting new steps after this long
   OWNER_SESSION_MS: 90000, // when the owner presses the button
   CLAIM_MS: 10 * MINUTE,
-  TRIES_PER_DAY: 3, // for a step that keeps failing
+  TRIES_PER_DAY: 6, // for a step that keeps failing or being cut short
   SITE: 'https://glyphlock.io',
 };
 
