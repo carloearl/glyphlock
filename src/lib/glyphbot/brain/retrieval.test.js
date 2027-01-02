@@ -6,6 +6,7 @@ import { retrieve, retrieveForMessages, sourcePrompt, resolveSources, makeAgentT
 // npm run test:agent-brain enters here, so the rest of the brain's tests run with it.
 import './orchestrator.test.js';
 import '../../../../base44/shared/ownKeyBrain.test.js';
+import '../../../../base44/shared/glyphbotGrowth.test.js';
 
 test('source IDs are unique and links resolve to application pages', () => {
   assert.equal(new Set(publicSources.map(d=>d.id)).size, publicSources.length);
