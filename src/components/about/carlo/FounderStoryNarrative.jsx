@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -9,29 +9,41 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import FounderReveal from "./FounderReveal";
+import FounderEasterEggs from "./FounderEasterEggs";
 
 const Section = ({ eyebrow, title, children }) => (
-  <section className="border-t border-[#7E1D2E]/40 py-14 md:py-20">
-    <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-14">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#E3A3AE]">
-          {eyebrow}
-        </p>
-      </div>
-      <div className="max-w-3xl">
-        <h2 className="text-3xl font-black tracking-tight text-white md:text-5xl">
-          {title}
-        </h2>
-        <div className="mt-8 space-y-6 text-base leading-8 text-[#EADADF] md:text-lg md:leading-9">
-          {children}
+  <FounderReveal>
+    <section className="group relative border-t border-white/10 py-14 md:py-20">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 h-px w-0 bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 transition-all duration-700 group-hover:w-full"
+      />
+      <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-14">
+        <div>
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-cyan-300">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]"
+            />
+            {eyebrow}
+          </p>
+        </div>
+        <div className="max-w-3xl">
+          <h2 className="bg-gradient-to-br from-white via-white to-cyan-200 bg-clip-text text-3xl font-black tracking-tight text-transparent md:text-5xl">
+            {title}
+          </h2>
+          <div className="mt-8 space-y-6 text-base leading-8 text-slate-300 md:text-lg md:leading-9">
+            {children}
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </FounderReveal>
 );
 
 const PullQuote = ({ children }) => (
-  <blockquote className="my-10 border-l-2 border-[#9B2335] pl-6 text-2xl font-bold leading-snug text-white md:text-3xl">
+  <blockquote className="my-10 border-l-2 border-cyan-400/70 pl-6 text-2xl font-bold leading-snug text-white drop-shadow-[0_0_24px_rgba(34,211,238,0.25)] md:text-3xl">
     {children}
   </blockquote>
 );
@@ -65,42 +77,106 @@ const partnerPaths = [
 ];
 
 export default function FounderStoryNarrative() {
+  const [markClicks, setMarkClicks] = useState(0);
+  const markUnlocked = markClicks >= 5;
+
   return (
-    <article className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-[#7E1D2E]/50 bg-[#16060B]/85 shadow-[0_40px_120px_rgba(60,8,20,0.55)] backdrop-blur-xl">
+    <article className="relative w-full max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/70 shadow-[0_40px_120px_rgba(8,145,178,0.25)] backdrop-blur-xl">
+      <FounderEasterEggs />
+      <div
+        aria-hidden="true"
+        className="gradient-animate h-1 w-full bg-gradient-to-r from-cyan-400 via-violet-500 to-blue-500"
+        style={{ backgroundSize: "200% 100%" }}
+      />
+
       <header className="relative overflow-hidden px-6 py-16 md:px-12 md:py-24 lg:px-20">
         <div
           aria-hidden="true"
-          className="absolute inset-0 opacity-90"
+          className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 15% 10%, rgba(155,35,53,.34), transparent 36%), radial-gradient(circle at 88% 0%, rgba(110,20,35,.30), transparent 34%), linear-gradient(180deg, rgba(45,9,16,.4), rgba(12,3,6,.95))",
+              "radial-gradient(circle at 12% 8%, rgba(34,211,238,0.20), transparent 40%), radial-gradient(circle at 86% 0%, rgba(139,92,246,0.22), transparent 42%), radial-gradient(circle at 50% 120%, rgba(59,130,246,0.18), transparent 45%), linear-gradient(180deg, rgba(2,6,23,0.55), rgba(2,6,23,0.96))",
           }}
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.18]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(148,163,184,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.35) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            maskImage: "radial-gradient(ellipse at 50% 0%, black 20%, transparent 72%)",
+            WebkitMaskImage: "radial-gradient(ellipse at 50% 0%, black 20%, transparent 72%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="founder-orb pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="founder-orb pointer-events-none absolute -right-16 top-24 h-80 w-80 rounded-full bg-violet-500/20 blur-3xl"
+          style={{ animationDelay: "-5s" }}
+        />
+        <div
+          aria-hidden="true"
+          className="founder-scanline pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-cyan-400/10 to-transparent"
+        />
+
         <div className="relative max-w-4xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#E3A3AE]">
-            BURGUNDY — The Founder Story
-          </p>
-          <p className="mt-3 text-sm text-[#C9AEB5]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMarkClicks((c) => Math.min(c + 1, 5))}
+              aria-label="GlyphLock glyph mark"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/5 text-base text-cyan-300 transition hover:border-cyan-300/70 hover:text-cyan-100 active:scale-95"
+            >
+              <span className={markUnlocked ? "animate-pulse" : ""}>{"\u25C8"}</span>
+            </button>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+              BURGUNDY — The Founder Story
+            </p>
+          </div>
+          <p className="mt-3 text-sm text-slate-400">
             Carlo René Earl — Founder of GlyphLock
           </p>
           <h1 className="mt-8 text-5xl font-black leading-[0.96] tracking-[-0.04em] text-white md:text-7xl lg:text-8xl">
             Carlo René Earl
             <br />
-            <span className="text-[#E7B7BE]">Founder of GlyphLock</span>
+            <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
+              Founder of GlyphLock
+            </span>
           </h1>
-          <p className="mt-8 max-w-3xl text-xl font-medium leading-8 text-[#F3E6E9] md:text-2xl md:leading-9">
+          <p className="mt-8 max-w-3xl text-xl font-medium leading-8 text-slate-100 md:text-2xl md:leading-9">
             BURGUNDY is the title I gave the book of my life. This is the short
             version of it: where I started, the family I come from, the water,
             the music, the work, the choices, and the road that led to GlyphLock.
           </p>
-          <p className="mt-8 max-w-3xl text-base leading-8 text-[#DCC5CB] md:text-lg">
+          <p className="mt-8 max-w-3xl text-base leading-8 text-slate-400 md:text-lg">
             The book is built from my own questions, corrections, recollections
             and records. No scene was invented for it. This page follows that
             same rule.
           </p>
+
+          {markUnlocked && (
+            <p className="mt-8 max-w-3xl animate-fade-in rounded-xl border border-cyan-400/30 bg-cyan-400/[0.06] px-5 py-4 text-sm font-semibold text-cyan-100">
+              Hidden layer: C Dash Lo is the name on the writing. Founder of GlyphLock is the title.
+            </p>
+          )}
+
           <nav aria-label="Founder story highlights" className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#beyond-nightlife" className="inline-flex min-h-12 items-center rounded-xl bg-[#9B2335] px-5 py-3 text-sm font-bold text-white hover:bg-[#B83348]">Why we build across industries</a>
-            <Link to="/DCE#shift" className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-[#F2C6CD] hover:underline">Try a shift <ArrowRight size={15}/></Link>
+            <a
+              href="#beyond-nightlife"
+              className="inline-flex min-h-12 items-center rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.35)] transition hover:from-cyan-300 hover:to-blue-400"
+            >
+              Why we build across industries
+            </a>
+            <Link
+              to="/DCE#shift"
+              className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-cyan-300 transition hover:text-cyan-100 hover:underline"
+            >
+              Try a shift <ArrowRight size={15} />
+            </Link>
           </nav>
         </div>
       </header>
@@ -367,10 +443,12 @@ export default function FounderStoryNarrative() {
             <p>
               Take the door register. A $30 cover paid by card changes sales. It leaves the cash drawer alone. A driver payout changes the cash in the drawer. It leaves cover sales alone. The quickest way to tell whether the software understands the business is to try both and count the cash.
             </p>
-            <div className="my-8 border-l-2 border-[#9B2335] bg-[#9B2335]/10 p-5 md:p-7">
-              <p className="text-sm font-semibold uppercase tracking-[.16em] text-[#F2C6CD]">Try the owner’s test</p>
+            <div className="my-8 border-l-2 border-cyan-400/70 bg-cyan-400/[0.06] p-5 md:p-7">
+              <p className="text-sm font-semibold uppercase tracking-[.16em] text-cyan-300">Try the owner’s test</p>
               <p className="mt-3 text-base leading-7 text-white">Ring a $30 card cover in the sample shift. Mark Route B paid. Door sales should rise by $30 and expected cash should fall by $30. Then open Review.</p>
-              <Link to="/DCE#shift" className="mt-4 inline-flex items-center gap-2 font-bold text-[#F2C6CD] hover:underline">Run the example <ArrowRight size={16}/></Link>
+              <Link to="/DCE#shift" className="mt-4 inline-flex items-center gap-2 font-bold text-cyan-300 transition hover:text-cyan-100 hover:underline">
+                Run the example <ArrowRight size={16} />
+              </Link>
             </div>
             <p>
               As C Dash Lo, I know what a bad handoff sounds like. A DJ cues the next track while the one on the floor is still playing. If a tab change cuts the sound, everybody notices. At the door, a lost agreement might take weeks to surface. Both jobs made me care about what survives the switch from one task to another.
@@ -381,9 +459,13 @@ export default function FounderStoryNarrative() {
             <p>
               That’s the work I want GlyphLock to keep doing across venue operations, commerce, interactive media, music and web development. AI helps us get to the first test faster. The person working the shift gets the final say on whether we solved their problem.
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold text-[#F2C6CD]">
-              <Link to="/About#industries" className="inline-flex min-h-11 items-center gap-2 hover:underline">Explore our work <ArrowRight size={16}/></Link>
-              <Link to="/Roadmap" className="inline-flex min-h-11 items-center gap-2 hover:underline">Follow the roadmap <ArrowRight size={16}/></Link>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold text-cyan-300">
+              <Link to="/About#industries" className="inline-flex min-h-11 items-center gap-2 transition hover:text-cyan-100 hover:underline">
+                Explore our work <ArrowRight size={16} />
+              </Link>
+              <Link to="/Roadmap" className="inline-flex min-h-11 items-center gap-2 transition hover:text-cyan-100 hover:underline">
+                Follow the roadmap <ArrowRight size={16} />
+              </Link>
             </div>
           </Section>
         </div>
@@ -391,7 +473,7 @@ export default function FounderStoryNarrative() {
         <Section eyebrow="The people" title="The team was built around the work.">
           <p>GlyphLock is founder-led, but it is not a one-person mythology.</p>
           <div className="grid gap-4 pt-2">
-            <div className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition duration-500 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-white/[0.06] hover:shadow-[0_0_40px_rgba(34,211,238,0.15)]">
               <h3 className="text-lg font-bold text-white">
                 Carlo René Earl — Founder of GlyphLock
               </h3>
@@ -404,7 +486,7 @@ export default function FounderStoryNarrative() {
                 of fragmented evidence.
               </p>
             </div>
-            <div className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition duration-500 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-white/[0.06] hover:shadow-[0_0_40px_rgba(34,211,238,0.15)]">
               <h3 className="text-lg font-bold text-white">
                 Collin Vanderginst — Chief Technology Officer
               </h3>
@@ -418,7 +500,7 @@ export default function FounderStoryNarrative() {
                 must function.
               </p>
             </div>
-            <div className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition duration-500 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-white/[0.06] hover:shadow-[0_0_40px_rgba(34,211,238,0.15)]">
               <h3 className="text-lg font-bold text-white">
                 Jacub Lough — Chief Security Officer and Chief Financial Officer
               </h3>
@@ -504,11 +586,11 @@ export default function FounderStoryNarrative() {
             {partnerPaths.map(({ icon: Icon, label, copy }) => (
               <div
                 key={label}
-                className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-5"
+                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition duration-500 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-white/[0.06] hover:shadow-[0_0_40px_rgba(34,211,238,0.15)]"
               >
-                <Icon className="h-5 w-5 text-[#E3A3AE]" />
+                <Icon className="h-5 w-5 text-cyan-300" />
                 <h3 className="mt-4 text-base font-bold text-white">{label}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#C9AEB5]">{copy}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{copy}</p>
               </div>
             ))}
           </div>
@@ -525,67 +607,73 @@ export default function FounderStoryNarrative() {
           </PullQuote>
         </Section>
 
-        <section className="border-t border-[#7E1D2E]/40 py-16 md:py-24">
-          <div className="max-w-4xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#E3A3AE]">
-              The next chapter
-            </p>
-            <h2 className="mt-5 text-4xl font-black tracking-tight text-white md:text-6xl">
-              The next chapter is scale.
-            </h2>
-            <div className="mt-8 max-w-3xl space-y-6 text-base leading-8 text-[#EADADF] md:text-lg md:leading-9">
-              <p>
-                For most of my life, I measured progress by what I could survive.
+        <FounderReveal>
+          <section className="border-t border-white/10 py-16 md:py-24">
+            <div className="max-w-4xl">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-cyan-300">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]"
+                />
+                The next chapter
               </p>
-              <p className="text-2xl font-black text-white">
-                Survival is not the standard anymore.
-              </p>
-              <p>
-                The standard is whether GlyphLock can make a venue safer to
-                operate, easier to reconcile, harder to dispute, and more
-                valuable over time. Whether NUPS can move from one live
-                environment to a repeatable deployment. Whether our integrations
-                can pass external validation. Whether our partners can earn
-                money because the system creates trust instead of merely
-                promising it.
-              </p>
-              <p>
-                I do not need the world to believe every future version of
-                GlyphLock today. I need the right people to look closely at what
-                has already been built, understand why this team could see it,
-                and help prove what comes next.
-              </p>
-              <p className="pt-4 text-2xl font-black leading-snug text-white md:text-3xl">
-                This is not a résumé.
-                <br />
-                It is the record of how experience became architecture.
-              </p>
-              <p>And this is the invitation to build the next chapter with us.</p>
-            </div>
+              <h2 className="mt-5 bg-gradient-to-br from-white via-white to-cyan-200 bg-clip-text text-4xl font-black tracking-tight text-transparent md:text-6xl">
+                The next chapter is scale.
+              </h2>
+              <div className="mt-8 max-w-3xl space-y-6 text-base leading-8 text-slate-300 md:text-lg md:leading-9">
+                <p>
+                  For most of my life, I measured progress by what I could survive.
+                </p>
+                <p className="text-2xl font-black text-white drop-shadow-[0_0_24px_rgba(34,211,238,0.25)]">
+                  Survival is not the standard anymore.
+                </p>
+                <p>
+                  The standard is whether GlyphLock can make a venue safer to
+                  operate, easier to reconcile, harder to dispute, and more
+                  valuable over time. Whether NUPS can move from one live
+                  environment to a repeatable deployment. Whether our integrations
+                  can pass external validation. Whether our partners can earn
+                  money because the system creates trust instead of merely
+                  promising it.
+                </p>
+                <p>
+                  I do not need the world to believe every future version of
+                  GlyphLock today. I need the right people to look closely at what
+                  has already been built, understand why this team could see it,
+                  and help prove what comes next.
+                </p>
+                <p className="pt-4 text-2xl font-black leading-snug text-white md:text-3xl">
+                  This is not a résumé.
+                  <br />
+                  It is the record of how experience became architecture.
+                </p>
+                <p>And this is the invitation to build the next chapter with us.</p>
+              </div>
 
-            <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                to="/NUPSReport"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#9B2335] px-6 py-3.5 font-bold text-white transition hover:bg-[#B83348]"
-              >
-                Review the NUPS evidence
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/partners"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#7E1D2E]/50 bg-white/[0.04] px-6 py-3.5 font-bold text-white transition hover:border-[#E3A3AE]/60 hover:bg-white/[0.08]"
-              >
-                Explore a founding partnership
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-bold text-[#F2C6CD] transition hover:bg-[#9B2335]/15"
-              >
-                Contact Carlo
-              </Link>
+              <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link
+                  to="/NUPSReport"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3.5 font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.35)] transition hover:from-cyan-300 hover:to-blue-400"
+                >
+                  Review the NUPS evidence
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/partners"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 font-bold text-white transition hover:border-cyan-400/50 hover:bg-white/[0.08]"
+                >
+                  Explore a founding partnership
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-bold text-cyan-300 transition hover:bg-cyan-400/10 hover:text-cyan-100"
+                >
+                  Contact Carlo
+                </Link>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </FounderReveal>
       </div>
     </article>
   );
