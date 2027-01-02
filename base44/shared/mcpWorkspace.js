@@ -7,6 +7,7 @@ import { newPage, issues, renderPage } from './mcpPage.js';
 import { buildForgeRequest, validateImageUrl } from './mcpForge.js';
 import { dceReport } from './mcpDce.js';
 import { renderLoop } from './mcpLoop.js';
+import { askOwnKeys } from './ownKeyBrain.js';
 
 function invalid() { throw new McpQrError(400,'INVALID_INPUT','Check required arguments and their limits in the tool definition.'); }
 function validate(schema,input) {
@@ -36,13 +37,16 @@ async function invoke(client,fn,args) {
 
 export const operations={
   async glyphBot({base44},{question,web=false}) {
-    const model=resolveModel('GENERAL',{webContext:web});
-    const response=await base44.integrations.Core.InvokeLLM({
-      prompt:['You are GlyphBot. Provide a concise, sourced answer. You cannot act on accounts or change records.',
-        sourcePrompt(retrieve(question)),'Question:',question].join('\n'),
-      model,add_context_from_internet:web,
-    });
-    const answer=typeof response==='string'?response:response?.text;
+    const prompt=['You are GlyphBot. Provide a concise, sourced answer. You cannot act on accounts or change records.',
+      sourcePrompt(retrieve(question)),'Question:',question].join('\n');
+    // GlyphLock's own AI keys first. Base44's built-in AI is the backup and needs integration credits.
+    const own=await askOwnKeys({prompt,web}).catch(()=>null);
+    let answer=own?.text, model='glyphbot-main';
+    if (!answer) {
+      model=resolveModel('GENERAL',{webContext:web});
+      const response=await base44.integrations.Core.InvokeLLM({prompt,model,add_context_from_internet:web});
+      answer=typeof response==='string'?response:response?.text;
+    }
     if (!answer?.trim()) throw new Error('No reply');
     return {answer:answer.slice(0,12000),model,web,references:references(question)};
   },
