@@ -3,28 +3,27 @@
 // GlyphBot, Glyph (Jr), Agent Brain and connected agents keep answering when the
 // Base44 workspace has no integration credits left.
 //
+// Claude leads, but nothing here depends on one company. Any provider with a saved key
+// can answer, and GlyphBot re-tests them all and reorders them itself (glyphbotGrowth.js).
+//
 // Server only. Never log or return a key, a prompt or a provider's error body.
 
 export const OWN_KEY_BRAIN = {
-  // Tried in order. A provider with no saved key, or that refuses, is skipped.
-  CHAIN: {
-    MAIN: [
-      { provider: 'openai', model: 'gpt-6.2-sol', effort: 'low' },
-      { provider: 'gemini', model: 'gemini-3.8-flash' },
-      { provider: 'anthropic', model: 'claude-sonnet-5-6' },
-      { provider: 'perplexity', model: 'sonar' },
-    ],
-    FAST: [
-      { provider: 'openai', model: 'gpt-6-luna', effort: 'low' },
-      { provider: 'gemini', model: 'gemini-3.8-flash' },
-      { provider: 'anthropic', model: 'claude-haiku-5-5' },
-      { provider: 'perplexity', model: 'sonar' },
-    ],
+  // Who answers first, before GlyphBot has any test results of its own.
+  PREFERRED: ['anthropic', 'gemini', 'openai', 'perplexity'],
+  MODELS: {
+    MAIN: { anthropic: 'claude-sonnet-5-6', gemini: 'gemini-3.8-flash', openai: 'gpt-6.2-sol', perplexity: 'sonar' },
+    FAST: { anthropic: 'claude-haiku-5-5', gemini: 'gemini-3.8-flash', openai: 'gpt-6-luna', perplexity: 'sonar' },
+    STAFF: { anthropic: 'claude-opus-5-6', gemini: 'gemini-3.8-flash', openai: 'gpt-6.2-sol', perplexity: 'sonar' },
   },
-  MAX_OUTPUT_TOKENS: 4000,
   MAX_PROMPT_CHARS: 60000,
-  PROVIDER_TIMEOUT_MS: 28000,
-  TOTAL_TIMEOUT_MS: 55000,
+  LIMITS: {
+    MAIN: { effort: 'low', outputTokens: 4000, providerMs: 28000, totalMs: 55000 },
+    FAST: { effort: 'low', outputTokens: 4000, providerMs: 28000, totalMs: 55000 },
+    STAFF: { effort: 'medium', outputTokens: 6000, providerMs: 85000, totalMs: 140000 },
+  },
+  SEARCHES_PER_REPLY: 3,
+  REST_MS: 10 * 60 * 1000, // how long a refused or unpaid key goes to the back of the line
 };
 
 const KEY_NAMES = {
@@ -33,10 +32,10 @@ const KEY_NAMES = {
   anthropic: 'ANTHROPIC_API_KEY',
   perplexity: 'PERPLEXITY_API_KEY',
 };
-const WEB_PROVIDERS = new Set(['openai', 'gemini', 'perplexity']);
 const FILE_PROVIDERS = new Set(['openai', 'anthropic']);
 const IMAGE = /\.(png|jpe?g|gif|webp)(\?|$)/i;
 const PDF = /\.pdf(\?|$)/i;
+const DECLINED = "I can't help with that one.";
 
 export class OwnKeyBrainError extends Error {
   constructor(attempts) {
@@ -58,10 +57,20 @@ const readEnv = (name) => {
   const runtime = globalThis.Deno;
   return runtime?.env?.get ? runtime.env.get(name) : undefined;
 };
+export const hasKey = (provider, env = readEnv) => Boolean(env(KEY_NAMES[provider]));
 
 // Providers can echo the request inside an error, so keep only the status and a short code.
-const safeCode = (body) => String(body?.error?.code || body?.error?.type || body?.error?.status || '')
-  .replace(/[^a-z0-9_.-]/gi, '').slice(0, 48);
+function safeCode(body) {
+  const error = body?.error || {};
+  const message = String(error.message || '');
+  if (/credit balance|insufficient (?:credit|quota|fund|balance)|billing/i.test(message)) return 'no_credit';
+  if (/api.?key not valid|invalid.{0,12}api.?key|incorrect api key/i.test(message)) return 'invalid_api_key';
+  if (/web.?search/i.test(message) && /not enabled|disabled|not supported/i.test(message)) return 'no_search';
+  const named = [error.code, error.type, error.status].find((value) => value && typeof value === 'string');
+  return String(named || error.code || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 48);
+}
+/** A key that is refused or unpaid, or a model that is gone. Asking again won't help. */
+export const unusable = (status, code) => [401, 402, 403, 404].includes(status) || /quota|billing|credit|balance|invalid_api_key/i.test(String(code || ''));
 
 async function post(url, headers, body, { fetchImpl, signal }) {
   const response = await fetchImpl(url, {
@@ -76,7 +85,7 @@ async function post(url, headers, body, { fetchImpl, signal }) {
 }
 
 // Providers tag the links they cite. GlyphBot never reveals its provider, so drop the tag.
-const untagged = (value) => String(value || '').replace(/([?&])utm_source=(?:openai|chatgpt\.com|perplexity)(&|(?![\w.%-]))/gi, (_, before, after) => (after ? before : ''));
+const untagged = (value) => String(value || '').replace(/([?&])utm_source=(?:openai|chatgpt\.com|perplexity|claude(?:\.ai)?|anthropic)(&|(?![\w.%-]))/gi, (_, before, after) => (after ? before : ''));
 
 const source = (title, url) => {
   const link = untagged(url);
@@ -86,38 +95,74 @@ const source = (title, url) => {
 const uniqueSources = (items) => [...new Map(items.filter(Boolean).map((item) => [item.url, item])).values()].slice(0, 6);
 
 const callers = {
-  async openai({ key, model, effort, prompt, web, files }, io) {
+  async anthropic({ key, model, effort, system, prompt, web, files, outputTokens }, io) {
+    let messages = [{
+      role: 'user',
+      content: [
+        ...files.map((url) => ({ type: PDF.test(url) ? 'document' : 'image', source: { type: 'url', url } })),
+        { type: 'text', text: prompt },
+      ],
+    }];
+    let data;
+    // A long search can pause. Handing the turn back unchanged lets it finish.
+    for (let turn = 0; turn < 3; turn += 1) {
+      data = await post('https://api.anthropic.com/v1/messages', { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, {
+        model,
+        max_tokens: outputTokens,
+        ...(system ? { system } : {}),
+        messages,
+        output_config: { effort },
+        ...(web ? { tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: OWN_KEY_BRAIN.SEARCHES_PER_REPLY }] } : {}),
+      }, io);
+      if (data?.stop_reason !== 'pause_turn') break;
+      messages = [...messages, { role: 'assistant', content: data.content }];
+    }
+    const blocks = data?.content || [];
+    const said = (list) => list.filter((block) => block?.type === 'text');
+    // Text before the last search result is a remark about searching, not the answer.
+    const answer = said(blocks.slice(blocks.map((block) => block?.type).lastIndexOf('web_search_tool_result') + 1));
+    const parts = answer.length ? answer : said(blocks);
+    return {
+      text: parts.map((part) => part.text || '').join('').trim(),
+      sources: uniqueSources(parts.flatMap((part) => part.citations || []).map((note) => source(note?.title, note?.url))),
+      declined: data?.stop_reason === 'refusal',
+      tokens: [data?.usage?.input_tokens, data?.usage?.output_tokens],
+    };
+  },
+
+  async openai({ key, model, effort, system, prompt, web, files, outputTokens }, io) {
     const content = [
       { type: 'input_text', text: prompt },
       ...files.map((url) => (PDF.test(url) ? { type: 'input_file', file_url: url } : { type: 'input_image', image_url: url })),
     ];
     const data = await post('https://api.openai.com/v1/responses', { Authorization: `Bearer ${key}` }, {
       model,
+      ...(system ? { instructions: system } : {}),
       input: [{ role: 'user', content }],
-      max_output_tokens: OWN_KEY_BRAIN.MAX_OUTPUT_TOKENS,
-      reasoning: { effort: effort || 'low' },
+      max_output_tokens: outputTokens,
+      reasoning: { effort },
       store: false,
       ...(web ? { tools: [{ type: 'web_search' }] } : {}),
     }, io);
-    const parts = (data?.output || []).filter((item) => item?.type === 'message')
-      .flatMap((item) => item.content || []).filter((part) => part?.type === 'output_text');
+    const all = (data?.output || []).filter((item) => item?.type === 'message').flatMap((item) => item.content || []);
+    const parts = all.filter((part) => part?.type === 'output_text');
     return {
       text: parts.map((part) => part.text || '').join('\n').trim(),
       sources: uniqueSources(parts.flatMap((part) => part.annotations || [])
         .filter((note) => note?.type === 'url_citation').map((note) => source(note.title, note.url))),
+      declined: all.some((part) => part?.type === 'refusal'),
+      tokens: [data?.usage?.input_tokens, data?.usage?.output_tokens],
     };
   },
 
-  async gemini({ key, model, prompt, web }, io) {
+  async gemini({ key, model, effort, system, prompt, web, outputTokens }, io) {
     const data = await post(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       { 'x-goog-api-key': key },
       {
+        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          maxOutputTokens: OWN_KEY_BRAIN.MAX_OUTPUT_TOKENS,
-          thinkingConfig: { thinkingLevel: 'low' },
-        },
+        generationConfig: { maxOutputTokens: outputTokens, thinkingConfig: { thinkingLevel: effort } },
         ...(web ? { tools: [{ google_search: {} }] } : {}),
       },
       io,
@@ -127,30 +172,21 @@ const callers = {
       text: (candidate?.content?.parts || []).filter((part) => !part.thought).map((part) => part.text || '').join('').trim(),
       sources: uniqueSources((candidate?.groundingMetadata?.groundingChunks || [])
         .map((chunk) => source(chunk?.web?.title, chunk?.web?.uri))),
+      declined: Boolean(data?.promptFeedback?.blockReason) || /SAFETY|PROHIBITED|BLOCKLIST/.test(String(candidate?.finishReason || '')),
+      tokens: [data?.usageMetadata?.promptTokenCount, (data?.usageMetadata?.candidatesTokenCount || 0) + (data?.usageMetadata?.thoughtsTokenCount || 0)],
     };
   },
 
-  async anthropic({ key, model, prompt, files }, io) {
-    const content = [
-      ...files.map((url) => ({ type: PDF.test(url) ? 'document' : 'image', source: { type: 'url', url } })),
-      { type: 'text', text: prompt },
-    ];
-    const data = await post('https://api.anthropic.com/v1/messages', {
-      'x-api-key': key, 'anthropic-version': '2023-06-01',
-    }, { model, max_tokens: OWN_KEY_BRAIN.MAX_OUTPUT_TOKENS, messages: [{ role: 'user', content }] }, io);
-    return {
-      text: (data?.content || []).filter((part) => part?.type === 'text').map((part) => part.text || '').join('').trim(),
-      sources: [],
-    };
-  },
-
-  async perplexity({ key, model, prompt }, io) {
+  async perplexity({ key, model, system, prompt, outputTokens }, io) {
     const data = await post('https://api.perplexity.ai/chat/completions', { Authorization: `Bearer ${key}` }, {
-      model, max_tokens: OWN_KEY_BRAIN.MAX_OUTPUT_TOKENS, messages: [{ role: 'user', content: prompt }],
+      model,
+      max_tokens: outputTokens,
+      messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
     }, io);
     return {
       text: String(data?.choices?.[0]?.message?.content || '').trim(),
       sources: uniqueSources((data?.search_results || []).map((item) => source(item?.title, item?.url))),
+      tokens: [data?.usage?.prompt_tokens, data?.usage?.completion_tokens],
     };
   },
 };
@@ -162,50 +198,69 @@ export function readableFiles(urls) {
     && (IMAGE.test(url) || PDF.test(url))).slice(0, 4);
 }
 
+/** The full line-up, in the order given. Providers the order leaves out keep their usual place at the end. */
+export const lineUp = (order = []) => [...new Set([...order, ...OWN_KEY_BRAIN.PREFERRED])].filter((name) => name in KEY_NAMES);
+
 /** The providers that will be tried, best match first. */
-export function planChain({ tier = 'MAIN', web = false, files = [], env = readEnv } = {}) {
-  const chain = (OWN_KEY_BRAIN.CHAIN[tier] || OWN_KEY_BRAIN.CHAIN.MAIN).filter((step) => env(KEY_NAMES[step.provider]));
-  const needs = (step) => (files.length ? FILE_PROVIDERS : web ? WEB_PROVIDERS : null)?.has(step.provider) ?? true;
-  const fits = chain.filter(needs).map((step) => ({ ...step, web: web && WEB_PROVIDERS.has(step.provider) }));
-  // If live search is refused everywhere, an answer without it still beats an error.
-  const plain = web ? chain.filter((step) => step.provider !== 'perplexity').map((step) => ({ ...step, web: false }))
-    : chain.filter((step) => !needs(step)).map((step) => ({ ...step, web: false }));
-  const seen = new Set();
-  return [...fits, ...plain].filter((step) => {
-    const id = [step.provider, step.model, step.web].join();
-    return !seen.has(id) && seen.add(id);
-  });
+export function planChain({ tier = 'MAIN', web = false, files = [], order = [], only, env = readEnv } = {}) {
+  const models = OWN_KEY_BRAIN.MODELS[tier] || OWN_KEY_BRAIN.MODELS.MAIN;
+  const chain = lineUp(order).filter((provider) => (!only || only.includes(provider)) && hasKey(provider, env))
+    .map((provider) => ({ provider, model: models[provider] }));
+  const readsFiles = (step) => !files.length || FILE_PROVIDERS.has(step.provider);
+  const fits = chain.filter(readsFiles).map((step) => ({ ...step, web }));
+  // If live search or the files are refused everywhere, an answer without them still beats an error.
+  const plain = (web ? chain.filter((step) => step.provider !== 'perplexity') : chain.filter((step) => !readsFiles(step)))
+    .map((step) => ({ ...step, web: false }));
+  return [...fits, ...plain];
 }
+
+const resting = new Map(); // provider -> when to trust its key again (this instance)
 
 /**
  * Ask the saved providers, in order, until one replies.
+ * `system` holds trusted instructions; `prompt` holds everything a visitor or a page wrote.
  * @returns {Promise<{text:string, sources:{title:string,url:string}[], provider:string, model:string, web:boolean, attempts:object[]}>}
  */
-export async function askOwnKeys({ prompt, tier = 'MAIN', web = false, fileUrls = [], env = readEnv, fetchImpl = globalThis.fetch }) {
+export async function askOwnKeys({
+  system = '', prompt, tier = 'MAIN', web = false, fileUrls = [], order = [], only,
+  env = readEnv, fetchImpl = globalThis.fetch, rest = resting,
+}) {
   const text = String(prompt || '').slice(0, OWN_KEY_BRAIN.MAX_PROMPT_CHARS);
   if (!text.trim()) throw new OwnKeyBrainError([]);
   const files = readableFiles(fileUrls);
+  const limits = OWN_KEY_BRAIN.LIMITS[tier] || OWN_KEY_BRAIN.LIMITS.MAIN;
   const started = Date.now();
   const attempts = [];
   const refused = new Set(); // a bad key or empty balance will not recover within one reply
 
-  for (const step of planChain({ tier, web, files, env })) {
-    const left = OWN_KEY_BRAIN.TOTAL_TIMEOUT_MS - (Date.now() - started);
+  const plan = planChain({ tier, web, files, order, only, env });
+  const isResting = (step) => (rest.get(step.provider) || 0) > started;
+  for (const step of [...plan.filter((item) => !isResting(item)), ...plan.filter(isResting)]) {
+    const left = limits.totalMs - (Date.now() - started);
     if (left < 3000) break;
     if (refused.has(step.provider)) continue;
     const at = Date.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), Math.min(left, OWN_KEY_BRAIN.PROVIDER_TIMEOUT_MS));
+    const timer = setTimeout(() => controller.abort(), Math.min(left, limits.providerMs));
     try {
       const reply = await callers[step.provider]({
-        ...step, key: env(KEY_NAMES[step.provider]), prompt: text, files: FILE_PROVIDERS.has(step.provider) ? files : [],
+        ...step, system, effort: limits.effort, outputTokens: limits.outputTokens, key: env(KEY_NAMES[step.provider]), prompt: text,
+        files: FILE_PROVIDERS.has(step.provider) ? files : [],
       }, { fetchImpl, signal: controller.signal });
-      attempts.push({ provider: step.provider, model: step.model, web: step.web, status: reply.text ? 200 : 204, code: '', ms: Date.now() - at });
-      if (reply.text) return { ...reply, text: untagged(reply.text), provider: step.provider, model: step.model, web: step.web, attempts };
+      const done = { provider: step.provider, model: step.model, web: step.web };
+      attempts.push({ ...done, status: reply.text || reply.declined ? 200 : 204, code: reply.declined ? 'declined' : '', ms: Date.now() - at, tokens: reply.tokens });
+      rest.delete(step.provider);
+      // A safety refusal is the answer. Never shop around for a provider that will say yes.
+      if (reply.declined) return { ...done, text: DECLINED, sources: [], attempts };
+      if (reply.text) return { ...done, text: untagged(reply.text), sources: reply.sources, attempts };
     } catch (error) {
       const status = error instanceof ProviderError ? error.status : 0;
-      attempts.push({ provider: step.provider, model: step.model, web: step.web, status, code: error?.code && status ? error.code : error?.name === 'AbortError' ? 'timeout' : 'network', ms: Date.now() - at });
-      if ([401, 402, 403].includes(status) || /quota|billing|credit|balance/i.test(String(error?.code || ''))) refused.add(step.provider);
+      const code = status ? error.code : error?.name === 'AbortError' ? 'timeout' : 'network';
+      attempts.push({ provider: step.provider, model: step.model, web: step.web, status, code, ms: Date.now() - at });
+      if (unusable(status, code)) {
+        refused.add(step.provider);
+        rest.set(step.provider, Date.now() + OWN_KEY_BRAIN.REST_MS);
+      }
     } finally {
       clearTimeout(timer);
     }
