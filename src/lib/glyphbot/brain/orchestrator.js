@@ -3,6 +3,9 @@
 // InvokeLLM calls in components. Model/token/stream settings resolve from
 // brainConfig (MDL-23). Product-domain law: zero NUPS imports (R-006A-3).
 //
+// Order: 1) functions/glyphbotBrain, which uses GlyphLock's own AI keys and no
+// Base44 integration credits, 2) Base44 InvokeLLM, 3) GlyphLock's published guides.
+//
 // STREAMING LIMITATION (A1, reported, not faked): Base44's Core.InvokeLLM
 // returns complete responses — no token streaming API exists. Approved
 // fallback implemented here: callers get an immediate call start (typing
@@ -11,7 +14,7 @@
 import { base44 } from '@/api/base44Client';
 import { BRAIN_CONFIG, resolveModel } from './brainConfig';
 import { buildSystemInstructions } from './personaRegistry';
-import { retrieveForMessages, sourcePrompt } from './retrieval';
+import { resolveSources, retrieveForMessages, sourcePrompt } from './retrieval';
 
 /**
  * A4 — in-session memory. Keep full history within the char budget;
@@ -65,31 +68,22 @@ export function streamReveal(fullText, onChunk) {
   });
 }
 
-/**
- * THE single GlyphBot brain entry point.
- *
- * @param {string}   personaId    persona registry id (e.g. 'GENERAL', 'glyphbot_jr')
- * @param {Array}    messages     conversation history [{role, content|text}] incl. latest user msg
- * @param {string}   extraContext optional surface-specific context (e.g. Jr site knowledge)
- * @param {boolean}  webContext   authenticated web lookup — routes to the web-capable tier
- * @param {Array}    fileUrls     uploaded attachment URLs passed to the model (§3)
- * @param {Function} onChunk      optional (partialText) => void for progressive reveal
- * @returns {Promise<{text, model, personaId, truncated, sourceIds}>}
- */
-export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraContext = '', webContext = false, fileUrls = [], onChunk = null }) {
-  const sourceIds = retrieveForMessages(messages);
-  const knowledge = sourcePrompt(sourceIds);
-  const system = buildSystemInstructions(personaId, knowledge);
-  const { transcript, truncated } = buildHistoryBlock(messages);
-  const model = resolveModel(personaId, { webContext });
+/** GlyphLock's own AI keys, on the server. Uses no Base44 integration credits. */
+async function askOwnBrain(body) {
+  const { data } = await base44.functions.invoke('glyphbotBrain', body);
+  if (!data?.text?.trim()) throw new Error('No reply was returned.');
+  return { text: data.text, model: data.model };
+}
 
+/** Backup: Base44's built-in AI. Needs integration credits. */
+async function askBase44({ personaId, system, extraContext, transcript, webContext, fileUrls }) {
+  const model = resolveModel(personaId, { webContext });
   const prompt = [
     system,
     extraContext ? `[SURFACE CONTEXT]\n${extraContext}\n[END SURFACE CONTEXT]` : '',
     `[CONVERSATION]\n${transcript}\n[END CONVERSATION]`,
     'Respond to the last user message as the Assistant. Output only your reply.',
   ].filter(Boolean).join('\n\n');
-
   const response = await base44.integrations.Core.InvokeLLM({
     prompt,
     model,
@@ -97,12 +91,54 @@ export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraC
     // §3 — attached files (image/PDF/text URLs) reach the model as input.
     file_urls: fileUrls && fileUrls.length > 0 ? fileUrls : undefined,
   });
-
   const text = typeof response === 'string' ? response : (response?.text || '');
-  if (!text.trim()) throw new Error('No reply was returned. Please retry.');
-  if (onChunk) await streamReveal(text, onChunk);
+  if (!text.trim()) throw new Error('No reply was returned.');
+  return { text, model };
+}
 
-  return { text, model, personaId, truncated, sourceIds };
+/** Last resort: answer from GlyphLock's published guides, so visitors never hit a dead end. */
+export function guideReply(sourceIds) {
+  const [guide] = resolveSources(sourceIds);
+  return guide
+    ? `I can't reach my full brain right now, so here is what the GlyphLock guide says:\n\n${guide.body}\n\nRead more: [${guide.title}](${guide.path})`
+    : "I can't reach my full brain right now. Try again in a few minutes, ask me about a GlyphLock tool, or reach the team at [Contact](/Contact).";
+}
+
+/**
+ * THE single GlyphBot brain entry point.
+ *
+ * @param {string}   personaId    persona registry id (e.g. 'GENERAL', 'glyphbot_jr')
+ * @param {Array}    messages     conversation history [{role, content|text}] incl. latest user msg
+ * @param {string}   extraContext optional surface-specific context (e.g. Jr site knowledge)
+ * @param {boolean}  webContext   live web lookup
+ * @param {Array}    fileUrls     uploaded attachment URLs passed to the model (§3)
+ * @param {Function} onChunk      optional (partialText) => void for progressive reveal
+ * @returns {Promise<{text, model, personaId, truncated, sourceIds}>}
+ */
+export async function askGlyphBot({ personaId = 'GENERAL', messages = [], extraContext = '', webContext = false, fileUrls = [], onChunk = null }) {
+  const sourceIds = retrieveForMessages(messages);
+  const { transcript, truncated } = buildHistoryBlock(messages);
+
+  let reply;
+  try {
+    reply = await askOwnBrain({
+      personaId, transcript, sourceIds, webContext: !!webContext,
+      extraContext: extraContext.slice(0, BRAIN_CONFIG.CONTEXT_CHAR_BUDGET),
+      fileUrls: fileUrls || [],
+    });
+  } catch (error) {
+    // A usage limit is an answer, not an outage: don't spend credits to get around it.
+    if (error?.response?.status === 429) {
+      reply = { text: error.response.data?.error || 'I need a short break. Ask me again in a minute.', model: 'limit' };
+    } else {
+      const system = buildSystemInstructions(personaId, sourcePrompt(sourceIds));
+      reply = await askBase44({ personaId, system, extraContext, transcript, webContext, fileUrls })
+        .catch(() => ({ text: guideReply(sourceIds), model: 'glyphlock-guides' }));
+    }
+  }
+
+  if (onChunk) await streamReveal(reply.text, onChunk);
+  return { text: reply.text, model: reply.model, personaId, truncated, sourceIds };
 }
 
 export default { askGlyphBot, streamReveal };

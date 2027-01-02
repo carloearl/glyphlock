@@ -216,8 +216,6 @@ export default function AgentBrainPanel() {
       return conv;
     } catch (error) {
       console.error('Failed to init agent:', error);
-      toast.error('Failed to initialize Agent Brain');
-      setMessages([]);
     }
   };
 
@@ -292,7 +290,6 @@ export default function AgentBrainPanel() {
     setSending(true);
     try {
       const activeConversation = conversation || await initConversation();
-      if (!activeConversation) return;
 
       const fileUrls = uploadedFiles.map(f => f.url);
     
@@ -310,7 +307,24 @@ export default function AgentBrainPanel() {
         ...(fileUrls.length > 0 && { file_urls: fileUrls })
       };
 
-      await base44.agents.addMessage(activeConversation, agentMessage);
+      try {
+        if (!activeConversation) throw new Error('Agent unavailable');
+        await base44.agents.addMessage(activeConversation, agentMessage);
+      } catch (agentError) {
+        // The Base44 agent needs integration credits. Answer with GlyphLock's own AI keys instead.
+        const { data } = await base44.functions.invoke('glyphbotBrain', {
+          personaId: 'agent_brain',
+          transcript: [...prevMessages, userMessage].slice(-12)
+            .map(m => (m.role === 'user' ? 'User: ' : 'Assistant: ') + splitAgentText(m.content || '').question).join('\n').slice(-24000),
+          extraContext: 'Current mode: ' + mode,
+          sourceIds: splitAgentText(agentMessage.content).ids,
+          webContext: mode === 'research',
+          fileUrls
+        });
+        if (!data?.text) throw agentError;
+        setMessages([...prevMessages, userMessage, { role: 'assistant', content: data.text }]);
+        toast.success('Answered without site tools. Scans and edits are paused until Base44 credits are back.');
+      }
     } catch (error) {
       console.error('Send error:', error);
       setInput(userInput);

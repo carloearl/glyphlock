@@ -497,12 +497,12 @@ export function splitAgentText(value) {
 // Product-domain law (R-006A-3): zero NUPS imports.
 
 export const BRAIN_CONFIG = {
-  // Model tiers per persona class. Main personas get the best available tier;
-  // Jr uses a faster tier (quality verified in AC-A3 quiz).
+  // Backup models only, for Base44's built-in AI when GlyphLock's own keys can't answer.
+  // The main brain's models are in base44/shared/ownKeyBrain.js.
   MODELS: {
-    DEFAULT: 'claude_sonnet_4_6',        // main GlyphBot personas — best tier
-    FAST: 'gemini_3_flash',              // GlyphBot Jr — fast tier
-    WEB: 'gemini_3_1_pro',               // only tier supporting internet context
+    DEFAULT: 'automatic',                // main GlyphBot personas
+    FAST: 'gemini_3_8_flash',            // GlyphBot Jr — fast tier
+    WEB: 'gemini_3_8_flash',             // supports live internet context
   },
 
   // Which tier each persona resolves to. Unlisted personas → DEFAULT.
@@ -514,6 +514,7 @@ export const BRAIN_CONFIG = {
   // oldest-first truncation with a running summary line.
   HISTORY_CHAR_BUDGET: 24000,
   SUMMARY_LINE_MAX_CHARS: 160,          // per dropped message in the summary
+  CONTEXT_CHAR_BUDGET: 15000,           // page or search context sent with a question
 
   // A1 streaming fallback — Base44 InvokeLLM returns complete responses
   // (no token streaming). Approved fallback: immediate typing indicator +
