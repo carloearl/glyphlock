@@ -5,8 +5,8 @@ import { sourcePrompt } from './mcpBrain.js';
 
 const LEARNING = `[LEARNING]
 If you cannot fully answer a question about GlyphLock, its products or this website from the references, notes or search results you have, say what you don't know. Then add one last line exactly like this:
-[[GAP: the missing question in general words]]
-Name the product or page in it. Leave out people, contact details, numbers and anything personal. Never mention or explain that line. Do not add it for other topics or for questions about someone's own account.`;
+[[GAP: What does the missing question ask?]]
+Write a full question in general words and name the product or page in it. Leave out people, contact details, numbers and anything personal. Never mention or explain that line. Do not add it for other topics or for questions about someone's own account.`;
 
 export function notesPrompt(lessons = []) {
   if (!lessons.length) return '';

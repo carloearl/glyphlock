@@ -2,7 +2,7 @@
 // Any GlyphBot page may start a session, because a session only does work that is already due,
 // once, and returns nothing. Everything else is for admins.
 import { askOwnKeys, hasKey as savedKey, OWN_KEY_BRAIN } from './ownKeyBrain.js';
-import { GROWTH, grow, openStore, words } from './glyphbotGrowth.js';
+import { GROWTH, grow, lastTest, openStore, words } from './glyphbotGrowth.js';
 import { isAdmin } from './glyphbotBrainHandler.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -46,7 +46,7 @@ const view = (book, hasKey) => ({
   version: book.version, paused: book.paused, lessons: [...book.lessons].reverse(), forOwner: book.forOwner,
   waiting: book.queue.length + book.drafts.length, lastStudy: book.lastStudy, maxNotes: GROWTH.MAX_NOTES,
   brains: (book.order.length ? book.order : OWN_KEY_BRAIN.PREFERRED).map((provider) => ({
-    ...book.brains.find((item) => item.provider === provider), provider, model: OWN_KEY_BRAIN.MODELS.MAIN[provider], key: hasKey(provider),
+    ...lastTest(book.brains, provider), provider, key: hasKey(provider),
   })),
 });
 

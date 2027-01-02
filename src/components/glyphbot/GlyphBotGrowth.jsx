@@ -8,10 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Pause, Play, Sparkles } from 'lucide-react';
 
-const BRAINS = { anthropic: 'Claude', openai: 'GPT', gemini: 'Gemini', perplexity: 'Perplexity' };
+const BRAINS = { anthropic: 'Claude', perplexity: 'Claude through Perplexity', openai: 'GPT', gemini: 'Gemini' };
 const TROUBLE = {
   no_credit: 'Out of credit', insufficient_quota: 'Out of credit', invalid_api_key: 'Key not accepted', authentication_error: 'Key not accepted',
-  permission_error: 'Key not allowed', timeout: 'Too slow to answer', network: 'Could not be reached',
+  permission_error: 'Key not allowed', request_rate_limit_exceeded: 'Too busy to answer', timeout: 'Too slow to answer', network: 'Could not be reached',
 };
 const QUIET = 'bg-transparent border-white/15 text-slate-200 hover:bg-white/10 hover:text-white min-h-[44px]';
 const day = (value) => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -20,7 +20,7 @@ const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
 function brainStatus(brain) {
   if (!brain.key) return 'No key saved';
   if (!brain.at) return 'Not tested yet';
-  if (!brain.ok) return TROUBLE[brain.code] || 'Did not answer';
+  if (!brain.ok) return TROUBLE[String(brain.code).split(':')[0]] || 'Did not answer';
   return `${brain.score} of ${brain.answered} right, ${(brain.ms / 1000).toFixed(1)} s each`;
 }
 
@@ -135,7 +135,7 @@ export default function GlyphBotGrowth() {
                   </li>
                 ))}
               </ol>
-              <p className="text-xs text-slate-400">GlyphBot gives each one the same 12-question test every week and moves weaker ones down. If one is out, the next one answers.</p>
+              <p className="text-xs text-slate-400">GlyphBot gives each one the same 12-question test every week and moves weaker ones down. If one is out, the next one answers. Added credit to an account? Press Study now and it gets tested again.</p>
             </section>
           </>
         )}
