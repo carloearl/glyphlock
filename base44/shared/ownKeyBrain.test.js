@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { askOwnKeys, planChain, readableFiles, OWN_KEY_BRAIN } from './ownKeyBrain.js';
 import { createBrainHandler, BRAIN_LIMITS, buildPrompt } from './glyphbotBrainHandler.js';
@@ -60,7 +61,7 @@ function setup({ user = null, rows = [], ask } = {}) {
   let clock = Date.parse('2027-01-02T08:00:00Z');
   const client = {
     auth: { me: async () => { if (!user) throw new Error('signed out'); return user; } },
-    asServiceRole: { entities: { GlyphBotActivityLog: { filter: async () => rows, create: async (row) => { saved.push(row); } } } },
+    asServiceRole: { entities: { ServiceUsage: { filter: async () => rows, create: async (row) => { saved.push(row); } } } },
   };
   const record = (...args) => logs.push(args.join(' '));
   const handler = createBrainHandler({
@@ -103,16 +104,21 @@ test('guests are capped per minute and per day, and the whole site is capped', a
   assert.equal((await h.send(question, '198.51.100.9')).status, 200, 'another visitor is not affected');
   h.tick(61000);
   assert.equal((await h.send(question)).status, 200);
-  const busy = setup({ rows: Array.from({ length: BRAIN_LIMITS.sitePerDay }, () => ({ query_meta: { caller: 'someone' } })) });
+  const busy = setup({ rows: Array.from({ length: BRAIN_LIMITS.sitePerDay }, () => ({ subject_key: 'brain:g:someone' })) });
   assert.equal((await busy.send(question)).status, 429);
   assert.equal(busy.asked.length, 0);
+  const unrelated = setup({ rows: Array.from({ length: BRAIN_LIMITS.sitePerDay }, () => ({ subject_key: 'anon:someone' })) });
+  assert.equal((await unrelated.send(question)).status, 200, 'rows from other features never use up the cap');
 });
 
 test('usage rows and logs hold no question, reply or address', async () => {
   const h = setup();
   await h.send(question);
   assert.equal(h.saved.length, 1);
-  assert.equal(h.saved[0].event_type, 'BRAIN_REPLY');
+  assert.equal(h.saved[0].service_name, 'GlyphBot');
+  assert.equal(h.saved[0].is_trial, true);
+  const allowed = Object.keys(JSON.parse(await readFile(new URL('../entities/ServiceUsage.jsonc', import.meta.url), 'utf8')).properties);
+  for (const field of Object.keys(h.saved[0])) assert.ok(allowed.includes(field), field);
   const everything = JSON.stringify(h.saved) + h.logs.join();
   for (const secret of ['private question', '203.0.113.7', '"Hi"']) assert.ok(!everything.includes(secret), secret);
 });
@@ -122,6 +128,12 @@ test('an outage returns a plain message with no provider detail', async () => {
   const response = await h.send(question);
   assert.equal(response.status, 503);
   assert.ok(!/openai|boom/.test(await response.text()));
+});
+
+test('the server personas are the site personas, word for word', async () => {
+  const site = await readFile(new URL('../../src/lib/glyphbot/brain/personaRegistry.js', import.meta.url), 'utf8');
+  const server = await readFile(new URL('./glyphbotPersonas.js', import.meta.url), 'utf8');
+  assert.equal(server.slice(server.indexOf('\n') + 1).trimEnd(), site.trimEnd());
 });
 
 test('every step in the chain names a model', () => {
