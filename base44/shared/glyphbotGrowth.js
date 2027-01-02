@@ -32,6 +32,7 @@ export const GROWTH = {
   TRYOUT_EVERY_MS: 7 * DAY,
   SESSION_MS: 60000, // a session stops starting new steps after this long
   OWNER_SESSION_MS: 90000, // when the owner presses the button
+  EXAM_MS: 45000, // an exam stops asking new questions after this long
   CLAIM_MS: 10 * MINUTE,
   TRIES_PER_DAY: 6, // for a step that keeps failing or being cut short
   SITE: 'https://glyphlock.io',
@@ -180,16 +181,17 @@ async function pool(items, size, work) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Ask each question the way a visitor would. A miss gets one retry, so one unlucky answer isn't held against it. */
-export async function sitExam({ ask, lessons = [], tier = 'FAST', only, order, questions = EXAM, atOnce = 3, now = Date.now(), pause = sleep }) {
+export async function sitExam({ ask, lessons = [], tier = 'FAST', only, order, questions = EXAM, atOnce = 3, now = Date.now, pause = sleep }) {
+  const until = now() + GROWTH.EXAM_MS;
   const times = [];
   let code = '';
-  let dead = false;
+  let stop = false;
   const one = async (question) => {
     let passed = null;
-    for (let attempt = 0; attempt < 2 && passed !== true && !dead; attempt += 1) {
+    for (let attempt = 0; attempt < 2 && passed !== true && !stop && now() < until; attempt += 1) {
       try {
         const reply = await ask({
-          ...buildPrompt({ personaId: 'GENERAL', transcript: `User: ${question.ask}`, sourceIds: retrieve(question.ask), lessons: lessonsFor(question.ask, lessons), learning: true, now }),
+          ...buildPrompt({ personaId: 'GENERAL', transcript: `User: ${question.ask}`, sourceIds: retrieve(question.ask), lessons: lessonsFor(question.ask, lessons), learning: true, now: now() }),
           tier, only, order,
         });
         passed = grade(question, takeGap(reply.text).text);
@@ -197,15 +199,15 @@ export async function sitExam({ ask, lessons = [], tier = 'FAST', only, order, q
       } catch (error) {
         const last = error?.attempts?.at(-1);
         code = last?.code || String(last?.status || 'no_key');
-        dead = !last || unusable(last.status, last.code);
-        if (attempt === 0 && !dead) await pause(3000);
+        stop = !last || last.code === 'timeout' || unusable(last.status, last.code);
+        if (attempt === 0 && !stop) await pause(3000);
       }
     }
     return { id: question.id, passed };
   };
-  // One question first: a dead key shouldn't cost a dozen failed calls.
+  // One question first: an AI that can't answer shouldn't cost a dozen failed calls.
   const results = [await one(questions[0])];
-  if (!dead) results.push(...await pool(questions.slice(1), atOnce, one));
+  if (results[0].passed !== null) results.push(...await pool(questions.slice(1), atOnce, one));
   const answered = results.filter((item) => item.passed !== null);
   return {
     score: answered.filter((item) => item.passed).length,
@@ -228,7 +230,7 @@ export function rankBrains(brains) {
 
 async function tryOut({ provider, store, ask, now, pause }) {
   const { lessons } = await store.load();
-  const exam = await sitExam({ ask, lessons, tier: 'MAIN', only: [provider], atOnce: 5, now: now(), pause });
+  const exam = await sitExam({ ask, lessons, tier: 'MAIN', only: [provider], atOnce: 5, now, pause });
   const brain = { provider, model: OWN_KEY_BRAIN.MODELS.MAIN[provider], ok: enough(exam), ...exam, at: new Date(now()).toISOString() };
   const did = { did: 'tryout', provider, result: brain.ok ? marks(exam) : exam.code || 'no answer' };
   const { order } = await store.change((book) => {
@@ -384,7 +386,7 @@ async function study({ store, ask, library, now }) {
 
 async function testDrafts({ store, ask, now, pause }) {
   const { drafts, lessons, order } = await store.load();
-  const sit = (notes, questions) => sitExam({ ask, lessons: notes, order, now: now(), pause, questions });
+  const sit = (notes, questions) => sitExam({ ask, lessons: notes, order, now, pause, questions });
   const withDrafts = [...lessons, ...drafts];
   const [before, after] = await Promise.all([sit(lessons), sit(withDrafts)]);
   if (!enough(before) || !enough(after)) return { did: 'test', why: 'no AI answered' }; // the drafts stay for next time
@@ -412,29 +414,38 @@ async function testDrafts({ store, ask, now, pause }) {
 
 const due = (last, every, time) => !last || time - Date.parse(last) >= every;
 
-/** The next thing worth doing, judged from the notebook alone. */
-export function nextStep(book, { hasKey = savedKey, time = Date.now(), studyNow = false } = {}) {
-  if (book.paused) return null;
+/** Everything worth doing now, in order, judged from the notebook alone. */
+export function stepsDue(book, { hasKey = savedKey, time = Date.now(), studyNow = false } = {}) {
+  if (book.paused) return [];
   const tested = (name) => book.brains.find((item) => item.provider === name)?.at;
-  const provider = lineUp().find((name) => hasKey(name) && due(tested(name), GROWTH.TRYOUT_EVERY_MS, time));
-  if (provider) return { name: `tryout:${provider}`, provider, lastDone: tested(provider), run: tryOut };
-  if (book.drafts.length) return { name: 'test', lastDone: book.lastStudy, run: testDrafts };
-  return studyNow || due(book.lastStudy, GROWTH.STUDY_EVERY_MS, time) ? { name: 'study', lastDone: book.lastStudy, run: study } : null;
+  return [
+    ...lineUp().filter((name) => hasKey(name) && due(tested(name), GROWTH.TRYOUT_EVERY_MS, time))
+      .map((provider) => ({ name: `tryout:${provider}`, provider, lastDone: tested(provider), run: tryOut })),
+    ...(book.drafts.length ? [{ name: 'test', lastDone: book.lastStudy, run: testDrafts }] : []),
+    ...(studyNow || due(book.lastStudy, GROWTH.STUDY_EVERY_MS, time) ? [{ name: 'study', lastDone: book.lastStudy, run: study }] : []),
+  ];
 }
 
 const somethingNew = async (store, book) => Boolean(book.queue.length || (await store.gaps(book.lastStudy)).length
   || (await store.notHelpful(book.lastStudy).catch(() => [])).length);
 
 /** Do whatever is due, one saved step at a time, so a session that is cut short loses very little. */
-export async function grow({ store, ask, library = readSite, hasKey, now = Date.now, pause = sleep, sessionMs = GROWTH.SESSION_MS, studyNow = false }) {
+export async function grow({ store, ask, library = readSite, hasKey, now = Date.now, pause = sleep, sessionMs = GROWTH.SESSION_MS, studyNow = false, report = () => {} }) {
   const started = now();
   const done = [];
   while (now() - started < sessionMs && done.length < 8) {
     const book = await store.load();
-    const step = nextStep(book, { hasKey, time: now(), studyNow: studyNow && !done.some((item) => item.did === 'study') });
-    if (!step || (step.run === study && !(await somethingNew(store, book))) || !(await store.claim(step.name, step.lastDone))) break;
+    let step = null;
+    // A step another session is on, or one that keeps failing, never holds up the rest.
+    for (const item of stepsDue(book, { hasKey, time: now(), studyNow: studyNow && !done.some(({ did }) => did === 'study') })) {
+      if (item.run === study && !(await somethingNew(store, book))) continue;
+      if (await store.claim(item.name, item.lastDone)) { step = item; break; }
+    }
+    if (!step) break;
     const at = now();
-    done.push({ ...await step.run({ provider: step.provider, store, ask, library, now, pause }), tookMs: now() - at });
+    const result = await step.run({ provider: step.provider, store, ask, library, now, pause }).catch((error) => ({ did: step.name, failed: error?.name || 'Error' }));
+    done.push({ ...result, tookMs: now() - at });
+    report(done.at(-1));
   }
   return done;
 }

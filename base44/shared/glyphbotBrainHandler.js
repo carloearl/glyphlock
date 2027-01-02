@@ -5,7 +5,7 @@ import { askOwnKeys, hasKey } from './ownKeyBrain.js';
 import { REGISTERED_PERSONA_IDS } from './glyphbotPersonas.js';
 import { resolveSources } from './mcpBrain.js';
 import { buildPrompt } from './glyphbotPrompt.js';
-import { emptyBook, lessonsFor, nextStep, openStore, takeGap } from './glyphbotGrowth.js';
+import { emptyBook, lessonsFor, openStore, stepsDue, takeGap } from './glyphbotGrowth.js';
 
 export const BRAIN_LIMITS = {
   guest: { perMinute: 8, perDay: 40 },
@@ -72,7 +72,7 @@ export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, 
   // Once a minute at most, tell the page that GlyphBot has something to study. The page then
   // starts functions/glyphbotLearn in the background, so the visitor never waits for it.
   function timeToGrow(book) {
-    if (now() - lastNudge < MINUTE || !nextStep(book, { hasKey: (provider) => hasKey(provider, env), time: now() })) return false;
+    if (now() - lastNudge < MINUTE || !stepsDue(book, { hasKey: (provider) => hasKey(provider, env), time: now() }).length) return false;
     lastNudge = now();
     return true;
   }

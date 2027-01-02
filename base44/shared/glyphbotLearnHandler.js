@@ -9,6 +9,8 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { 'C
 const clean = (value, max) => String(value || '').replace(/[[\]{}<>`|\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const sameText = (a, b) => a.toLowerCase() === String(b || '').toLowerCase();
 class Refused extends Error {}
+/** One log line per finished step: scores, counts and times, never a question or an answer. */
+const reporter = (log) => (step) => log.log('[glyphbotGrowth]', JSON.stringify(step));
 
 const actions = {
   status: ({ store }) => store.load(),
@@ -34,8 +36,7 @@ const actions = {
   }), { did: 'dismissed' }),
 
   async study({ store, ask, library, hasKey, now, pause, log }) {
-    const done = await grow({ store, ask, library, hasKey, now, pause, studyNow: true, sessionMs: GROWTH.OWNER_SESSION_MS });
-    log.log('[glyphbotGrowth] owner', JSON.stringify(done));
+    await grow({ store, ask, library, hasKey, now, pause, report: reporter(log), studyNow: true, sessionMs: GROWTH.OWNER_SESSION_MS });
     return store.load();
   },
 };
@@ -57,8 +58,7 @@ export function createLearnHandler({ createClientFromRequest, ask = askOwnKeys, 
     const store = openStore(client, { now });
     if (body?.action === 'session') {
       try {
-        const done = await grow({ store, ask, library, hasKey, now, pause });
-        if (done.length) log.log('[glyphbotGrowth]', JSON.stringify(done));
+        await grow({ store, ask, library, hasKey, now, pause, report: reporter(log) });
       } catch (error) {
         log.error('[glyphbotGrowth] stopped', error?.name || 'Error', JSON.stringify(error?.attempts || []));
       }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { cleanQuestion, EXAM, findNote, grade, GROWTH, grow, lessonsFor, nextStep, emptyBook, openStore, rankBrains, readSite, sentencesWith, takeGap } from './glyphbotGrowth.js';
+import { cleanQuestion, EXAM, findNote, grade, GROWTH, grow, lessonsFor, stepsDue, emptyBook, openStore, rankBrains, readSite, sentencesWith, takeGap } from './glyphbotGrowth.js';
 import { createLearnHandler } from './glyphbotLearnHandler.js';
 import { buildPrompt } from './glyphbotPrompt.js';
 import { publicSources } from './mcpBrain.js';
@@ -193,8 +193,8 @@ test('every AI with a key is tested, and the line-up follows the results', async
   assert.deepEqual(book.order, ['anthropic', 'openai', 'perplexity', 'gemini'], 'Claude keeps the lead when it is close; a dead key goes last');
   assert.equal(w.calls.filter((call) => call.provider === 'gemini').length, 1, 'a dead key costs one call');
   assert.equal(book.brains.find((item) => item.provider === 'gemini').code, 'no_credit');
-  assert.equal(nextStep(book, { hasKey: () => true, time: w.now() }).name, 'study');
-  assert.match(nextStep(book, { hasKey: () => true, time: w.now() + GROWTH.TRYOUT_EVERY_MS }).name, /^tryout:/);
+  assert.deepEqual(stepsDue(book, { hasKey: () => true, time: w.now() }).map((step) => step.name), ['study']);
+  assert.equal(stepsDue(book, { hasKey: () => true, time: w.now() + GROWTH.TRYOUT_EVERY_MS }).length, 5);
   const result = (provider, score) => ({ provider, ok: true, score, answered: 12 });
   assert.equal(rankBrains([result('anthropic', 8), result('openai', 12)])[0], 'gemini', 'an untested AI keeps its usual place');
   assert.equal(rankBrains([result('anthropic', 8), result('gemini', 9), result('openai', 12), result('perplexity', 7)]).join(), 'openai,gemini,anthropic,perplexity');
@@ -221,7 +221,23 @@ test('nothing runs when there is nothing new, or when the owner pauses it', asyn
   await w.store.addGap('What does NUPS stand for?');
   await w.store.change(() => ({ paused: true }), { did: 'paused' });
   assert.deepEqual(await w.run(), []);
-  assert.equal(nextStep({ ...emptyBook(), paused: true }, { hasKey: () => true }), null);
+  assert.deepEqual(stepsDue({ ...emptyBook(), paused: true }, { hasKey: () => true }), []);
+});
+
+test('an AI that hangs, or a step that is stuck, never holds up the rest', async () => {
+  const w = world();
+  const slow = [];
+  const ask = async (input) => {
+    if (input.only?.[0] !== 'gemini') return w.settings.ask(input);
+    slow.push(input); w.skip(28000);
+    throw Object.assign(new Error('x'), { attempts: [{ provider: 'gemini', status: 0, code: 'timeout' }] });
+  };
+  await w.store.claim('tryout:anthropic', null);
+  await w.store.addGap('What does NUPS stand for?');
+  const done = await w.run({ ask });
+  assert.equal(slow.length, 1, 'one question is enough to know it hangs');
+  assert.deepEqual(done.map((step) => step.provider || step.did), ['gemini', 'openai', 'perplexity', 'study', 'test']);
+  assert.equal((await w.store.load()).lessons.length, 1);
 });
 
 test('it reads the live pages closest to the question and skips claims pages', async () => {
