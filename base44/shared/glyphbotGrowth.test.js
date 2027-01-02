@@ -276,6 +276,41 @@ test('it reads the saved public pages, newest version first, and skips claims pa
   assert.ok(offline.length >= publicSources.length, 'the built-in guides are always there');
 });
 
+test('new page text answers a question that was waiting for the owner', async () => {
+  const w = world({ find: { passage: 'DJ Pro Mixer page', words: 'Crossfader, channel levels and EQ', key: 'crossfader' } });
+  const question = 'Does the DJ Pro Mixer have a crossfader?';
+  const looks = () => w.calls.filter((call) => call.system.startsWith('You look things up')).length;
+  let sure = false;
+  const ask = async (input) => {
+    if (!input.prompt.includes(`User: ${question}`)) return w.settings.ask(input);
+    return { text: sure && input.system.includes('Crossfader, channel levels') ? 'Yes, it has a crossfader.' : `I can't confirm a crossfader. [[GAP: ${question}]]`, provider: 'openai' };
+  };
+  const session = async () => { w.skip(2 * HOUR); await w.run({ ask }); return w.store.load(); };
+  const save = () => w.notes.create({ name: 'glyphbot-page', moduleType: 'page', targetPath: '/GlyphBotMixer', content: 'DJ Pro Mixer\nCrossfader, channel levels and EQ in one clear center console.', version: 1, active: true, deployedAt: new Date(w.now()).toISOString(), deployedBy: 'test' });
+  await tested(w);
+  await w.store.change(() => ({ forOwner: [{ q: 'What does NUPS cost?', asked: 2, why: 'Only you can confirm this.', since: new Date(START).toISOString() }] }), { did: 'setup' });
+  await w.store.addGap(question);
+  assert.equal((await session()).forOwner.length, 2);
+  await w.store.addGap(question);
+  assert.equal((await session()).forOwner.find((item) => item.q === question).asked, 2);
+  assert.equal(looks(), 1, 'asking again is counted, not looked up again');
+  await save();
+  const failed = await session();
+  assert.equal(looks(), 2, 'new page text is worth another look');
+  assert.match(w.calls.find((call) => call.system.startsWith('You check answers')).prompt, /from the DJ Pro Mixer page/);
+  assert.deepEqual(failed.lessons, [], 'repeating the word while still unsure is not an answer');
+  assert.match(failed.forOwner.find((item) => item.q === question).why, /failed the test/);
+  await session();
+  assert.equal(looks(), 2, 'one look for each new version of a page');
+  sure = true;
+  await save();
+  const book = await session();
+  assert.deepEqual(book.lessons.map((note) => [note.q, note.path]), [[question, '/GlyphBotMixer']]);
+  assert.deepEqual(book.forOwner.map((item) => item.q), ['What does NUPS cost?'], 'prices still wait for the owner');
+  const { system } = buildPrompt({ personaId: 'GENERAL', transcript: `User: ${question}`, lessons: lessonsFor(question, book.lessons) });
+  assert.match(system, /- DJ Pro Mixer: Crossfader, channel levels and EQ in one clear center console\. \(\[source\]\(\/GlyphBotMixer\)\)/);
+});
+
 test('any page may start a session, but it only does what is due and says nothing about it', async () => {
   const w = world();
   await tested(w);

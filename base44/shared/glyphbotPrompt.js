@@ -14,7 +14,7 @@ export function notesPrompt(lessons = []) {
     '[LEARNED NOTES]',
     "Facts from GlyphLock's own site or its owner. Rely on them like the references, and link the page when one is given.",
     // A studied note is the site's own sentence. Its question came from a visitor, so it never goes in here.
-    ...lessons.map((note) => (note.by === 'owner' ? `- ${note.q} ${note.a}` : `- ${note.a} ([source](${note.path}))`)),
+    ...lessons.map((note) => (note.by === 'owner' ? `- ${note.q} ${note.a}` : `- ${note.title ? `${note.title}: ` : ''}${note.a} ([source](${note.path}))`)),
     '[END LEARNED NOTES]',
   ].join('\n');
 }

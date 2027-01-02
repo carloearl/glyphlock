@@ -95,7 +95,7 @@ const CLAIM = 'glyphbot-claim';
 const PAGE = 'glyphbot-page';
 export const emptyBook = () => ({
   version: 0,
-  lessons: [], // in use: { id, q, a, path, key, by, checkedBy, at }
+  lessons: [], // in use: { id, q, a, path, title, key, by, checkedBy, at }
   drafts: [], // written, not tested yet
   queue: [], // questions for the next study
   forOwner: [], // questions only the owner can answer: { q, asked, why, since }
@@ -130,10 +130,10 @@ export function openStore(client, { now = Date.now } = {}) {
     },
     addGap: (question) => add(GAP, question),
     gaps: (since) => table().filter({ name: GAP, ...(since ? { deployedAt: { $gt: since } } : {}) }, '-deployedAt', 200),
-    /** The text of GlyphLock's public pages. The site sends its text only to real browsers, so it is saved here. The newest row for a page wins. */
+    /** The text of GlyphLock's public pages, title first. The site sends its text only to real browsers, so it is saved here. The newest row for a page wins. */
     async pages() {
       const rows = await table().filter({ name: PAGE, active: true }, '-deployedAt', 100);
-      return [...new Map(rows.reverse().map((row) => [row.targetPath, { path: row.targetPath, text: row.content }])).values()];
+      return [...new Map(rows.reverse().map((row) => [row.targetPath, { path: row.targetPath, text: row.content, at: row.deployedAt }])).values()];
     },
     // GlyphBot's own replies that visitors marked "Not helpful". The visitor's words are never stored there.
     notHelpful: (since) => client.asServiceRole.entities.BotFeedback.filter({ product: 'glyphbot', app_env: 'production', rating: 'down', ...(since ? { created_at: { $gt: since } } : {}) }, '-created_at', 10),
@@ -200,7 +200,7 @@ export async function sitExam({ ask, lessons = [], tier = 'FAST', only, order, q
           ...buildPrompt({ personaId: 'GENERAL', transcript: `User: ${question.ask}`, sourceIds: retrieve(question.ask), lessons: lessonsFor(question.ask, lessons), learning: true, now: now() }),
           tier, only, order,
         });
-        passed = grade(question, takeGap(reply.text).text);
+        passed = grade(question, takeGap(reply.text).text) && !(question.settles && reply.text.includes('[[GAP'));
         times.push(reply.attempts?.at(-1)?.ms || 0);
       } catch (error) {
         const last = error?.attempts?.at(-1);
@@ -274,7 +274,11 @@ export async function readSite({ pages = [], fetchImpl = globalThis.fetch, site 
     const path = /^DCE\b/.test(title) ? '/DCE' : /^NUPS\b/.test(title) ? '/NUPSLanding' : '/About';
     for (const text of chunks(tidy(section.replace(/^#+ /gm, '')))) library.push({ path, text });
   }
-  for (const page of pages) if (!SKIP_PAGES.test(page.path)) for (const text of chunks(tidy(page.text))) library.push({ path: page.path, text });
+  for (const page of pages) {
+    if (SKIP_PAGES.test(page.path)) continue;
+    const [title, ...lines] = tidy(page.text).split('\n');
+    for (const text of chunks(lines.join('\n'))) library.push({ path: page.path, title, text });
+  }
   const seen = new Set();
   return library.filter((item) => { const key = fold(item.text); return !seen.has(key) && seen.add(key); });
 }
@@ -311,7 +315,7 @@ const readJson = (text) => { try { return JSON.parse(String(text || '').match(/\
 export async function findNote({ question, library, ask, order }) {
   if (OWNER_ONLY.test(question)) return { why: 'Only you can confirm this.' };
   const passages = passagesFor(question, library);
-  const list = passages.map((item, index) => `[${index + 1}] ${item.text}`).join('\n\n');
+  const list = passages.map((item, index) => `[${index + 1}] ${item.title ? `(${item.title} page)\n` : ''}${item.text}`).join('\n\n');
   const draft = await ask({ system: FIND_ANSWER, prompt: `PASSAGES\n${list}\n\nQUESTION\n${question}`, tier: 'MAIN', order });
   const found = readJson(draft.text);
   const passage = passages[Number(found?.passage) - 1];
@@ -324,9 +328,9 @@ export async function findNote({ question, library, ask, order }) {
   // A different AI has to agree, when there is one.
   const family = (name) => OWN_KEY_BRAIN.FAMILY[name];
   const others = lineUp(order).filter((name) => family(name) !== family(draft.provider));
-  const check = await ask({ system: CHECK_ANSWER, prompt: `QUESTION\n${question}\n\nTEXT\n${a}`, tier: 'FAST', order: [...others, ...lineUp(order)] });
+  const check = await ask({ system: CHECK_ANSWER, prompt: `QUESTION\n${question}\n\nTEXT${passage.title ? ` (from the ${passage.title} page)` : ''}\n${a}`, tier: 'FAST', order: [...others, ...lineUp(order)] });
   if (!/^\W*yes\b/i.test(check.text)) return { why: "I found something close, but it doesn't fully answer this." };
-  return { note: { q: question, a: a.replace(/\n/g, ' '), path: passage.path, key, by: draft.provider, checkedBy: check.provider } };
+  return { note: { q: question, a: a.replace(/\n/g, ' '), path: passage.path, ...(passage.title ? { title: passage.title } : {}), key, by: draft.provider, checkedBy: check.provider } };
 }
 
 /** Add questions to a list, counting repeats of the same one. Most asked first. */
@@ -343,23 +347,31 @@ const FROM_RATINGS = `Each REPLY below is from GlyphBot, GlyphLock's website ass
 For each reply about GlyphLock, its products or its website, write the question it failed to answer, in general words, naming the product. Leave out people, contact details, numbers and anything personal.
 One question per line, no numbering. If none are about GlyphLock, reply NONE.`;
 
+/** Questions that were left for the owner, if pages saved since then might answer them. */
+function worthAnotherLook(book, pages) {
+  const newest = pages.map((page) => page.at).sort().at(-1) || '';
+  return book.forOwner.filter((item) => (item.since || '') < newest && !OWNER_ONLY.test(item.q));
+}
+
 async function study({ store, ask, library, now }) {
   const book = await store.load();
   const startedAt = new Date(now()).toISOString();
+  const pages = await store.pages().catch(() => []);
+  const again = worthAnotherLook(book, pages);
   const [gaps, rated] = await Promise.all([store.gaps(book.lastStudy), store.notHelpful(book.lastStudy).catch(() => [])]);
   const replies = rated.map((row) => String(row?.response_preview || '').trim()).filter(Boolean);
   const fromRatings = !replies.length ? [] : await ask({ system: FROM_RATINGS, prompt: replies.map((text) => `REPLY\n${text}`).join('\n\n'), tier: 'FAST', order: book.order })
     .then((reply) => reply.text.split('\n').slice(0, 10)).catch(() => []);
   const flagged = [...gaps.map((row) => row.content), ...fromRatings].map(cleanQuestion).filter(Boolean).map((q) => ({ q, asked: 1 }));
   const settled = [...book.lessons.map((note) => note.q), ...book.drafts.map((note) => note.q), ...book.dismissed];
-  const open = tally(book.queue, flagged).filter((item) => !settled.some((q) => same(q, item.q)));
-  const isWaiting = (item) => book.forOwner.some((other) => same(other.q, item.q));
+  const open = tally(book.queue, [...again.map(({ q, asked }) => ({ q, asked })), ...flagged]).filter((item) => !settled.some((q) => same(q, item.q)));
+  const isWaiting = (item) => book.forOwner.some((other) => !again.includes(other) && same(other.q, item.q));
   const fresh = open.filter((item) => !isWaiting(item));
   const today = fresh.slice(0, GROWTH.NOTES_PER_STUDY);
   const later = fresh.slice(GROWTH.NOTES_PER_STUDY);
   const forOwner = open.filter(isWaiting);
   const drafts = [];
-  const site = today.length ? await library({ pages: await store.pages().catch(() => []) }) : [];
+  const site = today.length ? await library({ pages }) : [];
   await pool(today, GROWTH.NOTES_PER_STUDY, async (item) => {
     try {
       const { note, why } = await findNote({ question: item.q, library: site, ask, order: book.order });
@@ -369,7 +381,7 @@ async function study({ store, ask, library, now }) {
   const did = { did: 'study', found: drafts.length, forYou: forOwner.length };
   await store.change((latest) => ({
     drafts: [...latest.drafts, ...drafts],
-    forOwner: tally(latest.forOwner, forOwner).slice(0, GROWTH.MAX_WAITING),
+    forOwner: tally(latest.forOwner.filter((item) => !again.some((other) => other.q === item.q)), forOwner).slice(0, GROWTH.MAX_WAITING),
     queue: later.slice(0, GROWTH.MAX_WAITING),
     lastStudy: startedAt,
   }), did);
@@ -386,7 +398,7 @@ async function testDrafts({ store, ask, now, pause }) {
   if (!enough(before) || !enough(after)) return { did: 'test', why: 'no AI answered' }; // the drafts stay for next time
   const held = rate(after) >= rate(before);
   // Each note also has to fix the question it was written for.
-  const fixes = async (note) => (await sit(withDrafts, [{ id: 'own', ask: note.q, must: { test: (text) => fold(text).includes(fold(note.key)) } }])).score === 1;
+  const fixes = async (note) => (await sit(withDrafts, [{ id: 'own', ask: note.q, settles: true, must: { test: (text) => fold(text).includes(fold(note.key)) } }])).score === 1;
   const passed = held ? await pool(drafts, GROWTH.NOTES_PER_STUDY, fixes) : [];
   const at = new Date(now()).toISOString();
   const kept = drafts.filter((_, index) => passed[index]);
@@ -422,7 +434,8 @@ export function stepsDue(book, { hasKey = savedKey, time = Date.now(), studyNow 
 }
 
 const somethingNew = async (store, book) => Boolean(book.queue.length || (await store.gaps(book.lastStudy)).length
-  || (await store.notHelpful(book.lastStudy).catch(() => [])).length);
+  || (await store.notHelpful(book.lastStudy).catch(() => [])).length
+  || (book.forOwner.length && worthAnotherLook(book, await store.pages().catch(() => [])).length));
 
 /** Do whatever is due, one saved step at a time, so a session that is cut short loses very little. */
 export async function grow({ store, ask, library = readSite, hasKey, now = Date.now, pause = sleep, sessionMs = GROWTH.SESSION_MS, studyNow = false, report = () => {} }) {
