@@ -75,7 +75,8 @@ test('Claude through Perplexity: source marks become links once, and files and s
   assert.equal(result.text, 'It opened in May. ([example.org](https://www.example.org/a)) It grew. See.');
   assert.equal(result.model, 'anthropic/claude-sonnet-5-6');
   assert.equal(sent.models[0], 'anthropic/claude-sonnet-5-6');
-  assert.ok(sent.max_output_tokens && sent.max_steps > 1 && sent.tools[0].type === 'web_search');
+  assert.ok(sent.max_output_tokens && sent.max_steps > 1);
+  assert.deepEqual(sent.tools, [{ type: 'web_search', ...OWN_KEY_BRAIN.PERPLEXITY_SEARCH }]);
   assert.equal(sent.input[0].content[1].file_url, 'https://a.co/x.pdf');
   await assert.rejects(askOwnKeys({ prompt: 'x', env: env({ PERPLEXITY_API_KEY: 'k' }), rest: new Map(), fetchImpl: async () => reply({ status: 'failed', error: { code: 'server_error' }, output: [] }) }), { name: 'OwnKeyBrainError' });
 });
