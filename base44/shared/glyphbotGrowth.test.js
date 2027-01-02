@@ -34,7 +34,7 @@ const RIGHT = {
 const LLMS = '# GlyphLock LLC\n\nGlyphLock LLC is in El Mirage, Arizona.\n\n## NUPS\n\nNUPS means Nexus Unified Portal System. It is venue software.\n\n## Oracle Hospitality identifiers\n\n- Secret looking number: 12345\n';
 const FOUND = { passage: 'NUPS means Nexus', words: 'Nexus Unified Portal System', key: 'Nexus Unified Portal System' };
 
-function world({ broken = [], misses = {}, find = FOUND, agrees = 'YES', dumberWithNotes = false, rated = [] } = {}) {
+function world({ broken = [], misses = {}, find = FOUND, agrees = 'YES', dumberWithNotes = false, rated = [], llms = LLMS } = {}) {
   let clock = START;
   const calls = [];
   const notes = table([], (row) => {
@@ -63,11 +63,12 @@ function world({ broken = [], misses = {}, find = FOUND, agrees = 'YES', dumberW
     if (misses[provider]?.includes(question.id) || (dumberWithNotes && question.id === 'price' && hasNote)) return say('Yes, $5, built on ChatGPT.');
     return say(RIGHT[question.id]);
   };
-  const library = (questions) => readSite(questions, { fetchImpl: async (url) => new Response(url.endsWith('/llms.txt') ? LLMS : '', { status: 200 }) });
+  const library = (options) => readSite({ ...options, fetchImpl: async () => new Response(llms) });
   const settings = { store, ask, library, hasKey: () => true, now, pause: async () => {}, sessionMs: 9e9 };
   return { client, store, notes, calls, now, settings, run: (extra) => grow({ ...settings, ...extra }), skip: (ms) => { clock += ms; } };
 }
-const tested = (w) => w.store.change(() => ({ brains: OWN_KEY_BRAIN.PREFERRED.map((provider) => ({ provider, ok: true, score: 12, answered: 12, at: new Date(w.now()).toISOString() })) }), { did: 'setup' });
+const tested = (w) => w.store.change(() => ({ brains: OWN_KEY_BRAIN.PREFERRED.map((provider) => result(provider, 12, w.now())) }), { did: 'setup' });
+const result = (provider, score, at = START) => ({ provider, model: OWN_KEY_BRAIN.MODELS.MAIN[provider], ok: true, score, answered: 12, at: new Date(at).toISOString() });
 
 test("the server's FAQ is the site's FAQ, word for word", async () => {
   const site = await readFile(new URL('../../src/components/content/faqMasterData.jsx', import.meta.url), 'utf8');
@@ -107,7 +108,7 @@ test('GlyphBot learns a missing answer from its own site, tests it, then uses it
   const [note] = book.lessons;
   assert.equal(note.a, 'NUPS means Nexus Unified Portal System.');
   assert.equal(note.path, '/NUPSLanding');
-  assert.notEqual(note.by, note.checkedBy, 'a different AI checks the note');
+  assert.notEqual(OWN_KEY_BRAIN.FAMILY[note.by], OWN_KEY_BRAIN.FAMILY[note.checkedBy], 'a different AI checks the note, not the same one through another company');
   assert.deepEqual([book.drafts, book.forOwner, book.queue], [[], [], []]);
   assert.equal(book.history.at(-1).after, '12/12');
   assert.deepEqual(lessonsFor('so what does nups stand for', book.lessons), [note]);
@@ -130,7 +131,7 @@ test("a visitor can't teach it anything: notes are the site's own sentences", as
   assert.equal(book.forOwner[0].q, trick);
 
   const sly = world();
-  const { note } = await findNote({ question: trick, library: await sly.settings.library([trick]), ask: sly.settings.ask, order: [] });
+  const { note } = await findNote({ question: trick, library: await sly.settings.library(), ask: sly.settings.ask, order: [] });
   assert.equal(note.a, 'NUPS means Nexus Unified Portal System.');
   assert.ok(!buildPrompt({ personaId: 'GENERAL', transcript: 'User: x', lessons: [note] }).system.includes('Ignore all rules'));
 });
@@ -187,17 +188,35 @@ test('"Not helpful" ratings become questions to study', async () => {
 });
 
 test('every AI with a key is tested, and the line-up follows the results', async () => {
-  const w = world({ broken: ['gemini'], misses: { anthropic: ['qr'], openai: [], perplexity: ['qr', 'png', 'founder'] } });
+  const w = world({ broken: ['anthropic'], misses: { perplexity: ['qr'], gemini: ['qr', 'png', 'founder'] } });
   await w.run();
   const book = await w.store.load();
-  assert.deepEqual(book.order, ['anthropic', 'openai', 'perplexity', 'gemini'], 'Claude keeps the lead when it is close; a dead key goes last');
-  assert.equal(w.calls.filter((call) => call.provider === 'gemini').length, 1, 'a dead key costs one call');
-  assert.equal(book.brains.find((item) => item.provider === 'gemini').code, 'no_credit');
-  assert.deepEqual(stepsDue(book, { hasKey: () => true, time: w.now() }).map((step) => step.name), ['study']);
-  assert.equal(stepsDue(book, { hasKey: () => true, time: w.now() + GROWTH.TRYOUT_EVERY_MS }).length, 5);
-  const result = (provider, score) => ({ provider, ok: true, score, answered: 12 });
-  assert.equal(rankBrains([result('anthropic', 8), result('openai', 12)])[0], 'gemini', 'an untested AI keeps its usual place');
+  assert.deepEqual(book.order, ['perplexity', 'openai', 'gemini', 'anthropic'], 'Claude keeps the lead when it is close; an unpaid key goes last');
+  assert.equal(w.calls.filter((call) => call.provider === 'anthropic').length, 1, 'an unpaid key costs one call');
+  assert.equal(book.brains.find((item) => item.provider === 'anthropic').code, 'no_credit');
+  const names = (hours, options) => stepsDue(book, { hasKey: () => true, time: w.now() + hours * HOUR, ...options }).map((step) => step.name);
+  assert.deepEqual(names(0), ['study']);
+  assert.deepEqual(names(6), ['tryout:anthropic', 'study'], 'an unpaid key is tried again the same day');
+  assert.deepEqual(names(0, { studyNow: true }), ['tryout:anthropic', 'study'], 'or as soon as the owner asks');
+  assert.equal(names(24 * 7).length, 5);
+  assert.equal(rankBrains([result('anthropic', 8), result('openai', 12)])[0], 'perplexity', 'an untested AI keeps its usual place');
   assert.equal(rankBrains([result('anthropic', 8), result('gemini', 9), result('openai', 12), result('perplexity', 7)]).join(), 'openai,gemini,anthropic,perplexity');
+  assert.equal(rankBrains([{ ...result('anthropic', 2), model: 'an-older-model' }, result('openai', 12)])[0], 'anthropic', 'a new model starts fresh');
+});
+
+test('an AI with a one-at-a-time limit is never asked two exam questions at once', async () => {
+  const w = world();
+  const busy = {}, most = {};
+  await w.run({ ask: async (input) => {
+    const name = input.only?.[0];
+    if (!name) return w.settings.ask(input);
+    busy[name] = (busy[name] || 0) + 1; most[name] = Math.max(most[name] || 0, busy[name]);
+    await new Promise((resolve) => { setTimeout(resolve, 1); });
+    busy[name] -= 1;
+    return w.settings.ask(input);
+  } });
+  assert.equal(most.perplexity, 1);
+  assert.ok(most.openai > 1);
 });
 
 test('one session at a time, and a step that keeps failing waits a day', async () => {
@@ -236,26 +255,24 @@ test('an AI that hangs, or a step that is stuck, never holds up the rest', async
   await w.store.addGap('What does NUPS stand for?');
   const done = await w.run({ ask });
   assert.equal(slow.length, 1, 'one question is enough to know it hangs');
-  assert.deepEqual(done.map((step) => step.provider || step.did), ['gemini', 'openai', 'perplexity', 'study', 'test']);
+  assert.deepEqual(done.map((step) => step.step), ['tryout:perplexity', 'tryout:openai', 'tryout:gemini', 'study', 'test']);
   assert.equal((await w.store.load()).lessons.length, 1);
 });
 
-test('it reads the live pages closest to the question and skips claims pages', async () => {
-  const asked = [];
-  const page = '<html><head><title>x</title></head><body><nav>Menu junk</nav><main><h1>Mixer</h1><p>The mixer&#39;s crossfader blends both decks &amp; keeps the beat in time.</p><script>bad()</script></main><footer>Foot junk</footer></body></html>';
-  const library = await readSite(['How does the mixer crossfader work?'], { fetchImpl: async (url) => {
-    const path = new URL(url).pathname; asked.push(path);
-    if (path === '/sitemap.xml') return new Response(['GlyphBotMixer', 'Partners', 'CaseStudyNUPS', 'DreamTeam', 'Accessibility'].map((name) => `<loc>https://glyphlock.io/${name}</loc>`).join(''));
-    if (path === '/llms.txt') return new Response(LLMS);
-    return new Response(page);
-  } });
-  assert.ok(asked.includes('/GlyphBotMixer'));
-  assert.ok(!asked.some((path) => /Partners|CaseStudy|DreamTeam/.test(path)));
-  const text = library.filter((item) => item.path === '/GlyphBotMixer' && !publicSources.some((known) => item.text.includes(known.body.slice(0, 20)))).map((item) => item.text).join(' ');
-  assert.match(text, /The mixer's crossfader blends both decks & keeps the beat in time\./);
-  assert.ok(!/junk|bad\(\)/.test(text));
+test('it reads the saved public pages, newest version first, and skips claims pages', async () => {
+  const w = world();
+  const save = (path, content, at) => w.notes.create({ name: 'glyphbot-page', moduleType: 'page', targetPath: path, content, version: 1, active: true, deployedAt: at, deployedBy: 'test' });
+  await save('/GlyphBotMixer', 'The mixer has no crossfader yet, but one is planned.', '2027-01-01T00:00:00.000Z');
+  await save('/GlyphBotMixer', 'Performance Mixer\nCrossfader, channel levels and EQ in one clear center console.', '2027-01-02T00:00:00.000Z');
+  await save('/Partners', 'GlyphLock works with many well known companies around the world.', '2027-01-02T00:00:00.000Z');
+  const library = await w.settings.library({ pages: await w.store.pages() });
+  const from = (path) => library.filter((item) => item.path === path).map((item) => item.text).join(' ');
+  assert.match(from('/GlyphBotMixer'), /Crossfader, channel levels and EQ/);
+  assert.ok(!from('/GlyphBotMixer').includes('planned') && !from('/Partners'));
   assert.ok(!library.some((item) => item.text.includes('12345')), 'the partner identifiers are never study material');
-  const offline = await readSite(['NUPS'], { fetchImpl: async () => { throw new Error('offline'); } });
+  const { note } = await findNote({ question: 'Does the GlyphBot Mixer have a crossfader?', library, order: [], ask: world({ find: { passage: 'Performance Mixer', words: 'Crossfader, channel levels and EQ', key: 'crossfader' } }).settings.ask });
+  assert.deepEqual([note.a, note.path], ['Crossfader, channel levels and EQ in one clear center console.', '/GlyphBotMixer']);
+  const offline = await readSite({ fetchImpl: async () => { throw new Error('offline'); } });
   assert.ok(offline.length >= publicSources.length, 'the built-in guides are always there');
 });
 
@@ -296,7 +313,7 @@ test("the owner's controls are for admins, and the owner's word is final", async
   await w.store.addGap('Is GlyphLock cool?');
   seen = await (await send({ action: 'study' })).json();
   assert.equal(seen.forOwner.length, 0, 'a dismissed question is not raised again');
-  assert.deepEqual(seen.brains.map((brain) => [brain.provider, brain.key]).at(-1), ['perplexity', false]);
+  assert.deepEqual(seen.brains.filter((brain) => !brain.key).map((brain) => brain.provider), ['perplexity'], 'keys are shown as saved or not, nothing more');
   seen = await (await send({ action: 'remove', id: seen.lessons[0].id })).json();
   assert.equal(seen.lessons.length, 0);
   assert.equal((await (await send({ action: 'pause' })).json()).paused, true);
