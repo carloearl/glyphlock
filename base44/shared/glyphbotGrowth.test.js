@@ -205,7 +205,7 @@ test('one session at a time, and a step that keeps failing waits a day', async (
   assert.equal(await w.store.claim('study', null), true);
   assert.equal(await w.store.claim('study', null), false);
   assert.equal(await w.store.claim('test', null), true, 'other steps are free to run');
-  for (let i = 0; i < 2; i += 1) { w.skip(GROWTH.CLAIM_MS + 1); assert.equal(await w.store.claim('study', null), true); }
+  for (let i = 1; i < GROWTH.TRIES_PER_DAY; i += 1) { w.skip(GROWTH.CLAIM_MS + 1); assert.equal(await w.store.claim('study', null), true); }
   w.skip(GROWTH.CLAIM_MS + 1);
   assert.equal(await w.store.claim('study', null), false);
   w.skip(25 * HOUR);
@@ -241,6 +241,23 @@ test('it reads the live pages closest to the question and skips claims pages', a
   assert.ok(!library.some((item) => item.text.includes('12345')), 'the partner identifiers are never study material');
   const offline = await readSite(['NUPS'], { fetchImpl: async () => { throw new Error('offline'); } });
   assert.ok(offline.length >= publicSources.length, 'the built-in guides are always there');
+});
+
+test('any page may start a session, but it only does what is due and says nothing about it', async () => {
+  const w = world();
+  await tested(w);
+  await w.store.addGap('What does NUPS stand for?');
+  const logs = [];
+  const log = { log: (...args) => logs.push(args.join(' ')), error: (...args) => logs.push(args.join(' ')) };
+  const handler = createLearnHandler({ ...w.settings, createClientFromRequest: () => w.client, log });
+  const session = async () => (await handler(new Request('https://glyphlock.io/x', { method: 'POST', body: '{"action":"session"}' }))).json();
+  assert.deepEqual(await Promise.all([session(), session()]), [{ ok: true }, { ok: true }]);
+  assert.equal((await w.store.load()).lessons.length, 1);
+  assert.equal(w.calls.filter((call) => call.system.startsWith('You look things up')).length, 1, 'two visitors, one study');
+  const calls = w.calls.length;
+  await session();
+  assert.equal(w.calls.length, calls, 'nothing due, nothing spent');
+  assert.ok(logs.length && !logs.join().includes('stand for'), 'logs never hold a question');
 });
 
 test("the owner's controls are for admins, and the owner's word is final", async () => {
