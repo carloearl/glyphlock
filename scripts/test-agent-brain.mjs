@@ -5,8 +5,9 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { BRAIN_CONFIG, resolveModel } from '../src/lib/glyphbot/brain/brainConfig.js';
 import { buildSystemInstructions } from '../src/lib/glyphbot/brain/personaRegistry.js';
-import { makeAgentText, splitAgentText, retrieveForMessages, sourcePrompt } from '../src/lib/glyphbot/brain/retrieval.js';
+import { makeAgentText, splitAgentText, resolveSources, retrieveForMessages, sourcePrompt } from '../src/lib/glyphbot/brain/retrieval.js';
 import '../src/lib/glyphbot/brain/retrieval.test.js';
+import '../base44/shared/ownKeyBrain.test.js';
 
 const root = new URL('../', import.meta.url);
 const agent = JSON.parse(await readFile(new URL('base44/agents/siteBuilder.jsonc', root), 'utf8'));
@@ -107,7 +108,7 @@ test('GlyphBot supplies only selected passages to the provider and preserves att
   const compiled = ts.transpileModule(source.replace(/^import .*;$/gm, ''), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
   }).outputText;
-  const context = { exports: {}, base44, BRAIN_CONFIG, resolveModel, buildSystemInstructions, retrieveForMessages, sourcePrompt };
+  const context = { exports: {}, base44, BRAIN_CONFIG, resolveModel, buildSystemInstructions, resolveSources, retrieveForMessages, sourcePrompt };
   vm.runInNewContext(compiled, context);
   const question = 'How do I recover hidden text from a GlyphLock PNG?';
   const messages = [{ role: 'user', content: question }];
@@ -127,4 +128,49 @@ test('GlyphBot supplies only selected passages to the provider and preserves att
   assert.deepEqual(unrelated.sourceIds, []);
   assert.match(requests[1].prompt, /No matching GlyphLock reference/);
   assert.doesNotMatch(requests[1].prompt, /SecureQRStudio/);
+});
+
+async function loadOrchestrator(base44) {
+  const source = await readFile(new URL('src/lib/glyphbot/brain/orchestrator.js', root), 'utf8');
+  const compiled = ts.transpileModule(source.replace(/^import .*;$/gm, ''), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText;
+  const context = { exports: {}, base44, BRAIN_CONFIG, resolveModel, buildSystemInstructions, resolveSources, retrieveForMessages, sourcePrompt };
+  vm.runInNewContext(compiled, context);
+  return context.exports.askGlyphBot;
+}
+const outOfCredits = { Core: { InvokeLLM: async () => { throw new Error('You have reached the limit of integrations for this month.'); } } };
+const ask = (text) => [{ role: 'user', content: text }];
+
+test('GlyphBot answers from GlyphLock keys without touching Base44 credits', async () => {
+  const sent = []; let credits = 0;
+  const askGlyphBot = await loadOrchestrator({
+    functions: { invoke: async (name, body) => { sent.push([name, body]); return { data: { text: 'Own key reply', model: 'glyphbot-main' } }; } },
+    integrations: { Core: { InvokeLLM: async () => { credits += 1; return 'x'; } } },
+  });
+  const reply = await askGlyphBot({ messages: ask('How do I recover hidden text from a GlyphLock PNG?'), webContext: true });
+  assert.equal(reply.text, 'Own key reply');
+  assert.equal(credits, 0);
+  assert.equal(sent[0][0], 'glyphbotBrain');
+  assert.equal(sent[0][1].personaId, 'GENERAL');
+  assert.equal(JSON.stringify(sent[0][1].sourceIds), '["png"]');
+  assert.ok(!('system' in sent[0][1]) && !('prompt' in sent[0][1]));
+});
+
+test('with every AI down, visitors get the GlyphLock guide instead of an error', async () => {
+  const askGlyphBot = await loadOrchestrator({ functions: { invoke: async () => { throw new Error('down'); } }, integrations: outOfCredits });
+  const guide = await askGlyphBot({ messages: ask('How do I recover hidden text from a GlyphLock PNG?') });
+  assert.match(guide.text, /Select Decode to recover text/);
+  const general = await askGlyphBot({ messages: ask('Write a song') });
+  assert.match(general.text, /\[Contact\]\(\/Contact\)/);
+});
+
+test('a usage limit is shown as an answer and never spends Base44 credits', async () => {
+  let credits = 0;
+  const askGlyphBot = await loadOrchestrator({
+    functions: { invoke: async () => { throw Object.assign(new Error('429'), { response: { status: 429, data: { error: 'Give me a minute.' } } }); } },
+    integrations: { Core: { InvokeLLM: async () => { credits += 1; return 'x'; } } },
+  });
+  assert.equal((await askGlyphBot({ messages: ask('Hi') })).text, 'Give me a minute.');
+  assert.equal(credits, 0);
 });

@@ -12,6 +12,7 @@ const outputs={
     "export const publishedTools = catalog.map(({name,title,description})=>({name:'invoke_'+name,title,description}));",
   mcpBrain:"export const publicSources = "+JSON.stringify(publicSources,null,2)+';\n'+
     retrieve.slice(retrieve.indexOf('// Local BM25'))+'\n'+read('src/lib/glyphbot/brain/brainConfig.js'),
+  glyphbotPersonas:read('src/lib/glyphbot/brain/personaRegistry.js'),
   mcpPage:read('src/components/sitebuilder/pageTemplate.js'),
   mcpForge:forge.slice(0,forge.indexOf('/** Validates the local reference'))+
     forge.slice(forge.indexOf('export function validateImageUrl'),forge.indexOf('/** Errors are useful')),
