@@ -72,6 +72,8 @@ export function streamReveal(fullText, onChunk) {
 async function askOwnBrain(body) {
   const { data } = await base44.functions.invoke('glyphbotBrain', body);
   if (!data?.text?.trim()) throw new Error('No reply was returned.');
+  // GlyphBot has something to study. The server does it while the visitor reads, so don't wait.
+  if (data.grow) base44.functions.invoke('glyphbotLearn', { action: 'session' }).catch(() => {});
   return { text: data.text, model: data.model };
 }
 

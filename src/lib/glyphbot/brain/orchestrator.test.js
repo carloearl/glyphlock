@@ -34,6 +34,16 @@ test('GlyphBot answers from GlyphLock keys without touching Base44 credits', asy
   assert.ok(!('system' in sent[0][1]) && !('prompt' in sent[0][1]));
 });
 
+test('a study session starts in the background and never holds up the reply', async () => {
+  const sent = [];
+  const brain = (grow) => loadAskGlyphBot({ functions: { invoke: (name, body) => { sent.push([name, body?.action]); return name === 'glyphbotBrain' ? Promise.resolve({ data: { text: 'Hi', ...(grow ? { grow } : {}) } }) : new Promise(() => {}); } }, integrations: outOfCredits });
+  assert.equal((await (await brain(true))({ messages: ask('Hi') })).text, 'Hi');
+  assert.equal(JSON.stringify(sent), '[["glyphbotBrain",null],["glyphbotLearn","session"]]');
+  sent.length = 0;
+  await (await brain(false))({ messages: ask('Hi') });
+  assert.equal(sent.length, 1);
+});
+
 test('with every AI down, visitors get the GlyphLock guide instead of an error', async () => {
   const askGlyphBot = await loadAskGlyphBot({ functions: { invoke: async () => { throw new Error('down'); } }, integrations: outOfCredits });
   const guide = await askGlyphBot({ messages: ask('How do I recover hidden text from a GlyphLock PNG?') });
