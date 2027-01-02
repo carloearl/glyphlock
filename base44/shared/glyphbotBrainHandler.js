@@ -1,11 +1,11 @@
 // HTTP handler for GlyphBot's own-key brain (functions/glyphbotBrain).
 // The server writes the system instructions, so a caller can only choose a registered
 // persona. Caps protect the owner's AI accounts, because this endpoint is public.
-import { askOwnKeys } from './ownKeyBrain.js';
+import { askOwnKeys, hasKey } from './ownKeyBrain.js';
 import { REGISTERED_PERSONA_IDS } from './glyphbotPersonas.js';
 import { resolveSources } from './mcpBrain.js';
 import { buildPrompt } from './glyphbotPrompt.js';
-import { emptyBook, grow, lessonsFor, openStore, takeGap } from './glyphbotGrowth.js';
+import { emptyBook, lessonsFor, nextStep, openStore, takeGap } from './glyphbotGrowth.js';
 
 export const BRAIN_LIMITS = {
   guest: { perMinute: 8, perDay: 40 },
@@ -58,30 +58,23 @@ function withSources(text, sources) {
   return `${text}\n\n**Sources**\n${extra.map((item) => `- [${item.title}](${item.url})`).join('\n')}`;
 }
 
-/** `waitUntil` keeps the server running after the reply is sent, so visitors never wait for GlyphBot to study. */
-export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, env = readEnv, now = Date.now, log = console, waitUntil = null, learn = grow }) {
+export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, env = readEnv, now = Date.now, log = console }) {
   const recent = new Map(); // caller -> times within the last minute (this instance)
   const daily = new Map(); // caller or 'site' -> { day, count } (this instance, topped up from the ledger)
   let notebook = { at: 0, book: emptyBook() }; // what GlyphBot has learned (this instance, a minute old at most)
-  let lastSession = 0;
+  let lastNudge = 0;
 
   async function currentBook(store) {
     if (now() - notebook.at >= MINUTE) notebook = { at: now(), book: await store.load().catch(() => notebook.book) };
     return notebook.book;
   }
 
-  async function afterReply(store, gap) {
-    try {
-      if (gap) await store.addGap(gap);
-      if (now() - lastSession < MINUTE) return;
-      lastSession = now();
-      const done = await learn({ store, ask, now });
-      if (!done.length) return;
-      notebook.at = 0;
-      log.log('[glyphbotGrowth]', JSON.stringify(done));
-    } catch (error) {
-      log.warn('[glyphbotGrowth] stopped', error?.name || 'Error');
-    }
+  // Once a minute at most, tell the page that GlyphBot has something to study. The page then
+  // starts functions/glyphbotLearn in the background, so the visitor never waits for it.
+  function timeToGrow(book) {
+    if (now() - lastNudge < MINUTE || !nextStep(book, { hasKey: (provider) => hasKey(provider, env), time: now() })) return false;
+    lastNudge = now();
+    return true;
   }
 
   const bump = (key, day) => {
@@ -146,12 +139,12 @@ export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, 
       log.log('[glyphbotBrain] replied', JSON.stringify({ persona: input.personaId, web: reply.web, notes: lessons.length, gap: Boolean(gap), attempts: reply.attempts }));
       // A count only: no question, reply or provider name is stored.
       const at = new Date(started).toISOString();
-      await client.asServiceRole.entities.ServiceUsage.create({
+      const usage = client.asServiceRole.entities.ServiceUsage.create({
         service_name: 'GlyphBot', user_email: user?.email || caller, subject_key: caller, request_id: crypto.randomUUID(),
         usage_count: 1, is_trial: !user, first_used_at: at, last_used_at: at,
       }).catch(() => log.warn('[glyphbotBrain] usage row not saved'));
-      if (waitUntil && !staff) waitUntil(afterReply(store, gap));
-      return json({ text: withSources(text, reply.sources || []), model: tier === 'FAST' ? 'glyphbot-fast' : 'glyphbot-main', webUsed: reply.web });
+      await Promise.all([usage, gap && store.addGap(gap).catch(() => log.warn('[glyphbotBrain] question not saved'))]);
+      return json({ ...(!staff && timeToGrow(book) ? { grow: true } : {}), text: withSources(text, reply.sources || []), model: tier === 'FAST' ? 'glyphbot-fast' : 'glyphbot-main', webUsed: reply.web });
     } catch (error) {
       log.error('[glyphbotBrain] no reply', JSON.stringify({ persona: input.personaId, attempts: error?.attempts || [] }));
       return json({ error: 'GlyphBot could not reach its AI. Try again in a minute.', code: 'BRAIN_UNAVAILABLE' }, 503);
