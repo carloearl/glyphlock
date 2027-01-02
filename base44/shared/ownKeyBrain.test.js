@@ -52,6 +52,13 @@ test('reads citations and ignores hidden reasoning', async () => {
   assert.equal(b.text, 'Only this');
 });
 
+test('provider tags are removed from links in the reply and the sources', async () => {
+  const text = 'See ([site](https://example.org/a?utm_source=openai)) and https://example.org/b?x=1&utm_source=openai or https://example.org/c?utm_source=openai&y=2.';
+  const r = await askOwnKeys({ prompt: 'x', web: true, env: env({ OPENAI_API_KEY: 'k' }), fetchImpl: async () => openai(text, [{ type: 'url_citation', title: 'A', url: 'https://example.org/a?utm_source=openai' }]) });
+  assert.equal(r.text, 'See ([site](https://example.org/a)) and https://example.org/b?x=1 or https://example.org/c?y=2.');
+  assert.deepEqual(r.sources, [{ title: 'A', url: 'https://example.org/a' }]);
+});
+
 test('attachments must be public https images or PDFs', () => {
   assert.deepEqual(readableFiles(['http://a.co/x.png', 'https://a.co/x.exe', 'https://a.co/x.png', 'https://a.co/y.pdf?t=1', null]), ['https://a.co/x.png', 'https://a.co/y.pdf?t=1']);
 });
@@ -69,7 +76,7 @@ function setup({ user = null, rows = [], ask } = {}) {
     log: { log: record, warn: record, error: record },
     ask: ask || (async (input) => { asked.push(input); return { text: 'Hi', sources: [], web: input.web, attempts: [{ provider: 'openai', status: 200 }] }; }),
   });
-  const send = (body, address = '203.0.113.7') => handler(new Request('https://glyphlock.io/x', { method: 'POST', headers: { 'x-forwarded-for': address }, body: JSON.stringify(body) }));
+  const send = (body, address = '203.0.113.7') => handler(new Request('https://glyphlock.io/x', { method: 'POST', headers: { 'x-forwarded-for': address, ...(user ? { authorization: 'Bearer test' } : {}) }, body: JSON.stringify(body) }));
   return { send, saved, logs, asked, tick: (ms) => { clock += ms; } };
 }
 const question = { personaId: 'GENERAL', transcript: 'User: private question', sourceIds: ['png'], webContext: true };

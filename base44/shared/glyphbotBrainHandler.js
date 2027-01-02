@@ -108,7 +108,8 @@ export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, 
     if (!input) return json({ error: 'Check the question and try again.' }, 400);
 
     const client = createClientFromRequest(req);
-    const user = await client.auth.me().catch(() => null);
+    // Visitors send no sign-in, so don't ask Base44 who they are (it logs an error each time).
+    const user = req.headers.get('authorization') ? await client.auth.me().catch(() => null) : null;
     if (STAFF_PERSONAS.has(input.personaId) && !(user && (user.role === 'admin' || OWNER_EMAILS.includes(user.email)))) {
       return json({ error: 'Administrator access required.' }, 403);
     }
