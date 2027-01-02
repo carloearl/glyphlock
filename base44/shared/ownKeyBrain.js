@@ -75,8 +75,11 @@ async function post(url, headers, body, { fetchImpl, signal }) {
   return data;
 }
 
+// Providers tag the links they cite. GlyphBot never reveals its provider, so drop the tag.
+const untagged = (value) => String(value || '').replace(/([?&])utm_source=(?:openai|chatgpt\.com|perplexity)(&|(?![\w.%-]))/gi, (_, before, after) => (after ? before : ''));
+
 const source = (title, url) => {
-  const link = String(url || '');
+  const link = untagged(url);
   if (!/^https:\/\//i.test(link) || link.length > 2000) return null;
   return { title: String(title || new URL(link).hostname).replace(/[[\]\r\n]/g, ' ').trim().slice(0, 120), url: link };
 };
@@ -198,7 +201,7 @@ export async function askOwnKeys({ prompt, tier = 'MAIN', web = false, fileUrls 
         ...step, key: env(KEY_NAMES[step.provider]), prompt: text, files: FILE_PROVIDERS.has(step.provider) ? files : [],
       }, { fetchImpl, signal: controller.signal });
       attempts.push({ provider: step.provider, model: step.model, web: step.web, status: reply.text ? 200 : 204, code: '', ms: Date.now() - at });
-      if (reply.text) return { ...reply, provider: step.provider, model: step.model, web: step.web, attempts };
+      if (reply.text) return { ...reply, text: untagged(reply.text), provider: step.provider, model: step.model, web: step.web, attempts };
     } catch (error) {
       const status = error instanceof ProviderError ? error.status : 0;
       attempts.push({ provider: step.provider, model: step.model, web: step.web, status, code: error?.code && status ? error.code : error?.name === 'AbortError' ? 'timeout' : 'network', ms: Date.now() - at });
