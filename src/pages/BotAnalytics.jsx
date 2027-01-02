@@ -1,6 +1,6 @@
 // DACO 006 §4 / 006-A — minimum viable, read-only feedback analytics.
 // Platform admin only. GlyphBot is a GlyphLock product surface — production
-// environment only by default. Phase 1 scope: feedback metrics only.
+// environment only by default. Feedback metrics, plus what GlyphBot has learned.
 
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -8,6 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ThumbsUp, ThumbsDown, ShieldAlert, Loader2, Bot } from 'lucide-react';
 import { FEEDBACK_CONFIG } from '@/lib/glyphbot/feedbackConfig';
+import GlyphBotGrowth from '@/components/glyphbot/GlyphBotGrowth';
 
 export default function BotAnalytics() {
   const [authorized, setAuthorized] = useState(null);
@@ -77,6 +78,8 @@ export default function BotAnalytics() {
           </p>
         </div>
       </div>
+
+      <GlyphBotGrowth />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="bg-white/5 border-white/10">
