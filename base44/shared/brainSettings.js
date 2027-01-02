@@ -22,5 +22,7 @@ export const OWN_KEY_BRAIN = {
     STAFF: { effort: 'medium', outputTokens: 6000, providerMs: 85000, totalMs: 140000 },
   },
   SEARCHES_PER_REPLY: 3,
+  // What Perplexity finds is billed as model input, so each search stays small and quick.
+  PERPLEXITY_SEARCH: { search_type: 'fast', max_tokens: 5000, max_tokens_per_page: 1000 },
   REST_MS: 10 * 60 * 1000, // how long a refused, unpaid or silent provider goes to the back of the line
 };

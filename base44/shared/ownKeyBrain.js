@@ -196,7 +196,7 @@ const callers = {
       max_output_tokens: outputTokens,
       reasoning: { effort },
       store: false,
-      ...(web ? { tools: [{ type: 'web_search' }], max_steps: OWN_KEY_BRAIN.SEARCHES_PER_REPLY } : {}),
+      ...(web ? { tools: [{ type: 'web_search', ...OWN_KEY_BRAIN.PERPLEXITY_SEARCH }], max_steps: OWN_KEY_BRAIN.SEARCHES_PER_REPLY } : {}),
     }, io);
     const { text, cited, found, declined, tokens } = readResponses(data);
     if (!text && data?.status === 'failed') throw new ProviderError(502, safeCode(data));
