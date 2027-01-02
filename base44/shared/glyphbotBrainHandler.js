@@ -6,9 +6,9 @@ import { buildSystemInstructions, REGISTERED_PERSONA_IDS } from './glyphbotPerso
 import { resolveSources, sourcePrompt } from './mcpBrain.js';
 
 export const BRAIN_LIMITS = {
-  guest: { perMinute: 8, perDay: 60 },
-  member: { perMinute: 20, perDay: 300 },
-  sitePerDay: 1500,
+  guest: { perMinute: 8, perDay: 40 },
+  member: { perMinute: 20, perDay: 200 },
+  sitePerDay: 400,
   transcriptChars: 25000,
   contextChars: 16000,
 };
@@ -47,12 +47,12 @@ export function buildPrompt({ personaId, transcript, extraContext, sourceIds }) 
 
 // Guests are counted by a one-way code that changes daily. The address itself is never stored.
 async function callerId(req, user, now, env) {
-  if (user?.id) return `m:${user.id}`;
+  if (user?.id) return `brain:m:${user.id}`;
   const address = (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
   const day = new Date(now).toISOString().slice(0, 10);
   const bytes = new TextEncoder().encode([address, day, env('KEY_PEPPER') || 'glyphbot'].join('|'));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  return `g:${[...digest.slice(0, 12)].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+  return `brain:g:${[...digest.slice(0, 12)].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 }
 
 function withSources(text, sources) {
@@ -74,9 +74,11 @@ export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, 
 
   async function ledgerCounts(client, caller, day) {
     try {
-      const rows = await client.asServiceRole.entities.GlyphBotActivityLog.filter(
-        { event_type: 'BRAIN_REPLY', created_date: { $gte: `${day}T00:00:00` } }, '-created_date', BRAIN_LIMITS.sitePerDay);
-      return { site: rows.length, caller: rows.filter((row) => row?.query_meta?.caller === caller).length };
+      const rows = await client.asServiceRole.entities.ServiceUsage.filter(
+        { service_name: 'GlyphBot', last_used_at: { $gte: `${day}T00:00:00.000Z` } }, '-last_used_at', BRAIN_LIMITS.sitePerDay);
+      // Other features write to this table too. Only this handler creates "brain:" keys.
+      const mine = rows.filter((row) => String(row?.subject_key || '').startsWith('brain:'));
+      return { site: mine.length, caller: mine.filter((row) => row.subject_key === caller).length };
     } catch {
       return { site: 0, caller: 0 };
     }
@@ -120,10 +122,11 @@ export function createBrainHandler({ createClientFromRequest, ask = askOwnKeys, 
     try {
       const reply = await ask({ prompt: buildPrompt(input), tier, web: input.web, fileUrls: input.fileUrls });
       log.log('[glyphbotBrain] replied', JSON.stringify({ persona: input.personaId, web: reply.web, attempts: reply.attempts }));
-      // Counts and timings only: no question, reply or provider name is stored.
-      await client.asServiceRole.entities.GlyphBotActivityLog.create({
-        event_type: 'BRAIN_REPLY', success: true, ...(user?.email ? { actor_email: user.email } : {}),
-        query_meta: { caller, persona: input.personaId, web: reply.web, ms: now() - started },
+      // A count only: no question, reply or provider name is stored.
+      const at = new Date(started).toISOString();
+      await client.asServiceRole.entities.ServiceUsage.create({
+        service_name: 'GlyphBot', user_email: user?.email || caller, subject_key: caller, request_id: crypto.randomUUID(),
+        usage_count: 1, is_trial: !user, first_used_at: at, last_used_at: at,
       }).catch(() => log.warn('[glyphbotBrain] usage row not saved'));
       return json({ text: withSources(reply.text, reply.sources || []), model: tier === 'FAST' ? 'glyphbot-fast' : 'glyphbot-main', webUsed: reply.web });
     } catch (error) {
