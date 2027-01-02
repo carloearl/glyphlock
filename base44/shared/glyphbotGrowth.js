@@ -27,7 +27,7 @@ export const GROWTH = {
   MAX_WAITING: 40,
   NOTE_CHARS: 500,
   READING_CHARS: 24000,
-  STUDY_EVERY_MS: 60 * MINUTE,
+  STUDY_EVERY_MS: 10 * MINUTE,
   TRYOUT_EVERY_MS: 7 * DAY,
   RETRY_EVERY_MS: 6 * 60 * MINUTE, // for an AI that couldn't answer, such as one waiting for credit
   SESSION_MS: 60000, // a session stops starting new steps after this long
@@ -35,6 +35,7 @@ export const GROWTH = {
   EXAM_MS: 45000, // an exam stops asking new questions after this long
   CLAIM_MS: 10 * MINUTE,
   TRIES_PER_DAY: 6, // for a step that keeps failing or being cut short
+  RUNS_PER_DAY: 24, // for any step, so a busy day can't run up the bill
   SITE: 'https://glyphlock.io',
 };
 
@@ -137,17 +138,18 @@ export function openStore(client, { now = Date.now } = {}) {
     },
     // GlyphBot's own replies that visitors marked "Not helpful". The visitor's words are never stored there.
     notHelpful: (since) => client.asServiceRole.entities.BotFeedback.filter({ product: 'glyphbot', app_env: 'production', rating: 'down', ...(since ? { created_at: { $gt: since } } : {}) }, '-created_at', 10),
-    /** Two visitors can start the same step at once: the first claim wins. A step that keeps failing waits a day. */
+    /** Two visitors can start the same step at once: the first claim wins. A step that keeps failing, or has run all day, waits. */
     async claim(step, lastDone) {
       const dayAgo = iso(now() - DAY);
       const since = lastDone && lastDone > dayAgo ? lastDone : dayAgo;
-      const tries = async () => (await table().filter({ name: CLAIM, content: step, deployedAt: { $gt: since } }, 'deployedAt', 10))
+      const claims = async () => (await table().filter({ name: CLAIM, content: step, deployedAt: { $gt: dayAgo } }, '-deployedAt', GROWTH.RUNS_PER_DAY))
         .sort((a, b) => a.deployedAt.localeCompare(b.deployedAt) || String(a.id).localeCompare(String(b.id)));
-      const running = (row) => row.deployedAt > iso(now() - GROWTH.CLAIM_MS);
-      const earlier = await tries();
-      if (earlier.length >= GROWTH.TRIES_PER_DAY || earlier.some(running)) return false;
+      const open = (row) => row.deployedAt > since;
+      const running = (row) => open(row) && row.deployedAt > iso(now() - GROWTH.CLAIM_MS);
+      const today = await claims();
+      if (today.length >= GROWTH.RUNS_PER_DAY || today.filter(open).length >= GROWTH.TRIES_PER_DAY || today.some(running)) return false;
       const mine = await add(CLAIM, step);
-      return (await tries()).find(running)?.id === mine.id;
+      return (await claims()).find(running)?.id === mine.id;
     },
   };
   return store;
