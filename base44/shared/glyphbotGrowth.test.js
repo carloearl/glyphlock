@@ -224,11 +224,32 @@ test('one session at a time, and a step that keeps failing waits a day', async (
   assert.equal(await w.store.claim('study', null), true);
   assert.equal(await w.store.claim('study', null), false);
   assert.equal(await w.store.claim('test', null), true, 'other steps are free to run');
+  w.skip(2000);
+  assert.equal(await w.store.claim('test', new Date(w.now() - 1000).toISOString()), true, 'a finished step is free again at once');
   for (let i = 1; i < GROWTH.TRIES_PER_DAY; i += 1) { w.skip(GROWTH.CLAIM_MS + 1); assert.equal(await w.store.claim('study', null), true); }
   w.skip(GROWTH.CLAIM_MS + 1);
   assert.equal(await w.store.claim('study', null), false);
   w.skip(25 * HOUR);
   assert.equal(await w.store.claim('study', null), true);
+});
+
+test('a new question is studied within ten minutes, but no step runs all day long', async () => {
+  const w = world();
+  await tested(w);
+  const studies = () => w.notes.rows.filter((row) => row.name === 'glyphbot-claim' && row.content === 'study').length;
+  const ask = async (q) => { await w.store.addGap(q); await w.run(); };
+  await ask('What does NUPS stand for?');
+  w.skip(5 * 60000);
+  await ask('Does NUPS have a loyalty program?');
+  assert.equal(studies(), 1);
+  w.skip(6 * 60000);
+  await w.run();
+  assert.equal(studies(), 2);
+  for (let i = 0; i < 60; i += 1) { w.skip(11 * 60000); await ask(`Does NUPS support feature${i} number${i}?`); }
+  assert.equal(studies(), GROWTH.RUNS_PER_DAY);
+  w.skip(25 * HOUR);
+  await ask('Does NUPS print wristbands?');
+  assert.equal(studies(), GROWTH.RUNS_PER_DAY + 1);
 });
 
 test('nothing runs when there is nothing new, or when the owner pauses it', async () => {
