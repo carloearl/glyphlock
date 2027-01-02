@@ -26,7 +26,8 @@ test('Claude leads, and any one company can be missing', async () => {
     const result = await askOwnKeys({ prompt: 'hi', env: env(rest), rest: new Map(), fetchImpl: async (url) => (url.includes('anthropic') ? claude('Hi') : url.includes('google') ? gemini('Hi') : openai('Hi')) });
     assert.equal(result.text, 'Hi', `works without ${name}`);
   }
-  assert.deepEqual(lineUp(['openai', 'nobody', 'openai']), ['openai', 'anthropic', 'gemini', 'perplexity']);
+  for (const tier of ['MAIN', 'FAST', 'STAFF']) assert.match(OWN_KEY_BRAIN.MODELS[tier][planChain({ tier, env: env({ PERPLEXITY_API_KEY: 'k', OPENAI_API_KEY: 'k' }) })[0].provider], /claude/, 'without an Anthropic key, Claude still leads through Perplexity');
+  assert.deepEqual(lineUp(['openai', 'nobody', 'openai']), ['openai', 'anthropic', 'perplexity', 'gemini']);
 });
 
 test('falls through refusals to the next provider and keeps keys out of the record', async () => {
@@ -34,20 +35,53 @@ test('falls through refusals to the next provider and keeps keys out of the reco
   const rest = new Map();
   const ask = () => askOwnKeys({ prompt: 'hi', env: env(keys), rest, fetchImpl: async (url) => {
     urls.push(new URL(url).hostname);
-    return url.includes('anthropic') ? reply({ error: { type: 'invalid_request_error', message: 'Your credit balance is too low, k-anthropic' } }, 400) : gemini('Hello from the second one');
+    return url.includes('anthropic') ? reply({ error: { type: 'invalid_request_error', message: 'Your credit balance is too low, k-anthropic' } }, 400) : openai('Hello from the second one');
   } });
   const result = await ask();
   assert.equal(result.text, 'Hello from the second one');
-  assert.deepEqual(urls, ['api.anthropic.com', 'generativelanguage.googleapis.com']);
+  assert.deepEqual(urls, ['api.anthropic.com', 'api.perplexity.ai']);
   assert.deepEqual([result.attempts[0].status, result.attempts[0].code], [400, 'no_credit']);
   assert.ok(!JSON.stringify(result).includes('k-'), 'keys and provider messages must never be returned');
   urls.length = 0;
   await ask();
-  assert.deepEqual(urls, ['generativelanguage.googleapis.com'], 'an unpaid key goes to the back of the line for a while');
+  assert.deepEqual(urls, ['api.perplexity.ai'], 'an unpaid key goes to the back of the line for a while');
+});
+
+test('a bad request names the setting it objected to and nothing else', async () => {
+  const error = await askOwnKeys({ prompt: 'hi', env: env({ PERPLEXITY_API_KEY: 'k' }), rest: new Map(), fetchImpl: async () => reply({ error: { type: 'invalid_request', message: 'validation failed: reasoning is not allowed for "private question"' } }, 400) }).catch((problem) => problem);
+  assert.equal(error.attempts[0].code, 'invalid_request:reasoning');
+});
+
+test('a provider that stays silent is skipped for a while, so only one visitor waits', async () => {
+  const urls = [];
+  const rest = new Map();
+  const ask = () => askOwnKeys({ prompt: 'hi', env: env(keys), rest, fetchImpl: async (url) => {
+    urls.push(new URL(url).hostname);
+    if (url.includes('anthropic')) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+    return openai('Hi');
+  } });
+  assert.equal((await ask()).attempts[0].code, 'timeout');
+  urls.length = 0;
+  await ask();
+  assert.deepEqual(urls, ['api.perplexity.ai']);
+});
+
+test('Claude through Perplexity: source marks become links once, and files and search are passed on', async () => {
+  let sent;
+  const answer = { model: 'anthropic/claude-sonnet-5-6', output: [
+    { type: 'search_results', results: [{ id: 1, url: 'https://www.example.org/a', title: 'A' }, { id: 2, url: 'javascript:x', title: 'B' }] },
+    { type: 'message', content: [{ type: 'output_text', text: 'It opened in May.[web:1][web:2] It grew.[web:1] See [web:9].', annotations: [] }] }] };
+  const result = await askOwnKeys({ system: 'RULES', prompt: 'x', web: true, fileUrls: ['https://a.co/x.pdf'], env: env({ PERPLEXITY_API_KEY: 'k' }), rest: new Map(), fetchImpl: async (url, { body }) => { sent = JSON.parse(body); return reply(answer); } });
+  assert.equal(result.text, 'It opened in May. ([example.org](https://www.example.org/a)) It grew. See.');
+  assert.equal(result.model, 'anthropic/claude-sonnet-5-6');
+  assert.equal(sent.models[0], 'anthropic/claude-sonnet-5-6');
+  assert.ok(sent.max_output_tokens && sent.max_steps > 1 && sent.tools[0].type === 'web_search');
+  assert.equal(sent.input[0].content[1].file_url, 'https://a.co/x.pdf');
+  await assert.rejects(askOwnKeys({ prompt: 'x', env: env({ PERPLEXITY_API_KEY: 'k' }), rest: new Map(), fetchImpl: async () => reply({ status: 'failed', error: { code: 'server_error' }, output: [] }) }), { name: 'OwnKeyBrainError' });
 });
 
 test('trusted instructions and visitor text travel separately to every provider', async () => {
-  for (const [name, answer] of [['ANTHROPIC_API_KEY', claude], ['OPENAI_API_KEY', openai], ['GEMINI_API_KEY', gemini], ['PERPLEXITY_API_KEY', (text) => reply({ choices: [{ message: { content: text } }] })]]) {
+  for (const [name, answer] of [['ANTHROPIC_API_KEY', claude], ['OPENAI_API_KEY', openai], ['GEMINI_API_KEY', gemini], ['PERPLEXITY_API_KEY', openai]]) {
     let sent;
     await askOwnKeys({ system: 'RULES', prompt: 'VISITOR', env: env({ [name]: 'k' }), rest: new Map(), fetchImpl: async (url, { body }) => { sent = JSON.parse(body); return answer('ok'); } });
     const visitor = sent.messages?.filter((message) => message.role === 'user') ?? sent.input ?? sent.contents;
@@ -83,9 +117,9 @@ test('live search goes to providers that can search, then falls back to a plain 
   const seen = [];
   const result = await askOwnKeys({ prompt: 'news', web: true, env: env(keys), rest: new Map(), fetchImpl: async (url, { body }) => {
     const data = JSON.parse(body); seen.push([new URL(url).hostname, Boolean(data.tools)]);
-    return data.tools || url.includes('perplexity') ? reply({ error: { status: 'RESOURCE_EXHAUSTED' } }, 429) : claude('Plain answer');
+    return data.tools ? reply({ error: { status: 'RESOURCE_EXHAUSTED' } }, 429) : claude('Plain answer');
   } });
-  assert.deepEqual(seen, [['api.anthropic.com', true], ['generativelanguage.googleapis.com', true], ['api.openai.com', true], ['api.perplexity.ai', false], ['api.anthropic.com', false]]);
+  assert.deepEqual(seen, [['api.anthropic.com', true], ['api.perplexity.ai', true], ['api.openai.com', true], ['generativelanguage.googleapis.com', true], ['api.anthropic.com', false]]);
   assert.equal(result.web, false);
 });
 
