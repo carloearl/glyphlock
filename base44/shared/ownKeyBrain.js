@@ -3,28 +3,15 @@
 // GlyphBot, Glyph (Jr), Agent Brain and connected agents keep answering when the
 // Base44 workspace has no integration credits left.
 //
-// Claude leads, but nothing here depends on one company. Any provider with a saved key
-// can answer, and GlyphBot re-tests them all and reorders them itself (glyphbotGrowth.js).
+// Nothing here depends on one company. Any provider with a saved key can answer.
+// Models and limits are in brainSettings.js. GlyphBot re-tests the providers and reorders them
+// itself (glyphbotGrowth.js).
 //
 // Server only. Never log or return a key, a prompt or a provider's error body.
 
-export const OWN_KEY_BRAIN = {
-  // Who answers first, before GlyphBot has any test results of its own.
-  PREFERRED: ['anthropic', 'gemini', 'openai', 'perplexity'],
-  MODELS: {
-    MAIN: { anthropic: 'claude-sonnet-5-6', gemini: 'gemini-3.8-flash', openai: 'gpt-6.2-sol', perplexity: 'sonar' },
-    FAST: { anthropic: 'claude-haiku-5-5', gemini: 'gemini-3.8-flash', openai: 'gpt-6-luna', perplexity: 'sonar' },
-    STAFF: { anthropic: 'claude-opus-5-6', gemini: 'gemini-3.8-flash', openai: 'gpt-6.2-sol', perplexity: 'sonar' },
-  },
-  MAX_PROMPT_CHARS: 60000,
-  LIMITS: {
-    MAIN: { effort: 'low', outputTokens: 4000, providerMs: 28000, totalMs: 55000 },
-    FAST: { effort: 'low', outputTokens: 4000, providerMs: 28000, totalMs: 55000 },
-    STAFF: { effort: 'medium', outputTokens: 6000, providerMs: 85000, totalMs: 140000 },
-  },
-  SEARCHES_PER_REPLY: 3,
-  REST_MS: 10 * 60 * 1000, // how long a refused or unpaid key goes to the back of the line
-};
+import { OWN_KEY_BRAIN } from './brainSettings.js';
+
+export { OWN_KEY_BRAIN };
 
 const KEY_NAMES = {
   openai: 'OPENAI_API_KEY',
@@ -32,7 +19,7 @@ const KEY_NAMES = {
   anthropic: 'ANTHROPIC_API_KEY',
   perplexity: 'PERPLEXITY_API_KEY',
 };
-const FILE_PROVIDERS = new Set(['openai', 'anthropic']);
+const FILE_PROVIDERS = new Set(['anthropic', 'perplexity', 'openai']);
 const IMAGE = /\.(png|jpe?g|gif|webp)(\?|$)/i;
 const PDF = /\.pdf(\?|$)/i;
 const DECLINED = "I can't help with that one.";
@@ -66,8 +53,10 @@ function safeCode(body) {
   if (/credit balance|insufficient (?:credit|quota|fund|balance)|billing/i.test(message)) return 'no_credit';
   if (/api.?key not valid|invalid.{0,12}api.?key|incorrect api key/i.test(message)) return 'invalid_api_key';
   if (/web.?search/i.test(message) && /not enabled|disabled|not supported/i.test(message)) return 'no_search';
-  const named = [error.code, error.type, error.status].find((value) => value && typeof value === 'string');
-  return String(named || error.code || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 48);
+  const named = [error.code, error.type, error.status].find((value) => value && typeof value === 'string') || error.code || '';
+  // Which setting it objected to, from a fixed list, so a bad request can be fixed without logging its text.
+  const field = message.match(/max_output_tokens|max_tokens|max_steps|reasoning|effort|thinking|instructions|tools|store|models?\b|tier|input/i)?.[0];
+  return [named, field].filter(Boolean).join(':').replace(/[^a-z0-9_.:-]/gi, '').slice(0, 64);
 }
 /** A key that is refused or unpaid, or a model that is gone. Asking again won't help. */
 export const unusable = (status, code) => [401, 402, 403, 404].includes(status) || /quota|billing|credit|balance|invalid_api_key/i.test(String(code || ''));
@@ -89,10 +78,43 @@ const untagged = (value) => String(value || '').replace(/([?&])utm_source=(?:ope
 
 const source = (title, url) => {
   const link = untagged(url);
-  if (!/^https:\/\//i.test(link) || link.length > 2000) return null;
-  return { title: String(title || new URL(link).hostname).replace(/[[\]\r\n]/g, ' ').trim().slice(0, 120), url: link };
+  const host = link.length <= 2000 && link.match(/^https:\/\/(?:www\.)?([a-z0-9.-]+)/i)?.[1];
+  return host ? { title: String(title || host).replace(/[[\]\r\n]/g, ' ').trim().slice(0, 120), url: link } : null;
 };
 const uniqueSources = (items) => [...new Map(items.filter(Boolean).map((item) => [item.url, item])).values()].slice(0, 6);
+
+// OpenAI's Responses format, which Perplexity's Agent API shares.
+const responsesInput = (prompt, files) => [{
+  type: 'message',
+  role: 'user',
+  content: [
+    { type: 'input_text', text: prompt },
+    ...files.map((url) => (PDF.test(url) ? { type: 'input_file', file_url: url } : { type: 'input_image', image_url: url })),
+  ],
+}];
+function readResponses(data) {
+  const output = data?.output || [];
+  const all = output.filter((item) => item?.type === 'message').flatMap((item) => item.content || []);
+  const parts = all.filter((part) => part?.type === 'output_text');
+  return {
+    text: parts.map((part) => part.text || '').join('\n').trim(),
+    cited: parts.flatMap((part) => part.annotations || []).filter((note) => note?.type === 'url_citation').map((note) => source(note.title, note.url)),
+    found: output.filter((item) => item?.type === 'search_results').flatMap((item) => item.results || []),
+    declined: all.some((part) => part?.type === 'refusal'),
+    tokens: [data?.usage?.input_tokens, data?.usage?.output_tokens],
+  };
+}
+/** Perplexity marks its sources like [web:2]. Turn each one into a link the first time and drop the rest. */
+function linkMarks(text, found) {
+  const links = new Map(found.map((item) => [String(item?.id).replace(/^web:/, ''), source('', item?.url)]));
+  const used = new Set();
+  return text.replace(/\s*\[web:(\d+)\]/g, (_, id) => {
+    const link = links.get(id);
+    if (!link || used.has(link.url)) return '';
+    used.add(link.url);
+    return ` ([${link.title}](${link.url}))`;
+  });
+}
 
 const callers = {
   async anthropic({ key, model, effort, system, prompt, web, files, outputTokens }, io) {
@@ -131,28 +153,17 @@ const callers = {
   },
 
   async openai({ key, model, effort, system, prompt, web, files, outputTokens }, io) {
-    const content = [
-      { type: 'input_text', text: prompt },
-      ...files.map((url) => (PDF.test(url) ? { type: 'input_file', file_url: url } : { type: 'input_image', image_url: url })),
-    ];
     const data = await post('https://api.openai.com/v1/responses', { Authorization: `Bearer ${key}` }, {
       model,
       ...(system ? { instructions: system } : {}),
-      input: [{ role: 'user', content }],
+      input: responsesInput(prompt, files),
       max_output_tokens: outputTokens,
       reasoning: { effort },
       store: false,
       ...(web ? { tools: [{ type: 'web_search' }] } : {}),
     }, io);
-    const all = (data?.output || []).filter((item) => item?.type === 'message').flatMap((item) => item.content || []);
-    const parts = all.filter((part) => part?.type === 'output_text');
-    return {
-      text: parts.map((part) => part.text || '').join('\n').trim(),
-      sources: uniqueSources(parts.flatMap((part) => part.annotations || [])
-        .filter((note) => note?.type === 'url_citation').map((note) => source(note.title, note.url))),
-      declined: all.some((part) => part?.type === 'refusal'),
-      tokens: [data?.usage?.input_tokens, data?.usage?.output_tokens],
-    };
+    const { text, cited, declined, tokens } = readResponses(data);
+    return { text, sources: uniqueSources(cited), declined, tokens };
   },
 
   async gemini({ key, model, effort, system, prompt, web, outputTokens }, io) {
@@ -177,17 +188,19 @@ const callers = {
     };
   },
 
-  async perplexity({ key, model, system, prompt, outputTokens }, io) {
-    const data = await post('https://api.perplexity.ai/chat/completions', { Authorization: `Bearer ${key}` }, {
-      model,
-      max_tokens: outputTokens,
-      messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
+  async perplexity({ key, model, effort, system, prompt, web, files, outputTokens }, io) {
+    const data = await post('https://api.perplexity.ai/v1/agent', { Authorization: `Bearer ${key}` }, {
+      models: [...new Set([model, ...OWN_KEY_BRAIN.PERPLEXITY_BACKUPS])],
+      ...(system ? { instructions: system } : {}),
+      input: responsesInput(prompt, files),
+      max_output_tokens: outputTokens,
+      reasoning: { effort },
+      store: false,
+      ...(web ? { tools: [{ type: 'web_search' }], max_steps: OWN_KEY_BRAIN.SEARCHES_PER_REPLY } : {}),
     }, io);
-    return {
-      text: String(data?.choices?.[0]?.message?.content || '').trim(),
-      sources: uniqueSources((data?.search_results || []).map((item) => source(item?.title, item?.url))),
-      tokens: [data?.usage?.prompt_tokens, data?.usage?.completion_tokens],
-    };
+    const { text, cited, found, declined, tokens } = readResponses(data);
+    if (!text && data?.status === 'failed') throw new ProviderError(502, safeCode(data));
+    return { text: linkMarks(text, found), sources: uniqueSources(cited), declined, tokens, model: data?.model };
   },
 };
 
@@ -209,8 +222,7 @@ export function planChain({ tier = 'MAIN', web = false, files = [], order = [], 
   const readsFiles = (step) => !files.length || FILE_PROVIDERS.has(step.provider);
   const fits = chain.filter(readsFiles).map((step) => ({ ...step, web }));
   // If live search or the files are refused everywhere, an answer without them still beats an error.
-  const plain = (web ? chain.filter((step) => step.provider !== 'perplexity') : chain.filter((step) => !readsFiles(step)))
-    .map((step) => ({ ...step, web: false }));
+  const plain = (web ? chain : chain.filter((step) => !readsFiles(step))).map((step) => ({ ...step, web: false }));
   return [...fits, ...plain];
 }
 
@@ -231,7 +243,7 @@ export async function askOwnKeys({
   const limits = OWN_KEY_BRAIN.LIMITS[tier] || OWN_KEY_BRAIN.LIMITS.MAIN;
   const started = Date.now();
   const attempts = [];
-  const refused = new Set(); // a bad key or empty balance will not recover within one reply
+  const refused = new Set(); // a bad key, an empty balance or a silent provider won't recover within one reply
 
   const plan = planChain({ tier, web, files, order, only, env });
   const isResting = (step) => (rest.get(step.provider) || 0) > started;
@@ -247,7 +259,7 @@ export async function askOwnKeys({
         ...step, system, effort: limits.effort, outputTokens: limits.outputTokens, key: env(KEY_NAMES[step.provider]), prompt: text,
         files: FILE_PROVIDERS.has(step.provider) ? files : [],
       }, { fetchImpl, signal: controller.signal });
-      const done = { provider: step.provider, model: step.model, web: step.web };
+      const done = { provider: step.provider, model: reply.model || step.model, web: step.web };
       attempts.push({ ...done, status: reply.text || reply.declined ? 200 : 204, code: reply.declined ? 'declined' : '', ms: Date.now() - at, tokens: reply.tokens });
       rest.delete(step.provider);
       // A safety refusal is the answer. Never shop around for a provider that will say yes.
@@ -257,7 +269,7 @@ export async function askOwnKeys({
       const status = error instanceof ProviderError ? error.status : 0;
       const code = status ? error.code : error?.name === 'AbortError' ? 'timeout' : 'network';
       attempts.push({ provider: step.provider, model: step.model, web: step.web, status, code, ms: Date.now() - at });
-      if (unusable(status, code)) {
+      if (unusable(status, code) || code === 'timeout') {
         refused.add(step.provider);
         rest.set(step.provider, Date.now() + OWN_KEY_BRAIN.REST_MS);
       }
