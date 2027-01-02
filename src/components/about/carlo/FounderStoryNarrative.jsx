@@ -11,10 +11,10 @@ import {
 } from "lucide-react";
 
 const Section = ({ eyebrow, title, children }) => (
-  <section className="border-t border-white/10 py-14 md:py-20">
+  <section className="border-t border-[#7E1D2E]/40 py-14 md:py-20">
     <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-14">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#E3A3AE]">
           {eyebrow}
         </p>
       </div>
@@ -22,7 +22,7 @@ const Section = ({ eyebrow, title, children }) => (
         <h2 className="text-3xl font-black tracking-tight text-white md:text-5xl">
           {title}
         </h2>
-        <div className="mt-8 space-y-6 text-base leading-8 text-slate-300 md:text-lg md:leading-9">
+        <div className="mt-8 space-y-6 text-base leading-8 text-[#EADADF] md:text-lg md:leading-9">
           {children}
         </div>
       </div>
@@ -31,7 +31,7 @@ const Section = ({ eyebrow, title, children }) => (
 );
 
 const PullQuote = ({ children }) => (
-  <blockquote className="my-10 border-l-2 border-cyan-400 pl-6 text-2xl font-bold leading-snug text-white md:text-3xl">
+  <blockquote className="my-10 border-l-2 border-[#9B2335] pl-6 text-2xl font-bold leading-snug text-white md:text-3xl">
     {children}
   </blockquote>
 );
@@ -66,229 +66,293 @@ const partnerPaths = [
 
 export default function FounderStoryNarrative() {
   return (
-    <article className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/80 shadow-[0_40px_120px_rgba(2,8,23,0.55)] backdrop-blur-xl">
+    <article className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-[#7E1D2E]/50 bg-[#16060B]/85 shadow-[0_40px_120px_rgba(60,8,20,0.55)] backdrop-blur-xl">
       <header className="relative overflow-hidden px-6 py-16 md:px-12 md:py-24 lg:px-20">
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-90"
           style={{
             background:
-              "radial-gradient(circle at 15% 10%, rgba(34,211,238,.18), transparent 34%), radial-gradient(circle at 88% 0%, rgba(99,102,241,.15), transparent 32%), linear-gradient(180deg, rgba(15,23,42,.2), rgba(2,6,23,.9))",
+              "radial-gradient(circle at 15% 10%, rgba(155,35,53,.34), transparent 36%), radial-gradient(circle at 88% 0%, rgba(110,20,35,.30), transparent 34%), linear-gradient(180deg, rgba(45,9,16,.4), rgba(12,3,6,.95))",
           }}
         />
         <div className="relative max-w-4xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
-            Carlo René Earl
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#E3A3AE]">
+            BURGUNDY — The Founder Story
           </p>
-          <p className="mt-3 text-sm text-slate-400">
-            Founder & Chief Executive Officer — GlyphLock LLC
+          <p className="mt-3 text-sm text-[#C9AEB5]">
+            Carlo René Earl — Founder of GlyphLock
           </p>
           <h1 className="mt-8 text-5xl font-black leading-[0.96] tracking-[-0.04em] text-white md:text-7xl lg:text-8xl">
-            From the DJ booth
+            Carlo René Earl
             <br />
-            <span className="text-cyan-200">to the back office</span>
+            <span className="text-[#E7B7BE]">Founder of GlyphLock</span>
           </h1>
-          <p className="mt-8 max-w-3xl text-xl font-medium leading-8 text-slate-200 md:text-2xl md:leading-9">
-            I’m Carlo René Earl. Behind the decks, I’m C Dash Lo. I started GlyphLock because I kept seeing the same night end with three different versions of what happened.
+          <p className="mt-8 max-w-3xl text-xl font-medium leading-8 text-[#F3E6E9] md:text-2xl md:leading-9">
+            BURGUNDY is the title I gave the book of my life. This is the short
+            version of it: where I started, the family I come from, the water,
+            the music, the work, the choices, and the road that led to GlyphLock.
           </p>
-          <p className="mt-8 max-w-3xl text-base leading-8 text-slate-300 md:text-lg">
-            The receipt said one thing. The agreement lived somewhere else. The person who could explain the difference had already gone home. I wanted the next shift to have a record it could follow.
+          <p className="mt-8 max-w-3xl text-base leading-8 text-[#DCC5CB] md:text-lg">
+            The book is built from my own questions, corrections, recollections
+            and records. No scene was invented for it. This page follows that
+            same rule.
           </p>
           <nav aria-label="Founder story highlights" className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#beyond-nightlife" className="inline-flex min-h-12 items-center rounded-xl bg-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-white">Why we build across industries</a>
-            <Link to="/DCE#shift" className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-cyan-100 hover:underline">Try a shift <ArrowRight size={15}/></Link>
+            <a href="#beyond-nightlife" className="inline-flex min-h-12 items-center rounded-xl bg-[#9B2335] px-5 py-3 text-sm font-bold text-white hover:bg-[#B83348]">Why we build across industries</a>
+            <Link to="/DCE#shift" className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-[#F2C6CD] hover:underline">Try a shift <ArrowRight size={15}/></Link>
           </nav>
-          <p className="mt-8 text-xs leading-5 text-slate-400">
-            ¹ DACO — Directing Architectural Control Officer, the internal role
-            that holds final authority over architecture and governance
-            decisions at GlyphLock.
-          </p>
         </div>
       </header>
 
       <div className="px-6 md:px-12 lg:px-20">
-        <Section eyebrow="Where it began" title="Before software, there was the floor.">
+        <Section eyebrow="Beginnings" title="Mesa, Arizona. December 1, 1985.">
           <p>
-            I spent years inside nightlife—as a DJ, at the front door, in
-            security, in promotions, and close enough to management to see how
-            the entire machine moved. From the outside, a venue can look like
-            music, lights, drinks, and entertainment. From the inside, it is a
-            live network of identity, access, money, labor, agreements, safety,
-            reputation, and risk.
+            I was born in Mesa, Arizona, and named after my grandfather. Before I
+            could have told anyone the story myself, my family was already
+            facing an operation for me: a tumor on my left shoulder, surgery at
+            two years old.
           </p>
-          <p>Every night depends on dozens of handoffs.</p>
           <p>
-            Who entered? Who verified the ID? Who had authority? What was
-            purchased? Who approved the exception? What did the customer
-            acknowledge? What was the performer owed? What did the manager
-            promise? What evidence remained after the room went dark and
-            everybody remembered the night differently?
+            My mother is Gabriela. My father is Kelton Drew Earl. The family I
+            ask to be remembered includes Marlo, Erica, Sasha, and my brother
+            Dany. I have one brother. When the writing blurred the names, I
+            brought it back to the actual people.
           </p>
-          <p>The people were working hard. The systems were not working together.</p>
           <p>
-            Important decisions lived in separate devices, paper contracts,
-            ordinary receipts, camera footage, text messages, spreadsheets, and
-            memory. A receipt could show that money moved without showing the
-            full context of why it moved. A verbal approval could disappear by
-            morning. A disputed service could become one person's word against
-            another's. The higher the risk, the more fragmented the evidence
-            became.
+            I remember Dany being there in the clutch — the two of us sitting in
+            the garage. I remember my mother&apos;s spirit being strong. In my
+            own lyrics I wrote, &ldquo;my pops straight, he keep blessin
+            me,&rdquo; and when a family song left my father out, I made sure he
+            was put back in.
           </p>
           <PullQuote>
-            I did not discover this problem in a market report. I worked inside it.
+            A family tree is an easy request until the branches have to be right.
           </PullQuote>
-          <p>That is where the founder story of GlyphLock really begins.</p>
         </Section>
 
-        <Section eyebrow="The origin question" title="The first question was hidden inside an image.">
+        <Section eyebrow="The water" title="The fins.">
           <p>
-            In May 2025, Collin Vanderginst and I were talking in Arizona about
-            camouflage—how a pattern can hide something in plain sight.
+            My father had the family in a beach house near Vilano Beach,
+            Florida. I surfed there, sometimes alone. The board was an old
+            funboard with fins that could be unscrewed. I wanted it to spin more
+            freely, so I took the fins off.
           </p>
-          <p>Most conversations like that end when the subject changes. This one did not.</p>
+          <p>
+            A larger swell came in — the end of fall, weather I remember as a
+            nor&apos;easter or hurricane backlash. I went out on the altered
+            board, reached for a leash that was not there, and got in trouble in
+            the water.
+          </p>
+          <p>
+            Rocky rescued me. Rocky was a local surfer and a friend of my
+            brother&apos;s. He was not my brother, and my brother was not out
+            there that day. I came out of the water because Rocky was there.
+          </p>
           <PullQuote>
-            What if the pattern is not only hiding information? What if the
-            pattern itself can carry intelligence?
+            Changing something you think you understand can remove a safeguard
+            you have not yet had to rely on.
+          </PullQuote>
+        </Section>
+
+        <Section eyebrow="From rock to rap" title="Fifth grade, a new city, a new sound.">
+          <p>
+            We moved from Florida in the fifth grade. My shorthand for that
+            whole change is simple: from surfboard to snowboard, from rock to
+            rap, from surfer to street.
+          </p>
+          <p>
+            Across those childhood years there was P. T. Coe Elementary, then
+            Maryvale, then North Las Vegas and Mojave High School. At P. T. Coe
+            I was one of two white boys — Gilbert was the other — and I remember
+            being bullied, chased, jumped, and fighting back. In North Las Vegas
+            I was conspicuous again, among predominantly Black peers. There was
+            ditching classes and there was juvenile detention, more than once.
+          </p>
+          <p>
+            Rock gave way to rap. Music entered a life that was already moving.
+          </p>
+        </Section>
+
+        <Section eyebrow="Sixteen, then nineteen" title="A shooting, a move, and a return.">
+          <p>
+            At sixteen, in North Las Vegas, I was shot in the face. I connected
+            it to an affiliation I later called a fake version of the Gangster
+            Disciples — I had been jumped into that group, and someone I
+            identified as an actual Gangster Disciple shot me. The affiliation
+            and motive are my understanding of the attack. What I have stated
+            plainly is the injury, my age, and where it happened.
+          </p>
+          <p>
+            My parents separated during those years. My mother wanted me sent to
+            Florida to live with my brother, and around sixteen I went to St.
+            Augustine. That move changed me. I returned to Las Vegas at nineteen
+            and found that people who had once bullied me treated me with
+            respect.
+          </p>
+          <p>
+            My brother belongs to that part of the story. The family decision
+            sent me to live with him, and in my own lyrics I gave him credit:
+            &ldquo;from u I learned the most.&rdquo;
+          </p>
+        </Section>
+
+        <Section eyebrow="C Dash Lo" title="The music is part of my history.">
+          <p>
+            C Dash Lo is the name on the writing. So are C-Low, Skinny Lo Jones,
+            and later Big Glyphard. Those names belong to the music. They are
+            part of who I have been, not the title I carry at GlyphLock.
+          </p>
+          <p>
+            The notebook was called skinnylojones&apos;s notebook. My verses ran
+            long and carried into the middle of the next thought. I wrote,
+            &ldquo;I don&apos;t count 16s so my verses tend to drag a lil.&rdquo;
+            I wrote, &ldquo;Don&apos;t ever ever ever render emotions
+            obsolete.&rdquo; I thanked my parents, recalled leaving school at
+            sixteen, and gave my brother credit in the same song.
+          </p>
+          <PullQuote>
+            &ldquo;I&apos;m in love with this music.&rdquo; That shit vibrates my
+            soul.
           </PullQuote>
           <p>
-            That question became an experiment. We worked with
-            least-significant-bit encoding and decoding to test whether
-            permitted data could travel inside a familiar image while the image
-            remained visually recognizable. Then the question expanded. What if
-            an image could contain interactive regions? What if a symbol could
-            resolve to verified context? What if a digital object could retain
-            a relationship to its origin, instructions, permissions, and
-            history instead of becoming an orphaned copy the moment it left its
-            creator's hands?
-          </p>
-          <p>The early work looked like image technology. The deeper idea was continuity.</p>
-          <PullQuote>Context should remain bound to the thing it describes.</PullQuote>
-          <p>
-            That principle is the bridge between the concealed-image carrier,
-            GlyphLock's secure QR and interactive-media work, the Master
-            Covenant, and NUPS. They are not disconnected inventions competing
-            for attention. They are different expressions of the same
-            architecture:
-          </p>
-          <p className="text-xl font-bold text-cyan-100 md:text-2xl">
-            identity + intent + action + evidence, connected through time.
+            I studied the practical parts of making things at Scottsdale
+            Community College: recording and audio engineering, turntablism, and
+            graphic design. My wider work included editing, printing, web work,
+            and technical support. The tools changed. The demand for a
+            recognizable voice stayed.
           </p>
         </Section>
 
-        <Section eyebrow="The build" title="GlyphLock was built under real pressure.">
+        <Section eyebrow="The work" title="Venues, stations, and everything in between.">
           <p>
-            I formed GlyphLock LLC in Arizona on May 24, 2025. There was no
-            inherited laboratory, no large engineering department, and no
-            venture fund waiting to finance the first build.
+            Across the years I worked around Dream Palace, Skin Cabaret, Bones
+            Cabaret, Eves Tease, Jaguars, Candy Store, Dirty&apos;s,
+            Christie&apos;s, and Monarch. The work crossed DJing, promotions,
+            security, and the door. I knew more than one station in the same
+            kind of business.
           </p>
           <p>
-            There was an idea, a small human team, a family that needed
-            stability, bills that kept arriving, and the kind of pressure that
-            makes most ambitious projects shrink into something easier to
-            explain.
+            At Dream Palace the work expanded through lighting, web development,
+            cameras, software, and recruiting entertainers. A person looking at
+            the booth might see the DJ. A person calling about the register
+            might see technical support. An owner might ask about the website.
+            I increasingly wanted the whole set of responsibilities counted when
+            people discussed what I was being paid.
           </p>
           <p>
-            Some potential partners stepped away. Some people could see
-            individual features but not the architecture connecting them.
-            Others were willing to encourage the vision until the work required
-            time, risk, money, or accountability.
-          </p>
-          <p className="text-2xl font-black text-white">So we bootstrapped.</p>
-          <p>
-            I built while working. I learned what I did not know. I turned venue
-            problems into workflows, workflows into specifications, and
-            specifications into software. I assembled hardware, tested scanners
-            and cameras, worked through identity and role logic, designed
-            contracts, traced transaction evidence, rebuilt permissions, and
-            kept narrowing the distance between an idea and something a real
-            operator could touch.
+            Before the venue system had its full shape, my mother Gabriela and
+            my Uncle David designed a Sound Energy Therapy Table. I made beats
+            and worked on an application and bilateral instrumentals, and David
+            and SEP paid me a thousand dollars for that work. Family, music,
+            software, and paid work met there at a small, specific scale.
           </p>
           <p>
-            That process was not clean. It was iterative, expensive in ways that
-            do not appear on a balance sheet, and carried through periods when
-            nearly every part of life was demanding attention at the same time.
+            The work of explaining what I did became another task on top of the
+            work I wanted paid: hours worked, software development, purchases,
+            and showing up were different things and needed different words.
+          </p>
+          <PullQuote>
+            All right, I told you to make something that could generate revenue
+            by today. Where are we at?
+          </PullQuote>
+        </Section>
+
+        <Section eyebrow="My family" title="Stanley, Lily, Abigail — and the people around them.">
+          <p>
+            I met Angel Rose Sticka in Las Vegas. She became my wife. I am the
+            father of three children: Stanley, Lily, and Abigail.
           </p>
           <p>
-            But it produced something more valuable than a polished origin myth.
-            It produced a working system shaped by the environment it is meant
-            to serve.
+            Stanley is my &ldquo;unbiological son,&rdquo; in my own phrase. I
+            made a pact never to abandon him and never to take my anger toward
+            Angel out on him. The disagreement between the adults belonged to
+            the adults. I followed his football through changing positions and
+            missing players, and in November I got to say the simplest thing
+            there was: &ldquo;Stanley won the Turkey trot.&rdquo;
+          </p>
+          <p>
+            Abigail is also called Abby. In a photograph I sent on December 5 I
+            wrote, &ldquo;My girls remember this,&rdquo; and gave the names:
+            Abigail, Lily, KK, Coco, and Mila. Lily and Coco could fight, but
+            they needed each other. Mila looked out for Abby.
+          </p>
+          <p>
+            In the summer of 2026 I helped Angel move into a new apartment —
+            nine hours, two flights of stairs, hired help out of my pocket. I
+            put the labor beside the complaint that I never received a
+            thank-you. Later that same month I said that Angel and I were on
+            good terms. Each message had its own date.
           </p>
         </Section>
 
-        <Section eyebrow="The product" title="NUPS is the operational form of the idea.">
+        <Section eyebrow="Choices" title="July 2016, and what I said after.">
           <p>
-            NUPS—the Nexus Unified Portal System—is GlyphLock's flagship
-            venue-operations platform.
+            My account of 2016 begins inside my family: Angel left for three
+            days and I remained with Stanley. What followed involved police and
+            a domestic-violence case. I believed Angel, my mother Gabriela, and
+            my sister Sasha had set me up. That is my account and my belief
+            about their involvement.
           </p>
           <p>
-            It connects front-door identity and age-verification workflows with
-            role-based access, staff and independent-contractor onboarding,
-            agreements, VIP activity, receipts, transaction evidence,
-            approvals, batches, reconciliation, and audit history.
+            I reported five years of felony probation and two years of TASC
+            supervision with drug testing. In July of that year I spent ten days
+            in Tent City with no work assignment, outside. Horrible.
           </p>
           <p>
-            The point is not to collect more data for the sake of collecting
-            data. The point is to preserve the right context at the moment
-            responsibility changes hands.
+            In an exchange preserved in March 2026, while describing myself as a
+            creator, inventor, problem solver, and hard worker, I also said I
+            could not function that well without meth or Xanax. I said I was
+            working on it, and that I was being honest. Both statements belong
+            in the account.
           </p>
           <p>
-            When a guest arrives, the record should show the verification
-            workflow that allowed access. When a service is sold, the record
-            should connect the people, authorization, agreement, and receipt
-            that explain it. When an exception occurs, the system should show
-            who approved it. When a batch closes, the numbers should reconcile
-            without rewriting liabilities as revenue or hiding activity inside
-            a net total.
+            On December 1, 2026, I turned forty-one. That day I wrote that I
+            have to make a change, and that it means not repeating the same dumb
+            things I&apos;ve done all these past years. The book does not
+            pretend that change is finished. It records the decision.
           </p>
-          <p>
-            That is why NUPS treats entertainers according to their actual
-            independent-contractor role. It is why closed-loop value cannot be
-            disguised as sales. It is why gross activity must remain visible
-            before net reporting. It is why permissions, signatures, timestamps,
-            and audit history are not back-office decorations.
-          </p>
-          <PullQuote>They are the product.</PullQuote>
+          <PullQuote>I have to make a change.</PullQuote>
         </Section>
 
-        <Section eyebrow="From prototype to operation" title="Our first venue became the test floor.">
+        <Section eyebrow="GlyphLock" title="The path into building GlyphLock.">
           <p>
-            Dream Palace in Tempe, Arizona became the first live venue use case
-            and the most demanding classroom the product could have chosen.
+            GlyphLock began in May 2025 with a conversation in Arizona about
+            camouflage — how a pattern can hide something in plain sight. Collin
+            Vanderginst and I were talking, and the conversation turned toward
+            what an image could contain: identity, links, or a record of where
+            the image came from.
           </p>
           <p>
-            NUPS has been used there in real venue workflows while development,
-            hardening, and module-specific validation continue. Front-door
-            check-in, identity data capture, venue roles, contracts, transaction
-            evidence, and operating controls have moved beyond slides and into
-            the environment they were designed around.
-          </p>
-          <p>That distinction matters.</p>
-          <p>
-            GlyphLock is not presenting NUPS as a finished universal platform or
-            pretending every roadmap item is already in production. Readiness
-            remains specific to the module, venue, payment provider, and
-            integration. What exists today is more useful than a grand claim:
-            working software, hardware-tested workflows, a live operating
-            context, documented defects, and a founder close enough to the floor
-            to see what fails before a distant product team would know it was
-            possible.
+            The early work looked like image technology. The deeper idea was
+            continuity: context should remain bound to the thing it describes.
+            GlyphLock&apos;s image experiments and its operational software grew
+            around related concerns — identity, intent, action, and evidence,
+            connected through time.
           </p>
           <p>
-            Nightlife and adult-entertainment operations combine high
-            transaction values, identity and age requirements, independent
-            contractors, cash and card activity, performer payments, private
-            services, security concerns, chargeback exposure, and strict
-            processor scrutiny. A system that can create trustworthy operational
-            continuity there is being trained in one of hospitality's hardest
-            environments.
+            The venue gave those concerns ordinary physical objects. An
+            identification card at the door. A contract on paper or a tablet. A
+            payment with a terminal reference. Someone working a shift, someone
+            approving an action, someone needing a report at the end of the
+            night that could explain the money. NUPS — the Nexus Unified Portal
+            System — was built to connect them, and Dream Palace in Tempe became
+            the first live venue use case and the most demanding classroom the
+            product could have chosen.
           </p>
-          <PullQuote>That is the wedge.</PullQuote>
           <p>
-            The larger opportunity is not limited to one category of venue.
-            Hotels, resorts, casinos, arenas, restaurants, entertainment
-            districts, and other complex properties all depend on handoffs among
-            people, permissions, services, transactions, and systems. The rules
-            change. The need for continuity does not.
+            Much of that work lived inside small unfinished jobs: get this
+            device to respond, get this page to load, get this person through
+            this task. Door staff needed a simpler view. Managers needed
+            different permissions. Tips had to remain separate from cash and
+            card sales. A night that started before midnight still needed to
+            stay together after the calendar changed.
+          </p>
+          <PullQuote>Publish after verification.</PullQuote>
+          <p>
+            That is how I expect the work to be handled, and how I try to
+            describe it: by the gate actually passed, not the gate we hope comes
+            next.
           </p>
         </Section>
 
@@ -303,10 +367,10 @@ export default function FounderStoryNarrative() {
             <p>
               Take the door register. A $30 cover paid by card changes sales. It leaves the cash drawer alone. A driver payout changes the cash in the drawer. It leaves cover sales alone. The quickest way to tell whether the software understands the business is to try both and count the cash.
             </p>
-            <div className="my-8 border-l-2 border-cyan-300 bg-cyan-300/[.045] p-5 md:p-7">
-              <p className="text-sm font-semibold uppercase tracking-[.16em] text-cyan-100">Try the owner’s test</p>
+            <div className="my-8 border-l-2 border-[#9B2335] bg-[#9B2335]/10 p-5 md:p-7">
+              <p className="text-sm font-semibold uppercase tracking-[.16em] text-[#F2C6CD]">Try the owner’s test</p>
               <p className="mt-3 text-base leading-7 text-white">Ring a $30 card cover in the sample shift. Mark Route B paid. Door sales should rise by $30 and expected cash should fall by $30. Then open Review.</p>
-              <Link to="/DCE#shift" className="mt-4 inline-flex items-center gap-2 font-bold text-cyan-200 hover:underline">Run the example <ArrowRight size={16}/></Link>
+              <Link to="/DCE#shift" className="mt-4 inline-flex items-center gap-2 font-bold text-[#F2C6CD] hover:underline">Run the example <ArrowRight size={16}/></Link>
             </div>
             <p>
               As C Dash Lo, I know what a bad handoff sounds like. A DJ cues the next track while the one on the floor is still playing. If a tab change cuts the sound, everybody notices. At the door, a lost agreement might take weeks to surface. Both jobs made me care about what survives the switch from one task to another.
@@ -317,7 +381,7 @@ export default function FounderStoryNarrative() {
             <p>
               That’s the work I want GlyphLock to keep doing across venue operations, commerce, interactive media, music and web development. AI helps us get to the first test faster. The person working the shift gets the final say on whether we solved their problem.
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold text-cyan-200">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold text-[#F2C6CD]">
               <Link to="/About#industries" className="inline-flex min-h-11 items-center gap-2 hover:underline">Explore our work <ArrowRight size={16}/></Link>
               <Link to="/Roadmap" className="inline-flex min-h-11 items-center gap-2 hover:underline">Follow the roadmap <ArrowRight size={16}/></Link>
             </div>
@@ -327,9 +391,9 @@ export default function FounderStoryNarrative() {
         <Section eyebrow="The people" title="The team was built around the work.">
           <p>GlyphLock is founder-led, but it is not a one-person mythology.</p>
           <div className="grid gap-4 pt-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6">
+            <div className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-6">
               <h3 className="text-lg font-bold text-white">
-                Carlo René Earl — Founder, Owner, CEO, and DACO
+                Carlo René Earl — Founder of GlyphLock
               </h3>
               <p className="mt-3">
                 I direct the product vision, system architecture,
@@ -340,7 +404,7 @@ export default function FounderStoryNarrative() {
                 of fragmented evidence.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6">
+            <div className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-6">
               <h3 className="text-lg font-bold text-white">
                 Collin Vanderginst — Chief Technology Officer
               </h3>
@@ -354,7 +418,7 @@ export default function FounderStoryNarrative() {
                 must function.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6">
+            <div className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-6">
               <h3 className="text-lg font-bold text-white">
                 Jacub Lough — Chief Security Officer and Chief Financial Officer
               </h3>
@@ -440,11 +504,11 @@ export default function FounderStoryNarrative() {
             {partnerPaths.map(({ icon: Icon, label, copy }) => (
               <div
                 key={label}
-                className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"
+                className="rounded-2xl border border-[#7E1D2E]/40 bg-white/[0.035] p-5"
               >
-                <Icon className="h-5 w-5 text-cyan-300" />
+                <Icon className="h-5 w-5 text-[#E3A3AE]" />
                 <h3 className="mt-4 text-base font-bold text-white">{label}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">{copy}</p>
+                <p className="mt-2 text-sm leading-6 text-[#C9AEB5]">{copy}</p>
               </div>
             ))}
           </div>
@@ -461,15 +525,15 @@ export default function FounderStoryNarrative() {
           </PullQuote>
         </Section>
 
-        <section className="border-t border-white/10 py-16 md:py-24">
+        <section className="border-t border-[#7E1D2E]/40 py-16 md:py-24">
           <div className="max-w-4xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-300">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#E3A3AE]">
               The next chapter
             </p>
             <h2 className="mt-5 text-4xl font-black tracking-tight text-white md:text-6xl">
               The next chapter is scale.
             </h2>
-            <div className="mt-8 max-w-3xl space-y-6 text-base leading-8 text-slate-300 md:text-lg md:leading-9">
+            <div className="mt-8 max-w-3xl space-y-6 text-base leading-8 text-[#EADADF] md:text-lg md:leading-9">
               <p>
                 For most of my life, I measured progress by what I could survive.
               </p>
@@ -502,20 +566,20 @@ export default function FounderStoryNarrative() {
             <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 to="/NUPSReport"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3.5 font-bold text-slate-950 transition hover:bg-cyan-300"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#9B2335] px-6 py-3.5 font-bold text-white transition hover:bg-[#B83348]"
               >
                 Review the NUPS evidence
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/partners"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3.5 font-bold text-white transition hover:border-cyan-300/60 hover:bg-white/[0.08]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#7E1D2E]/50 bg-white/[0.04] px-6 py-3.5 font-bold text-white transition hover:border-[#E3A3AE]/60 hover:bg-white/[0.08]"
               >
                 Explore a founding partnership
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-bold text-cyan-200 transition hover:bg-cyan-400/10"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-bold text-[#F2C6CD] transition hover:bg-[#9B2335]/15"
               >
                 Contact Carlo
               </Link>

@@ -20,7 +20,7 @@ export default function AboutCarloPage() {
             "@context": "https://schema.org",
             "@type": "Person",
             "name": "Carlo René Earl",
-            "jobTitle": "Founder, Owner, Chief Executive Officer and Directing Architectural Control Officer",
+            "jobTitle": "Founder of GlyphLock LLC",
             "worksFor": {
               "@type": "Organization",
               "name": "GlyphLock LLC",
@@ -31,7 +31,7 @@ export default function AboutCarloPage() {
             "knowsAbout": [
               "AI-assisted software development",
               "Interactive media",
-              "DJ performance",
+              "Music composition and production",
               "Venue operations",
               "Venue register systems",
               "Evidence recordkeeping",

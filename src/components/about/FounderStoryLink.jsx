@@ -10,7 +10,7 @@ export default function FounderStoryLink() {
           Founder Story
         </p>
         <h2 className="text-2xl sm:text-3xl font-black text-white mb-4">
-          Carlo René Earl — Founder, Owner, CEO
+          Carlo René Earl — Founder of GlyphLock
         </h2>
         <p className="text-blue-100/85 leading-relaxed max-w-3xl">
           GlyphLock started inside real venue operations, where nobody could reconstruct
